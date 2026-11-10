@@ -8035,3 +8035,134 @@ asked the question, and that is a change of its prompt with its own measure. Pro
 - **The run:** a 2-case live check first. The two-arm comparison (A = `main`, B = `main` + Change 57, the 42
   Windows/Linux tuning cases, interleaved one case at a time) can share a session with the next change as a third
   arm, as Changes 55 and 54 did; when, is the user's call. Until then the change stays on its branch.
+
+## 2026-11-10 — Change 57 built offline, on branch `change57-checks` (`15421cf`); its offline measure
+
+**Built** (tests first, 18 new; the branch's suite 1,178 pass; `main` is untouched and stays the rerun's arm C):
+- **a.** `coverage_gap_check` searches the "do not use" strings in the rules' detections: the names of the
+  selections, their field names and their values; not the condition, title, description or references. A rule that
+  is not readable YAML, or has no detection block, is searched whole.
+- **b.** Candidate patterns are compared with the backslashes removed on both sides. Where a pattern may be found
+  (the whole rule) is unchanged.
+- **c.** An attack-vector answer that is not valid JSON keeps the complete fields before the error
+  (`salvage_json` on the text up to it); `attack_vector.salvaged` lists them, the reasoning says so; the fields
+  after the error take their defaults (so the confidence is 0 and the coverage retry is skipped, as for a failed
+  answer today). With nothing complete, the empty vector as before.
+- **d.** The PoC step takes the linked GitHub files and gists first, then the page's blocks; limits unchanged.
+- **Records:** `first_pass_rules` (the first answer's final rules) and `regeneration_reason` (`validation`, or
+  `coverage` with its triggers: `initial_access`, `patterns`, `do_not_use`), on both paths (`run_sync`, the web
+  app's). The harness keeps them in the row (`bd3e669`, on `main`).
+
+**Offline measure d** (`eval/poc_snippets.py`, `bd3e669`; the 42 Windows/Linux tuning cases, saved pages and saved
+GitHub files, no model): 22 cases have code for the PoC step and **7 link to GitHub code that is saved. The PoC
+step's prompt holds it in 3 of the 7 with `main`'s code and in 7 of the 7 with the branch's.** (The 4 it missed:
+UNC2452 PowerShell Pattern, CVE-2021-44077, CVE-2024-3094, Confluence CVE-2021-26084.)
+
+**A check of function, not a result:** the branch's check applied to arm C's saved final rules reports 0 "do not
+use" hits where `main`'s reported 17 (in 14 cases), and finds 83 patterns where `main`'s found 78. What that does to
+the regeneration, and to the rules, needs a run: the first answers are not in those rows.
+
+**Next:** the 2-case live check and the two-arm run, when the Spark is free and the user says; the real-attack check
+of Changes 55 and 54 is still open and goes first.
+
+## 2026-11-10 — Real-attack check of the three arms `[DEMO]`: React2Shell caught by A and C, not by B; Grixba could not be run
+
+One run per arm on one report: a demonstration, not a rate. Rows `eval/results/c55c54r2_check_{A-main,B-change55,C-change55-54}.jsonl`;
+the rules on the recording: `eval/rules_on_recording.py`, `eval/results/c55c54r2_check_recordings.jsonl`. The expert
+rule matches 1 event of the recording (record 67583; Zircolite and Hayabusa agree).
+
+**React2Shell (`271de298`), caught as defined on 2026-11-09:**
+- **A (`main` before the merge): caught.** Rule 3 (`ParentImage` ending in `\node.exe`, `Image` ending in
+  `\powershell.exe` or `\cmd.exe`) matches the expert's event and nothing else. This time review did not break it.
+  Its rule 2 is not readable YAML.
+- **B (+ Change 55): not caught.** The check put back all 3 rules that review had broken, so all run. Its two
+  process rules look for JavaScript source (`child_process.execSync`, `spawn`) in the command line of `node.exe`:
+  strings from inside the code, in a field that does not hold them (the audit's D2).
+- **C (+ Change 54, today's `main`): caught.** Rule 2 is the same parent-and-child rule as A's. **Not through the
+  footprint:** C's attack-vector answer was not valid JSON (`Expecting value: line 17 column 18`), so the stage fell
+  back to the empty vector: no footprint, no patterns, "No primary attack vector identified". The rules were written
+  from the analysis alone. Change 57's part c is about this failure.
+- **Reading:** the catching rule appears with and without the footprint, and is missing in the arm between them.
+  For this report the difference between arms is what the rule writer happened to write, as on 2026-11-09.
+
+**Grixba (`af688c76`): not run in any arm.** The analysis call did not end: A was tried five times (three while
+another user's model was on the Spark, two on a free Spark) and C once; each ran past 10 minutes and was stopped.
+On 2026-11-08 the same call returned 5,047 tokens in 113 s. Found while looking: since Change 52 the output limit is
+32,768 tokens; at today's 25 to 40 tokens per second an answer that does not stop needs 14 to 22 minutes to reach
+it, more than the client's time limit, so the cut (and its salvage) is never reached and the run stops on a failed
+call. To decide: a limit that the time limit can reach, or a time limit above it. B was not tried on Grixba.
+
+## 2026-11-10 — Why an answer that does not stop is never cut: the numbers (a reading of saved rows and of the client's settings)
+
+Follow-up to the Grixba stall above. Read from the code and from four citable runs (the rerun's three arms and
+`c53_tuning60`; 1,068 calls); a one-off reading, to choose a fix, not a result.
+
+- The local client is the OpenAI client with its defaults: **600 s to read an answer, and 2 silent retries of a
+  request that timed out.** The pipeline never sees the first two timeouts, so a call that does not end holds the
+  Spark for up to 30 minutes with the same prompt (two calls in those runs took 737 s and 1,234 s: one had been
+  retried). An identical prompt gets the identical answer (CH7 51), so the retries cannot help.
+- The output limit is **32,768 tokens** (Change 52). In 600 s it is reached only above 55 tokens per second. The
+  runs' median is 54, the slowest twentieth is at 33 or less, today's cases ran at 25 to 40.
+- **No finished answer comes near it:** the longest in the four runs is 6,965 tokens (an analysis); none is over
+  8,000. Change 52 raised the limit for the analysis's long indicator lists; Change 53 has since shortened them.
+- So today a looping answer is neither cut nor salvaged (Changes 24 and 52 never act): the call times out three
+  times and the run stops on a failed call, as with Grixba.
+
+**Options, for the user:** (1) lower the limit to a value the time limit reaches at the slow speeds and that no
+finished answer approaches (12,288 tokens is reached at 20.5 tokens per second and is 1.8 times the longest finished
+answer; 16,384 needs 27.3); (2) stop the client's silent retries of a timeout, so a stalled call costs 10 minutes,
+not 30; (3) raise the time limit instead, which lengthens every stall on a shared server. Recommended: 1 and 2.
+
+## 2026-11-10 — Change 58 planned (the user: "do both"): an answer that does not stop is cut within the time limit, and an identical request is not sent again
+
+**Why:** the entry above. Options 1 and 2, chosen by the user.
+
+**The change:**
+1. **Output limit 32,768 → 12,288 tokens** for every step that does not think (`OUTPUT_TOKEN_LIMIT`; the thinking
+   limit is unused and stays). 12,288 is 1.8 times the longest finished answer of the four runs read (6,965) and is
+   reached in 600 s at 20.5 tokens per second.
+2. **The client no longer retries a request that timed out** (`max_retries=0` on the local OpenAI client). The
+   pipeline sees the first timeout as the failed call it is.
+3. **The same rule for a cut answer, at temperature 0** (stated here because it goes beyond the two options, and it
+   follows from them): Change 24 retries a cut answer "as often as the client retries a timeout". An identical
+   request at temperature 0 gets the identical answer, so the attack-vector, PoC and analysis steps (temperature 0)
+   are not asked again after a cut; the analysis keeps what the cut answer finished (Change 52). Generation (0.3)
+   and review (0.2) sample, so a cut answer there is still retried twice. Without this a looping analysis would be
+   generated three times before it is salvaged.
+
+**Measures, fixed now:**
+- **Offline, exact:** no finished answer in the four runs read is longer than the new limit (0 of 1,068 calls over
+  12,288 tokens; none over 8,000), so the change alters no call of those runs.
+- **Live:** the Grixba report (`af688c76`) through the changed code: the case finishes; its analysis call is cut at
+  the limit once, not retried, and its finished part is kept (`analysis_salvaged`), or it finishes by itself; no
+  call lasts longer than the client's time limit.
+- **Merge when** the live check holds. No two-arm run: by the offline measure the change acts only on answers that
+  do not finish, and none of the 42 tuning cases has one today.
+
+## 2026-11-10 — Change 58 built, checked live and merged (`bf64679`); Grixba on today's `main`: not caught `[DEMO]`
+
+**Built** on branch `change58-output-limit` (`bb07311`), tests first (the suite 1,169 pass after the merge):
+`OUTPUT_TOKEN_LIMIT` 12,288; the local OpenAI client with `max_retries=0`; an answer cut at temperature 0 is asked
+for once, one that samples up to three times.
+
+**A correction to the plan's offline measure:** "no finished answer over the new limit" holds for the four runs read
+(longest 6,965), not for every saved run: September's baseline v2 holds one finished answer of 12,374 tokens (the
+analysis of the Turla report, from before Changes 32 and 53 shortened the analysis's lists), which today's limit
+would cut by 86 tokens. The test that justified the limit by baseline v2 now takes `c53_tuning60` as its reference
+and says so.
+
+**Live check** (Grixba, `af688c76`, the merged code; row `eval/results/c58_live_grixba.jsonl`, CITABLE): the case
+finishes in 370 s; 7 calls, none cut, none failed, the longest 89 s. **The analysis ended by itself this time**
+(3,903 tokens), five hours and a rebuilt tunnel after the calls that did not end: the same prompt, a different
+answer, as CH7 51 describes. So the check holds in its second form (the case finishes, no call near the time
+limit); **the cut itself was not seen live**, only in the tests. Merged as planned.
+
+**Grixba on today's `main` `[DEMO]`** (`eval/rules_on_recording.py`, `eval/results/c58_live_grixba_recording.jsonl`;
+one run): **not caught**, 9 rules, all of them put back by Change 55's check after review broke them. The expert's
+event is `GRB_NET.exe -m:scan -i:f -d:list.txt` started by `cmd.exe`. Our rule 3 asks for `Image` ending in
+`\GT_NET.exe` **and** `ParentImage` ending in `\explorer.exe`: it has one of the tool's two file names (the report
+gives both; the recording uses the other) and a parent taken from another step of the footprint (`explorer.exe`
+starts `EarthTime.exe`). Either condition alone makes it miss. On 2026-11-09 a rule naming both files and no parent
+caught this event. The expert's rule names no file at all: it matches the tool's command-line options.
+**With this the real-attack check of Changes 55 and 54 reads: React2Shell caught by A and C, missed by B; Grixba
+missed by today's `main`** (A and B could not be run on it).
