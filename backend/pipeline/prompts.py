@@ -622,26 +622,28 @@ Apply these improvements where beneficial:
 1. **Selection cleanup**: Merge or split selections for clarity
 2. **IoC enrichment**: If relevant IPs/domains/hashes were extracted, add them as OPTIONAL detection filters
 3. **False positive refinement**: Add reasonable false positive entries
-4. **Deduplication**: If multiple rules detect the same behavior, keep the most comprehensive
-5. **Field improvements**: Use proper Sigma modifiers (|endswith, |contains, |startswith) where appropriate
+4. **Field improvements**: Use proper Sigma modifiers (|endswith, |contains, |startswith) where appropriate
 
-Only make changes that genuinely improve detection quality. If no optimizations are needed, return rules unchanged.
+Only make changes that genuinely improve detection quality. Keep the number of rules: a rule you would drop or merge is reported as an issue.
 
 ---
 
 ### Output Format
 
-Respond with JSON only:
-{{
-  "is_valid": true,
-  "issues": [
-    {{"severity": "error|warning|info", "field": "field_name", "message": "description"}}
-  ],
-  "optimized_rules": [
-    {{
-      "yaml_content": "the reviewed and optimized YAML",
-      "changes_made": ["list of changes applied to this rule"]
-    }}
-  ],
-  "review_summary": "brief summary of review findings and optimizations"
-}}"""
+Write your review as text, in three parts, not as JSON.
+
+### Issues
+- [error|warning|info] rule <number>: <what is wrong>
+(one line per issue; write `- none` if there is none)
+
+Then only the rules you change. For each one, its number, what you changed in one sentence, and the COMPLETE corrected rule:
+
+### Rule <number>: <what you changed>
+```yaml
+<the whole rule, corrected>
+```
+
+Do not return a rule you do not change: it is kept exactly as it was written. Write the YAML exactly as in a Sigma file: a backslash in a path is written once (`'\\lsass.exe'`), and a condition is copied character for character unless the condition is what you correct.
+
+### Summary
+<one or two sentences>"""

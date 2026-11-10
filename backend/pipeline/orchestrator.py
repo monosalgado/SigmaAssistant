@@ -791,6 +791,11 @@ class PipelineOrchestrator:
             "review_changes": list(optimization.get("all_changes") or []),
             # Change 55: the rules review broke, kept as they were before review
             "review_reverted": list(optimization.get("reverted") or []),
+            # Change 60: the rules review returned (None when review did not run in the new form)
+            "review_returned": ({"rules": list(optimization.get("returned") or []),
+                                 "ignored": list(optimization.get("ignored") or []),
+                                 "readable": bool(optimization.get("readable"))}
+                                if "returned" in optimization else None),
             "generations": context.get("generation_log", []),
             "generation_retried": bool(context.get("generation_retried")),
             # Change 57: the first answer's final rules and the regeneration's reason (None when not regenerated)

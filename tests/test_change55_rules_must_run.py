@@ -74,20 +74,21 @@ class _Client:
         self.answer = answer
 
     def generate(self, prompt, **kwargs):
-        return json.dumps(self.answer)
+        return self.answer
 
 
 def test_the_review_stage_keeps_the_rule_before_review_and_records_the_revert():
-    answer = {"is_valid": True, "issues": [], "review_summary": "s",
-              "optimized_rules": [{"yaml_content": BROKEN, "changes_made": ["tidied"]},
-                                  {"yaml_content": IMPROVED, "changes_made": ["level"]}]}
+    # Change 60: review answers in text, with only the rules it changes, each in a yaml block.
+    answer = ("### Issues\n- none\n\n### Rule 1: tidied\n```yaml\n" + BROKEN + "```\n\n"
+              "### Rule 2: level\n```yaml\n" + IMPROVED + "```\n\n### Summary\ns\n")
     context = {"generation": {"rules": [{"yaml_content": GOOD}, {"yaml_content": GOOD}]},
                "extraction": {"attack_summary": "a", "indicators": []}}
     out = ReviewStage(_Client(answer), "fake", None).run(context)
-    assert [r["yaml_content"] for r in out["optimization"]["rules"]] == [GOOD, IMPROVED]
+    final = [r["yaml_content"] for r in out["optimization"]["rules"]]
+    assert final[0] == GOOD and final[1].strip() == IMPROVED.strip()
     assert out["optimization"]["all_changes"] == ["level"]
     assert out["optimization"]["reverted"][0]["rule"] == 1
-    assert out["validation"]["corrected_rules"] == [GOOD, IMPROVED]
+    assert out["validation"]["corrected_rules"] == final
 
 
 def test_the_analysis_record_carries_the_reverts():
