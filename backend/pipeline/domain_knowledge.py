@@ -28,23 +28,15 @@ def format_kill_chain_requirement(kill_chain_stages: list) -> str:
     stages = [s for s in (kill_chain_stages or []) if s]
     if not stages:
         return ""
-    if len(stages) == 1:
-        return (
-            "### Kill-chain coverage\n"
-            f"This attack has one kill-chain stage: `{stages[0]}`. "
-            "One well-targeted rule is sufficient."
-        )
-    lines = [
-        "### Kill-chain coverage (MANDATORY)",
-        f"This attack spans {len(stages)} kill-chain stages: "
-        + ", ".join(f"`{s}`" for s in stages) + ".",
-        "Generate AT LEAST one rule PER stage. Each rule should target indicators "
-        "that appear in ONE stage only. Do NOT AND together indicators from different "
-        "stages (e.g. do not combine a reconnaissance-stage query-string indicator "
-        "with an execution-stage body indicator in a single `all of selection_*` — "
-        "they will never co-occur in a single log line).",
-    ]
-    return "\n".join(lines)
+    # Change 59: the tactics are context. The block used to demand one rule per stage ("MANDATORY"), and the number
+    # of rules followed the number of tactics listed, not the evidence.
+    return "\n".join([
+        "### Tactics the report shows (context: not a number of rules to reach)",
+        ("The attack-vector stage lists: " + ", ".join(f"`{s}`" for s in stages) + "."),
+        "A rule detects one step of the attack. Write rules for the steps the evidence shows; a tactic in this list "
+        "that no step, pattern or indicator shows gets no rule. Do not AND together indicators from different steps "
+        "(they are not in the same log line).",
+    ])
 
 
 # ---------------------------------------------------------------------------
@@ -73,11 +65,6 @@ def format_coverage_feedback(coverage_check: dict) -> str:
         "The previous attempt produced rules with the following problems. "
         "Your new output must resolve every one:",
     ]
-    if not ia_ok:
-        lines.append(
-            "- NO rule detected the primary attack vector. "
-            "At least one rule MUST match the entry point / attacker-controlled input."
-        )
     if missed:
         lines.append(
             "- These candidate patterns were not used by any rule. Use each one the report supports; "
@@ -92,8 +79,6 @@ def format_coverage_feedback(coverage_check: dict) -> str:
         )
         for v in violations[:10]:
             lines.append(f"    - `{v}`")
-    if kc_gap:
-        lines.append(f"- {kc_gap} Split the detection into multiple rules (one per stage).")
     if vpins:
         lines.append(
             "- Remove `version:` from `logsource:` (it's for log-format versions, not product versions). "

@@ -69,13 +69,13 @@ RULE_GENERATION = """You are an expert Sigma rule author. Generate detection rul
 
 ### Current Date: {current_date}
 
-### Primary Attack Vector (anchor at least ONE rule on this)
+### Primary Attack Vector (how the attack starts: context for the rules)
 {attack_vector_summary}
 
 ### Log Source for the First Rule (recommended by the analysis stage)
 {first_rule_logsource}
 
-### Candidate patterns (proposed by the attack-vector stage, each with where it would be seen and the quote it came from; use those the report supports — one marked inferred_from_class is a general pattern of the vulnerability class, not something this report shows)
+### Candidate patterns (proposed by the attack-vector stage, each with where it would be seen and the quote it came from; use those the report supports — one marked inferred_from_class is a general pattern of the vulnerability class, not something this report shows; one marked "not recorded by a log" comes from inside a file, a network payload or a request or response body, which no log source holds: it is context)
 {payload_signatures}
 
 ### Host footprint (from the attack-vector stage: where the attack shows in the logs of the machine it runs on, each step with the log source that records it)
@@ -120,9 +120,9 @@ RULE_GENERATION = """You are an expert Sigma rule author. Generate detection rul
 
 ### Instructions
 1. Generate one or more Sigma rules that detect the described attack behavior. **The FIRST rule should use the log source given in "Log Source for the First Rule" above**, unless the evidence above shows that this log source cannot observe the described behaviour; in that case choose the log source that can, and state the reason in that rule's `description`.
-2. **At least one rule MUST target the PRIMARY ATTACK VECTOR** — i.e. match on the attacker-controlled input, entry point, or candidate patterns. If the primary vector is a network request (HTTP/WebSocket/SMB/DNS), the logsource of that rule must match the telemetry where that traffic is observed. Initial-access detection is MANDATORY when an exploit is described. This rule does not have to be the first rule.
-2b. **At least one rule MUST detect a step of the HOST FOOTPRINT** above when a step names a SigmaHQ log source: write that rule in the step's log source and match the actor and what it does — for a program the actor starts (a process, not a DLL or driver), the actor in `ParentImage` and the started program in `Image` (or its `CommandLine`); for a module it loads, the actor in `Image` and the module in `ImageLoaded`; for a file it writes, the actor in `Image` and the file in `TargetFilename`. Field names follow the taxonomy, as the FIELD VALIDITY rule below says. This rule does not have to be the first rule.
-3. Prefer the candidate patterns whose quote shows they come from the report over other strings from the text; use one marked inferred_from_class only where the report describes that behaviour.
+2. Write a rule on the entry point of the attack (the attacker-controlled input, or the candidate patterns of the request) **only when a log source on SigmaHQ's tables records it** and the taxonomy below has a field that holds it; that rule's log source is the one where the traffic or the input is recorded. When no log source records it, write no such rule and say so under `### Notes`. This rule does not have to be the first rule.
+2b. Write a rule for each step of the HOST FOOTPRINT above whose evidence is a quote and whose log source is a SigmaHQ log source; a step inferred from the kind of attack gets a rule only when nothing else shows the attack on the host. Write the rule in the step's log source and match the actor and what it does — for a program the actor starts (a process, not a DLL or driver), the actor in `ParentImage` and the started program in `Image` (or its `CommandLine`); for a module it loads, the actor in `Image` and the module in `ImageLoaded`; for a file it writes, the actor in `Image` and the file in `TargetFilename`. **Take the actor and the target of a rule from the same step**: the parent of one step is not the parent of another step's program. Field names follow the taxonomy, as the FIELD VALIDITY rule below says. Such a rule does not have to be the first rule.
+3. Prefer the candidate patterns whose quote shows they come from the report over other strings from the text; use one marked inferred_from_class only where the report describes that behaviour. A pattern marked "not recorded by a log" is context: do not match it in a field of another kind (a string from inside a script or a file is not in the command line; a string from a request body is not in the URL).
 4. **NEVER** use any string from "Strings that must NOT drive detection" as a detection criterion. Those are patch-analysis / researcher-workflow artifacts and would never fire in a real attack.
 5. **FIELD VALIDITY — DERIVE EVERY FIELD NAME FROM THE SIGMA LOGSOURCE TAXONOMY ABOVE.** Every field you put in `detection:` MUST be a field that the taxonomy block describes as existing for the chosen (category, product, service) triple. General rules that always apply:
     - A field is valid only if it is documented in the retrieved taxonomy for the logsource you choose. If the taxonomy does not confirm a field exists for that logsource, DO NOT use it — pick a different logsource or a different indicator.
@@ -132,7 +132,7 @@ RULE_GENERATION = """You are an expert Sigma rule author. Generate detection rul
     - `product:` names what produces the log (the operating system, platform or appliance whose log it is), not necessarily the software the attack targets. Leave it out when that log source has none.
     - Do NOT include a `version:` field in `logsource:` unless the LOG FORMAT itself differs between versions (very rare). NEVER copy the affected or patched PRODUCT version into `logsource.version`.
 6. **MITRE TTPs MUST BE SEMANTICALLY JUSTIFIED BY THE MITRE/CWE CONTEXT ABOVE.** For every technique you tag, the retrieved MITRE description for that technique must be consistent with the actual attack mechanics (vulnerability class, protocol, attacker-controlled input). Do not pick a TTP because its name sounds related — read its description. If the description talks about a different attack surface, technology, or phase of the kill chain than the one evidenced here, pick a different TTP.
-7. **MULTI-STAGE EXPLOITS MUST BE MULTIPLE RULES.** If the kill-chain section above lists N stages, produce AT LEAST N rules — one per stage. Do not AND indicators from different requests/stages into a single `all of selection_*` condition (they cannot co-occur in the same log line).
+7. **No minimum number of rules.** Write a rule only for behaviour the evidence above shows (a footprint step, a candidate pattern from a place a log records, an indicator with its context), not for a tactic because it is listed. Do not AND indicators from different steps or requests into a single `all of selection_*` condition (they are not in the same log line).
 8. Each rule MUST include: title, id (valid UUID), status, description, references, author, date, tags, logsource, detection, falsepositives, level.
 9. The "references" field MUST be a YAML list of URLs. Include ALL relevant URLs from the Reference URLs section above, plus the MITRE ATT&CK technique URL for each rule's target TTP.
 10. Author MUST be "Sigma Assistant". Date MUST be "{current_date}".
@@ -142,7 +142,7 @@ RULE_GENERATION = """You are an expert Sigma rule author. Generate detection rul
 ### Output Format
 Write each rule under its own heading, as a Sigma file inside a ```yaml block:
 
-### Rule 1: <one sentence: what this rule detects and why>
+### Rule 1: <one sentence: which step of the attack this rule detects, and what in the report shows it>
 ```yaml
 <the rule>
 ```

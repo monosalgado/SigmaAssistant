@@ -217,8 +217,8 @@ def test_a_regeneration_for_coverage_records_which_triggers_fired():
     meta = _run(vector=vector)
     assert meta["generation_retried"] is True
     assert meta["first_pass_rules"] == ["rule of answer 1, reviewed"]
-    assert meta["regeneration_reason"] == {"kind": "coverage",
-                                           "triggers": ["initial_access", "patterns", "do_not_use"]}
+    # Change 59: an entry point no rule covers is a note, no longer a trigger.
+    assert meta["regeneration_reason"] == {"kind": "coverage", "triggers": ["patterns", "do_not_use"]}
 
 
 def test_the_synchronous_path_records_the_same(monkeypatch):

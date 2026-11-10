@@ -157,6 +157,11 @@ def describe_telemetry(label) -> str:
     return f"{label.replace('_', ' ')} (not a SigmaHQ log source)"
 
 
+# Change 59: the places of a candidate pattern (`where`) that no Sigma log source in the scope records. Such a pattern
+# is shown to the rule writer as context, and the coverage check does not ask for it.
+UNLOGGED_PLACES = frozenset({"file_content", "network_payload", "request_body", "response_body", "response_header"})
+
+
 def detection_text(yaml_content) -> str:
     """A rule's detection as text to search, lower-cased: the names of its selections, their field names and their
     values - not the condition, and nothing of the title, description or references (Change 57). A rule that is not
@@ -336,7 +341,8 @@ class AttackVectorStage(PipelineStage):
             pattern = s.get("pattern", "")
             where = s.get("where", "")
             derived = s.get("derived_from", "")
-            lines.append(f"- `{pattern}` (in {where}) — {derived}")
+            place = f"{where}, not recorded by a log: context only" if where in UNLOGGED_PLACES else where
+            lines.append(f"- `{pattern}` (in {place}) — {derived}")
         return "\n".join(lines)
 
     @staticmethod
@@ -396,10 +402,13 @@ class AttackVectorStage(PipelineStage):
 
         # Check payload signatures
         sigs = av.get("payload_signatures", [])
-        covered, missed = [], []
+        covered, missed, unlogged = [], [], []
         for s in sigs:
             pat = (s.get("pattern", "") or "").lower().strip()
             if not pat:
+                continue
+            if s.get("where") in UNLOGGED_PLACES:          # Change 59: context, not something a rule must hold
+                unlogged.append(s.get("pattern"))
                 continue
             # Strip regex-ish noise to make the substring match forgiving
             simplified = pat.strip("^$.*+?").replace("\\", "")
@@ -431,18 +440,9 @@ class AttackVectorStage(PipelineStage):
         needs_ia = "initial_access" in av.get("kill_chain_stages", [])
         initial_access_covered = (not needs_ia) or ia_evidence
 
-        # Kill-chain coverage: if the write-up spans N stages, at least N rules
-        # should exist. This catches the "one mega-rule AND-ing everything"
-        # failure mode observed in prior generations.
-        kc_stages = [s for s in av.get("kill_chain_stages", []) if s]
+        # Change 59: fewer rules than tactics is no longer a gap - the number of rules follows the evidence. The key
+        # stays (always None) for the rows and the web app that read it.
         kill_chain_gap = None
-        if len(kc_stages) >= 2 and len(rules) < len(kc_stages):
-            kill_chain_gap = (
-                f"Attack spans {len(kc_stages)} kill-chain stages "
-                f"({', '.join(kc_stages)}) but only {len(rules)} rule(s) were produced. "
-                "Each stage should have its own rule — indicators from different "
-                "requests cannot co-occur in a single log line."
-            )
 
         # Bad logsource.version pinning detector. A common mistake is copying the
         # AFFECTED or PATCHED product version into `logsource.version`. That field
@@ -481,7 +481,7 @@ class AttackVectorStage(PipelineStage):
             )
         if missed and sigs:
             warnings.append(
-                f"{len(missed)}/{len(sigs)} payload signatures were not referenced by any rule: "
+                f"{len(missed)}/{len(missed) + len(covered)} payload signatures were not referenced by any rule: "
                 + ", ".join(f"`{m}`" for m in missed[:5])
                 + ("…" if len(missed) > 5 else "")
             )
@@ -507,6 +507,7 @@ class AttackVectorStage(PipelineStage):
             "host_footprint_covered": footprint_covered(av, rules),
             "payload_signatures_covered": covered,
             "payload_signatures_missed": missed,
+            "payload_signatures_unlogged": unlogged,
             "blacklist_violations": violations,
             "kill_chain_gap": kill_chain_gap,
             "version_pin_violations": version_pin_violations,

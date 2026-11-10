@@ -585,11 +585,11 @@ class PipelineOrchestrator:
             return False
 
         triggers = []
-        if not coverage.get("initial_access_covered", True):
-            triggers.append("initial_access")
-        sigs = av.get("payload_signatures") or []
+        # Change 59: an entry point no rule covers is a note for the analyst, not a reason to write the rules again;
+        # and the half-unused test counts the patterns from places a log records (the check leaves the others out).
         missed = coverage.get("payload_signatures_missed") or []
-        if sigs and len(missed) / max(len(sigs), 1) >= 0.5:
+        logged = len(missed) + len(coverage.get("payload_signatures_covered") or [])
+        if logged and len(missed) / logged >= 0.5:
             triggers.append("patterns")
         if coverage.get("blacklist_violations"):
             triggers.append("do_not_use")
