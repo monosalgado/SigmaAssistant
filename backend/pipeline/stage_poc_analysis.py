@@ -45,11 +45,13 @@ class PoCAnalysisStage(PipelineStage):
         combined_text = preprocessed["combined_text"]
 
         # 1. Extract code blocks from the text
-        code_snippets = self._extract_code_blocks(combined_text)
+        inline_snippets = self._extract_code_blocks(combined_text)
 
-        # 2. Check for GitHub URLs and fetch code
+        # 2. Check for GitHub URLs and fetch code. The linked files go first (Change 57): no other stage reads them,
+        # while the page's own blocks are in the text every stage gets - and with page blocks first, a page with five
+        # or more pushed the linked code out of the five snippets analysed.
         github_snippets = self._fetch_github_code(combined_text)
-        code_snippets.extend(github_snippets)
+        code_snippets = github_snippets + inline_snippets
 
         if not code_snippets:
             context["poc_analysis"] = {

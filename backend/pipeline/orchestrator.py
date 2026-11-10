@@ -232,6 +232,7 @@ class PipelineOrchestrator:
             if error_msgs:
                 print(f"[orchestrator] Review found errors, retrying generation")
                 context["validation_feedback"] = "\n".join(error_msgs)
+                self._note_regeneration(context, "validation")
                 context["generation_retried"] = True
                 context = self.generate.run(context)
                 context.pop("validation_feedback", None)
@@ -249,6 +250,7 @@ class PipelineOrchestrator:
         ):
             print("[orchestrator] Coverage gaps detected, regenerating rules with feedback")
             context["coverage_feedback_for_retry"] = context.get("coverage_check", {})
+            self._note_regeneration(context, "coverage", context.get("coverage_triggers") or [])
             context["generation_retried"] = True
             context = self.generate.run(context)
             context.pop("coverage_feedback_for_retry", None)
@@ -439,6 +441,7 @@ class PipelineOrchestrator:
             if error_msgs:
                 yield {"event": "stage", "data": {"stage": "review", "status": "running", "detail": "Issues found, regenerating..."}}
                 context["validation_feedback"] = "\n".join(error_msgs)
+                self._note_regeneration(context, "validation")
                 context["generation_retried"] = True
                 context = self.generate.run(context)
                 context.pop("validation_feedback", None)
@@ -481,6 +484,7 @@ class PipelineOrchestrator:
                 "detail": "Regenerating to close coverage gaps...",
             }}
             context["coverage_feedback_for_retry"] = context.get("coverage_check", {})
+            self._note_regeneration(context, "coverage", context.get("coverage_triggers") or [])
             context["generation_retried"] = True
             context = self.generate.run(context)
             context.pop("coverage_feedback_for_retry", None)
@@ -580,19 +584,27 @@ class PipelineOrchestrator:
         if not coverage.get("warnings"):
             return False
 
-        should_retry = False
+        triggers = []
         if not coverage.get("initial_access_covered", True):
-            should_retry = True
+            triggers.append("initial_access")
         sigs = av.get("payload_signatures") or []
         missed = coverage.get("payload_signatures_missed") or []
         if sigs and len(missed) / max(len(sigs), 1) >= 0.5:
-            should_retry = True
+            triggers.append("patterns")
         if coverage.get("blacklist_violations"):
-            should_retry = True
+            triggers.append("do_not_use")
 
-        if should_retry:
+        if triggers:
             context["coverage_retried"] = True
-        return should_retry
+            context["coverage_triggers"] = triggers      # Change 57: recorded, see _note_regeneration
+        return bool(triggers)
+
+    def _note_regeneration(self, context: dict, kind: str, triggers=()) -> None:
+        """Measurement only (Change 57): the final rules of the first answer, which the regeneration replaces, and
+        why it runs - validation errors, or which coverage triggers."""
+        context["first_pass_rules"] = [r.get("yaml_content", "") for r in self._final_rules(context)
+                                       if isinstance(r, dict)]
+        context["regeneration_reason"] = {"kind": kind, "triggers": list(triggers)}
 
     def _run_coverage_check(self, context: dict) -> None:
         """Run the deterministic coverage-gap check and stash results in context.
@@ -781,6 +793,9 @@ class PipelineOrchestrator:
             "review_reverted": list(optimization.get("reverted") or []),
             "generations": context.get("generation_log", []),
             "generation_retried": bool(context.get("generation_retried")),
+            # Change 57: the first answer's final rules and the regeneration's reason (None when not regenerated)
+            "first_pass_rules": context.get("first_pass_rules"),
+            "regeneration_reason": context.get("regeneration_reason"),
             # Change 52: what a cut analysis answer kept (None when it finished)
             "analysis_salvaged": (context.get("extraction") or {}).get("salvaged"),
         }

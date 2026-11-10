@@ -23,7 +23,7 @@ import json
 
 import yaml
 
-from backend.pipeline.base_stage import PipelineStage
+from backend.pipeline.base_stage import PipelineStage, salvage_json
 from backend.pipeline import prompts
 from backend.pipeline.sigma_logsource import format_category_table, format_service_table, load_logsource_table
 
@@ -157,6 +157,39 @@ def describe_telemetry(label) -> str:
     return f"{label.replace('_', ' ')} (not a SigmaHQ log source)"
 
 
+def detection_text(yaml_content) -> str:
+    """A rule's detection as text to search, lower-cased: the names of its selections, their field names and their
+    values - not the condition, and nothing of the title, description or references (Change 57). A rule that is not
+    readable YAML, or has no detection block, is returned whole, so that nothing escapes the search."""
+    text = yaml_content or ""
+    try:
+        rule = yaml.safe_load(text)
+    except yaml.YAMLError:
+        return text.lower()
+    detection = rule.get("detection") if isinstance(rule, dict) else None
+    if not isinstance(detection, dict):
+        return text.lower()
+    parts = []
+
+    def walk(node):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                parts.append(str(key))
+                walk(value)
+        elif isinstance(node, list):
+            for item in node:
+                walk(item)
+        elif node is not None:
+            parts.append(str(node))
+
+    for name, selection in detection.items():
+        if str(name).strip().lower() in ("condition", "timeframe"):
+            continue
+        parts.append(str(name))
+        walk(selection)
+    return "\n".join(parts).lower()
+
+
 class AttackVectorStage(PipelineStage):
     name = "attack_vector"
     description = "Identifying the primary attack vector"
@@ -208,13 +241,25 @@ class AttackVectorStage(PipelineStage):
             logsource_services=_LOGSOURCE_SERVICES,
         )
 
+        salvaged = None
         try:
             # economy=True → Spark/Ollama (qwen3-coder:30b) when tunnel is up,
             # falls back to Gemini fast (gemini-2.0-flash) if Ollama unreachable.
             response_text = self.llm_call(
                 prompt, temperature=0.0, json_mode=True, economy=True
             )
-            result = self.parse_json(response_text)
+            try:
+                result = self.parse_json(response_text)
+            except json.JSONDecodeError as e:
+                # Change 57: an answer that is not valid JSON keeps the fields it finished before the error. Asking
+                # again is no remedy - an identical prompt gets the identical answer.
+                kept = salvage_json(e.doc[:e.pos])
+                if not isinstance(kept, dict) or not kept:
+                    raise
+                result, salvaged = dict(kept), sorted(kept)
+                result["reasoning"] = (f"The answer was not valid JSON ({e.msg} at character {e.pos}); kept the "
+                                       f"fields before the error: {', '.join(salvaged)}")
+                print(f"[{self.name}] Answer not valid JSON; kept {len(salvaged)} field(s) before the error")
         except Exception as e:
             print(f"[{self.name}] Attack vector extraction failed: {e}")
             result = dict(self.EMPTY_RESULT)
@@ -240,6 +285,8 @@ class AttackVectorStage(PipelineStage):
 
         # Change 51: whether the guess is on SigmaHQ's menu - recorded, not enforced.
         normalized["primary_telemetry_on_table"] = telemetry_on_table(normalized.get("primary_telemetry"))
+        # Change 57: the fields kept from an answer that was not valid JSON (None for an answer that was).
+        normalized["salvaged"] = salvaged
         # Change 54: the footprint's well-formed steps, each with whether its log source is on the menu.
         normalized["host_footprint"] = normalize_footprint(normalized.get("host_footprint"))
         context["attack_vector"] = normalized
@@ -341,6 +388,11 @@ class AttackVectorStage(PipelineStage):
         all_yaml = "\n".join(
             (r.get("yaml_content", "") or "") for r in rules
         ).lower()
+        # Change 57: a pattern is compared without its backslashes, so the rules are too (a Windows path in a pattern
+        # was found only in a rule that wrote it without them); and the "do not use" strings are searched in the
+        # rules' detections, not in their titles, descriptions and references.
+        all_yaml_plain = all_yaml.replace("\\", "")
+        all_detections = "\n".join(detection_text(r.get("yaml_content", "")) for r in rules)
 
         # Check payload signatures
         sigs = av.get("payload_signatures", [])
@@ -351,7 +403,7 @@ class AttackVectorStage(PipelineStage):
                 continue
             # Strip regex-ish noise to make the substring match forgiving
             simplified = pat.strip("^$.*+?").replace("\\", "")
-            if simplified and simplified in all_yaml:
+            if simplified and simplified in all_yaml_plain:
                 covered.append(s.get("pattern"))
             else:
                 missed.append(s.get("pattern"))
@@ -363,7 +415,7 @@ class AttackVectorStage(PipelineStage):
             val = (it.get("value", "") if isinstance(it, dict) else str(it)).lower().strip()
             if not val or len(val) < 4:  # ignore super-short strings to avoid false matches
                 continue
-            if val in all_yaml:
+            if val in all_detections:
                 violations.append(it.get("value") if isinstance(it, dict) else val)
 
         # Initial-access coverage heuristic: rule references entry_point OR
