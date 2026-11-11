@@ -8166,3 +8166,269 @@ starts `EarthTime.exe`). Either condition alone makes it miss. On 2026-11-09 a r
 caught this event. The expert's rule names no file at all: it matches the tool's command-line options.
 **With this the real-attack check of Changes 55 and 54 reads: React2Shell caught by A and C, missed by B; Grixba
 missed by today's `main`** (A and B could not be run on it).
+
+## 2026-11-10 — Change 59 planned (the user: "let's go with 1"): a rule for each step the report shows, in the log that records it; nothing else is required
+
+**Why:** rule health on the rerun's three arms (entry above): the rule writer is required to write a rule per
+tactic, a rule on the entry point whatever the logs record, and to use the candidate patterns; a third of those
+patterns come from places no log records and most of them end up in a rule (27 to 38 per arm), often in a field
+that cannot hold them. Changes 55 and 54 did not touch these requirements. Today's Grixba miss adds one: a rule that
+took its parent process from one footprint step and its program from another.
+
+**The change** (the rule writer's instructions and the coverage check; the attack-vector and analysis prompts, the
+inputs of the rule writer, retrieval and review are unchanged):
+1. **No rule per tactic.** Instruction 7 ("AT LEAST N rules — one per stage") and the block "Kill-chain coverage
+   (MANDATORY)" become: no minimum number of rules; write a rule only for behaviour the evidence shows (a footprint
+   step, a candidate pattern from a logged place, an indicator with its context), not for a tactic because it is
+   listed. The sentence against ANDing indicators of different steps stays. The coverage check's "fewer rules than
+   stages" warning goes.
+2. **A rule on the entry point only when a log records it.** Instruction 2 ("MUST target the PRIMARY ATTACK VECTOR …
+   MANDATORY") becomes: write that rule when a log source on SigmaHQ's tables records the entry point and the
+   taxonomy has a field that holds it; otherwise write none and say so in the notes. "Initial access not covered"
+   stays a note for the analyst and no longer regenerates the rules.
+3. **Patterns from places no log records are context.** A pattern whose place is `file_content`, `network_payload`,
+   `request_body`, `response_body` or `response_header` is shown to the rule writer as "not recorded by a log" with
+   the instruction not to match it in a field of another kind. The coverage check leaves these patterns out of its
+   "unused patterns" count, which still regenerates when half of the remaining patterns are unused.
+4. **One step, one rule.** Instruction 2b: a rule for each footprint step whose evidence is a quote and whose log
+   source is on the tables (today: at least one rule on some step); the actor and the target of a rule come from the
+   same step. Each rule's heading says which step it detects and what in the report shows it.
+
+**Measures, fixed now** (arms: A = `main`, B = A + Change 57, C = B + Change 59; the 42 Windows/Linux tuning cases,
+interleaved one case at a time, one session; `summarise` CITABLE for each; Change 57 is read B against A as its plan
+says, Change 59 C against B):
+- **Mechanism (must move), `rule_health`:** candidate patterns from places no log records that a rule uses: fewer in
+  C than in B; rules per case: lower in C (paired, bootstrap 95% CI entirely below 0, `compare_arms`).
+- **No harm (gate):** S1r, S3u and S5u as the user gets them, paired, bootstrap 95% CI; and Change 54's M2 (cases
+  with a parent-process rule, `footprint_measures`) not lower in C than in B at exact McNemar p < 0.05.
+- **Keep the change if** both mechanisms move and no gate fails.
+- **Also reported:** cases regenerated and for which reason (Change 57's record); the first rule's log source
+  (cases on `webserver`); rules with a field SigmaHQ never uses with their log source; M3 of Change 54; tokens and
+  time.
+- **Real-attack check after the run `[DEMO]`:** React2Shell and Grixba through B and C, their rules on the
+  recordings, caught as defined on 2026-11-09. Grixba's miss of today is one of this change's reasons, so for
+  Grixba it is a check of function, not evidence.
+
+**Not in this change:** the attack-vector prompt's list of places (web-shaped; the unlogged set above is read from
+it as it is); what the rule writer is given (it still does not read the report); what makes a detection good
+(names against behaviour, exclusions, levels); review.
+
+## 2026-11-10 — Change 59 built offline, on branch `change59-evidence-rules` (`e6619d8`, on top of Change 57)
+
+**Built** (tests first, 16 new; the branch's suite 1,200 pass). The branch starts from `change57-checks` brought up
+to today's `main` (`3597203`), so the three arms are A = `main` (`bf64679` or later), B = `change57-checks`,
+C = `change59-evidence-rules`.
+- **Rule-writing prompt:** instruction 7 is "No minimum number of rules … not for a tactic because it is listed";
+  instruction 2 asks for a rule on the entry point "only when a log source on SigmaHQ's tables records it", else
+  none and a line in the notes; instruction 2b asks for a rule for each footprint step whose evidence is a quote,
+  with "the actor and the target of a rule from the same step"; instruction 3 says a pattern "not recorded by a
+  log" is context and is not matched in a field of another kind; a rule's heading says which step it detects and
+  what in the report shows it; the vector's heading no longer says "anchor at least ONE rule on this". Orders in
+  capitals in the prompt: 15 → 10; the template is 783 characters longer (8,098 → 8,881).
+- **The tactics block** lists the tactics as "context: not a number of rules to reach" (it said MANDATORY).
+- **Candidate patterns** from `file_content`, `network_payload`, `request_body`, `response_body` and
+  `response_header` are shown as "not recorded by a log: context only".
+- **Coverage check:** those patterns are left out of the covered and unused lists (kept apart in
+  `payload_signatures_unlogged`); "fewer rules than stages" is gone (`kill_chain_gap` is always None); the
+  entry-point note stays in the warnings.
+- **Regeneration:** triggers are now "half of the patterns from logged places unused" and a "do not use" string in
+  a detection; an uncovered entry point no longer regenerates, and the retry's instructions no longer demand that
+  rule or a rule per stage.
+- **Three older tests** pinned the old wording (the MANDATORY tactics block, instruction 2's "PRIMARY ATTACK
+  VECTOR", the `initial_access` trigger) and now pin the new one.
+- **Harness side (`main`, `454c187`):** `rule_health` reports the log sources of the first rules (arm C of the
+  rerun: `process_creation` 29, `webserver` 9, `file_event` 2, `process_access` 1, `registry_set` 1).
+
+**Nothing is measured yet:** a prompt change shows only in a run. Next, when the Spark is free: Change 57's 2-case
+live check, a 2-case live check of this branch, then the three-arm session of the plan.
+
+## 2026-11-10 — Change 60 planned (the user: "let's do the big changes"): review returns its findings and only the rules it changes
+
+**Why:** review is asked to return every rule again, typed inside a JSON string. In arm C of the rerun (today's
+`main`) it writes **131,397 answer tokens, more than any other step, in 27% of the model time; of 199 rules, 144
+come back identical**, 18 with only their tags, description, level or false positives changed and 37 with their
+detection or log source changed; Change 55's check put 19 back because review had broken them (a one-off reading
+of the saved rows). Retyping 199 rules to change 55 is where the breakage comes from, and JSON is the format
+Change 36 already left for the rule writer because of its backslashes.
+
+**The change** (review's answer and how code uses it; what review is asked to look for stays, with two exceptions
+named below):
+1. The rules go to review numbered, each in a `yaml` block.
+2. Review answers in text, not JSON: a list of issues (`- [error|warning|info] rule N: …`), then **only the rules it
+   changes**, each complete, under `### Rule N: <what changed>` in a `yaml` block, as the rule writer answers since
+   Change 36; then a short summary. A rule it does not return stays exactly as written.
+3. Code puts each returned rule in its place and applies Change 55's check to it (a returned rule that does not run,
+   where the written one did, is dropped). A rule number that does not exist is ignored and recorded.
+4. **Two things review can no longer do**, because the answer has no place for them: change the number of rules
+   ("merge or split selections" stays, inside a rule; "keep the most comprehensive of duplicate rules" goes; in the
+   rerun review kept the number of rules in 42 of 42 cases) and return prose in place of a rule.
+5. Issues keep their meaning: an issue marked `error` still triggers the one regeneration, as today.
+
+**Measures, fixed now** (arm D = C + Change 60, in the same session as the plan of Change 59: A `main`, B + 57,
+C + 59, D + 60; read D against C):
+- **Mechanism (must move):** review's answer tokens per case: lower in D (paired, bootstrap 95% CI entirely below
+  0); rules put back by Change 55's check: fewer in D.
+- **No harm (gate):** S1r, S3u and S5u as the user gets them, paired, bootstrap 95% CI.
+- **Keep the change if** both mechanisms move and no gated score is lower with its CI entirely below 0.
+- **Also reported:** rules review returned against rules reviewed; rules whose detection changed; seconds per case;
+  issues by severity; cases regenerated for validation errors; rule health.
+
+**Not in this change:** what review looks for (its checklist, the field hint that is wrong for Sigma's
+`process_creation`, "IoC enrichment"); whether review should see the report or the log source's fields; fixing
+tags in code.
+
+## 2026-11-10 — Change 60 built offline, on branch `change60-review-edits` (`a43841c`, on top of Change 59)
+
+**Built** (tests first, 14 new; the branch's suite 1,214 pass). Arms of the planned session: A `main`, B
+`change57-checks`, C `change59-evidence-rules`, D `change60-review-edits`, each on top of the one before.
+- **Review's prompt:** the output format is three parts of text: `### Issues` (one `- [error|warning|info] rule N:
+  …` per line, or `- none`), then only the rules it changes, each complete under `### Rule N: <what changed>` in a
+  `yaml` block, then `### Summary`. It is told that a rule it does not return is kept exactly as written, that a
+  backslash is written once, and that a condition is copied character for character unless the condition is what
+  it corrects. "Deduplication" is gone and the number of rules is kept; the rest of its checklist is unchanged.
+- **Review's input:** the rules are numbered, each in a `yaml` block.
+- **Code** (`parse_review`): reads the issues (an unknown severity or a line without one counts as a warning), the
+  returned rules by number and the summary; a number that does not exist is ignored and recorded; an answer in
+  another shape, or a failed call, changes nothing. Returned rules take their place and go through Change 55's
+  check; the others are the written rules, byte for byte.
+- **Record:** `review_returned` (the rules returned, numbers ignored, whether the answer had the expected form);
+  the harness keeps it in the row (`main`).
+- **One older test** of the stage fed a JSON answer and now feeds the new form.
+
+**Nothing is measured yet.** Whether the model keeps to the new form, how many rules it returns, and what that does
+to the rules needs the live check and the session.
+
+## 2026-11-10 — Change 61 planned (the user: "code in place"): the page reader reads the page in its order, each text once
+
+**Why** (the audit's D8): `_extract_page_content` moves every code block to the top of the page's text ("Code/Config
+Snippets") and the prose after it, so a command is no longer next to the sentence that says who runs it. That order
+was set when the stages read only the first 8,000 or 4,000 characters, so that code survived the window; they read
+100,000 since Change 12. Also, prose is taken from every `p`, `li`, `td`, `blockquote`… in turn, so a paragraph
+inside a list item is read twice. The page reader has no test.
+
+**A probe of a prototype on the saved pages** (one-off, not cited; the tool built with the change redoes it):
+reading each text once makes the uncut text **20% shorter over the corpus's 378 pages** (10.55 M → 8.40 M
+characters; one discussion page 627 k → 165 k) and **10.5% shorter on the 44 pages of the 42 tuning cases**; pages
+over the 40,000-character cut: 34 → 21 (tuning 3 → 1). Cutting the in-order text at 40,000 would lose code that the
+code-first order keeps (one tuning page, 23 blocks); with the rule in 2 below, **every block the old reader keeps is
+kept on the tuning pages (181 of 181)**, and on 4 of the 378 pages fewer (18 blocks). 1,370 of 1,557 blocks have a
+piece of prose right before them. **One corpus case would fall under the 2,000-character threshold** (`6d5b8176`,
+a SigmaHQ pull-request page, never run), which would change the seed-0 sample: see 4.
+
+**The change** (`stage_preprocess` only):
+1. **In order, each text once.** Code blocks (`<pre>` of 20+ characters; a multi-line `<code>` of 50+, as now) stay
+   where they are in the page, fenced as now. Prose comes from the same elements as now, in page order, but an
+   element inside one already read is not read again; a code block inside a text element splits it, in place.
+2. **Code past the cut is kept.** When the page is longer than the 40,000 characters a page may give, the code
+   blocks that would fall after the cut are kept at the end under a heading saying so ("Code further down the
+   page…"), and the in-order part is shortened to make room for them (to no less than half the budget).
+3. Unchanged: the elements removed (navigation, footer…), the 40,000-character budget per page, the 3 pages, the
+   title, the language guess, the fences the PoC stage reads.
+4. **The case sets do not move on merge.** The harness selects the corpus with `main`'s reader (the 2,000-character
+   threshold), and the seed-0 sample draws from it; one case crossing the threshold would change the sample. Before
+   this change is merged, `load_cases` takes the corpus as selected today (a committed list of its case ids), so no
+   set changes. During the session nothing moves: the harness keeps today's reader until the merge.
+
+**Measures, fixed now:**
+- **Offline, exact (no model), a committed tool on the saved pages, old reader against new:** characters per page;
+  pages at the cut; code blocks kept (must be: no page of the 42 tuning cases keeps fewer); blocks with prose right
+  before them; the case sets of every manifest under the frozen selection (must be unchanged).
+- **In the session (arm E = D + Change 61, read E against D):** no harm on S1r, S3u and S5u, paired, bootstrap 95%
+  CI; prompt tokens of the attack-vector and analysis calls per case (reported; expected lower where pages repeat
+  text); PoC snippets per case; rule health.
+- **Keep the change if** the offline conditions hold and no gated score is lower with its CI entirely below 0. Its
+  purpose (code read next to its explanation) has no direct measure; that is said with the result.
+- **Not in this change:** table rows as one line, prose in plain `div`s, image text (Change 56's draft plan places
+  it in the code pile; with this change it would go in place, and that draft says so).
+
+## 2026-11-10 — Change 61, addition before it is built: the reader joins words at every inline tag
+
+Found while writing the reader's first tests, before any code changed. The reader takes an element's text with
+`get_text(strip=True)`, which strips every piece of text and joins the pieces with nothing. So the spaces around a
+link, a bold word or inline code disappear: `<p>The attacker ran <code>whoami /priv</code> and then <a>downloaded</a>
+<b>payload.exe</b> to <i>C:\Temp</i>.</p>` is read as **"The attacker ranwhoami /privand thendownloadedpayload.exe
+toC:\Temp."** On the pages of the 42 tuning cases, 4,000 of 12,230 `p` and `li` elements lose a space this way (a
+one-off count; menus included). Every stage reads this text, and a command written inline in a sentence reaches the
+model glued to its neighbours.
+
+**Added to the change (5):** a text keeps the spaces the page has: its pieces are joined as written, then runs of
+whitespace become one space. Where the page has no space between two parts (`<b>Ex</b>ample`) none is added.
+**Added to the offline measures:** elements whose text gains a space. The rest of the plan is unchanged. This makes
+the change two fixes of one function: what the attribution can separate is only what the offline measures show.
+
+## 2026-11-10 — Change 61 built offline, on branch `change61-code-in-place` (`baa4c8d`, on top of Change 60); its offline measure
+
+**Built** (tests first, 16 new: the page reader had none; the branch's suite 1,230 pass). `_extract_page_content`:
+code blocks are replaced by markers where they are, the page is walked in order (iteratively, since broken pages
+nest deeper than Python's recursion), each element prose is read from gives its text once with the page's own
+spaces (runs of whitespace as one), a block inside such an element splits it in place, and `_assemble` joins the
+pieces; past the 40,000-character budget the blocks that would be cut follow `CODE_FURTHER_DOWN` at the end, the
+in-order part shortened to make room (to no less than half the budget, never inside a block).
+
+**Offline measure** (`eval/page_reader_effect.py`, `main`'s reader against the branch's, on the saved pages; exact,
+no model):
+
+| | the corpus (341 cases, 378 pages) | the 42 tuning cases (57 pages) |
+|---|---|---|
+| characters given to the stages, old → new | 4,957,329 → 4,410,735 | 902,847 → 825,294 |
+| the same without the budget | 10,554,038 → 8,445,202 | 952,076 → 858,704 |
+| pages over the 40,000-character budget | 34 → 21 | 4 → 2 |
+| the old reader's code blocks kept by the new | 1,351 of 1,369 (4 pages keep fewer) | **253 of 253** |
+| the new reader's blocks after a line of prose | 1,039 of 1,351 | 195 of 253 |
+| `p`/`li` elements that lose a space with the old reader | 13,525 of 65,348 | 2,146 of 12,230 |
+| cases crossing the 2,000-character threshold | **1** (`6d5b8176`) | 0 |
+
+(The addition's 4,000 of 12,230 came from a looser one-off count; the tool's definition is stricter: the stripped
+text equals the spaced one but for spaces, and has fewer of them.)
+
+**Against the plan's conditions:** no page of the 42 tuning cases keeps fewer code blocks (holds). The case sets:
+one corpus case crosses the threshold, so the freeze of the corpus (plan, point 4) is needed before any merge;
+until then the harness keeps `main`'s reader and nothing moves. The 4 corpus pages that keep fewer blocks (18 blocks)
+are long pages whose code alone is more than half the budget.
+
+**Next:** Change 61 is arm E of the session (A `main`, B + 57, C + 59, D + 60, E + 61), about 12 to 13 hours on a
+free Spark, which the user may split into two nights; and the live checks first.
+
+## 2026-11-10 — The run plans of Changes 57, 59, 60 and 61 revised (the user: "let's start going towards one"): one two-arm session, `main` against the four together
+
+**Why:** measured one at a time, the four changes needed five arms in one session (about 12 to 13 hours on a free
+Spark, two nights). The user wants to move towards one version.
+
+**The session, replacing the arms planned in the four entries above:**
+- **A = `main`** (with Changes 55, 54 and 58), **B = `change61-code-in-place`**, which holds Changes 57, 59, 60 and
+  61 on top of `main`. The 42 Windows/Linux tuning cases, interleaved one case at a time, one request at a time;
+  about 5 hours. `summarise` CITABLE for both.
+- **A 2-case live check of B first** (the four together), instead of one per branch.
+
+**What is read, B against A:**
+- **Each change's mechanism, from B's own records**, as in the shared run of Changes 30 to 33:
+  - Change 57: "do not use" hits outside a detection 0 (`rule_health`); the regeneration's reasons; patterns
+    holding a backslash that the check finds; attack-vector answers salvaged. Its PoC part is shown offline (7 of 7).
+  - Change 59: patterns from places no log records used by a rule, fewer; rules per case, lower (paired CI).
+  - Change 60: review's answer tokens per case, lower (paired CI); rules put back by Change 55's check, fewer.
+  - Change 61: its offline conditions hold (entry above); attack-vector and analysis prompt tokens per case, reported.
+- **The gate, on the four together:** no gated score (S1r, S3u, S5u, as the user gets them) lower with its 95% CI
+  entirely below 0; cases with a parent-process rule (Change 54's M2) not lower at exact McNemar p < 0.05.
+
+**Decision rule:**
+- **If the gate holds,** the four are merged into `main` together (Change 61 after the corpus is frozen). A change
+  whose mechanism did not move is named in the result, and the user decides whether it stays.
+- **If the gate fails,** the session's records show where (rule health, the regeneration's reasons, review's
+  returns, the reverts), and the changes are separated by a run of their own before any merge.
+- **Disclosed with the result:** the four changes' effects on the scores cannot be separated, only their mechanisms
+  (as CH7 42 says of the shared run). The separate arms planned above are not run.
+
+**After the run `[DEMO]`:** React2Shell and Grixba through B, their rules on the recordings, as on 2026-11-10.
+
+## 2026-11-10 — The corpus frozen (Change 61, point 4), on `main`
+
+`load_cases` now keeps, at the 2,000-character threshold, the verdicts of `eval/corpus_frozen.json`: 341 cases
+judged, 303 selected, with the page reader of `main` today (`eval/freeze_corpus.py`). A case the freeze never saw
+is judged by its length, as before; another threshold ignores the freeze. Tests first (7; the one that reads the
+saved pages is skipped where they are absent).
+
+**Checked with Change 61's reader** (a one-off check, the reader loaded from its branch): every manifest gives the
+same cases in the same order (303, 60, 60, 60, 59), and the seed-0 sample's 42 Windows/Linux tuning cases are
+identical. **Without the freeze, 16 of the 42 would change:** the one case that falls under the threshold shifts the
+stratified sample. So no comparison with an earlier run would have been paired on the same cases after the merge;
+with the freeze, all of them still are. Nothing changes for any run so far: today's reader gives the frozen verdicts.
