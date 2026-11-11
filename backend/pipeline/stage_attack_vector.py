@@ -157,9 +157,25 @@ def describe_telemetry(label) -> str:
     return f"{label.replace('_', ' ')} (not a SigmaHQ log source)"
 
 
-# Change 59: the places of a candidate pattern (`where`) that no Sigma log source in the scope records. Such a pattern
-# is shown to the rule writer as context, and the coverage check does not ask for it.
-UNLOGGED_PLACES = frozenset({"file_content", "network_payload", "request_body", "response_body", "response_header"})
+def normalize_signatures(signatures, table: dict = None) -> list:
+    """The candidate patterns, each with its `log_source` checked against SigmaHQ's table (Change 59, second
+    adjustment, log 2026-11-11). The model names the log source that records the pattern, or `none`; code checks the
+    name and keeps no list of places of its own. `log_source_on_table`: True or False when a log source was given,
+    None when the answer gave none (an older answer). Anything that is not a list gives none; a pattern that is not a
+    mapping is dropped."""
+    out = []
+    for signature in signatures if isinstance(signatures, list) else []:
+        if not isinstance(signature, dict):
+            continue
+        clean = dict(signature)
+        if signature.get("log_source") is None:
+            clean["log_source_on_table"] = None
+        else:
+            label = str(signature.get("log_source")).strip().lower()
+            clean["log_source"] = label
+            clean["log_source_on_table"] = label not in ("", "none") and telemetry_on_table(label, table)
+        out.append(clean)
+    return out
 
 
 def detection_text(yaml_content) -> str:
@@ -294,6 +310,8 @@ class AttackVectorStage(PipelineStage):
         normalized["salvaged"] = salvaged
         # Change 54: the footprint's well-formed steps, each with whether its log source is on the menu.
         normalized["host_footprint"] = normalize_footprint(normalized.get("host_footprint"))
+        # Change 59 (second adjustment): each pattern's log source, as the model names it, checked against the table.
+        normalized["payload_signatures"] = normalize_signatures(normalized.get("payload_signatures"))
         context["attack_vector"] = normalized
 
         # Log summary
@@ -333,17 +351,16 @@ class AttackVectorStage(PipelineStage):
     @staticmethod
     def format_payload_signatures(attack_vector: dict) -> str:
         """Bullet list of payload signatures for generation prompt."""
-        sigs = (attack_vector or {}).get("payload_signatures", [])
-        # Change 59, adjusted after its live check (log 2026-11-11): a pattern from a place no log records is left out
-        # of the list; labelled "context only", it was still matched in CommandLine.
-        unlogged = [s for s in sigs if isinstance(s, dict) and s.get("where") in UNLOGGED_PLACES]
-        kept = [s for s in sigs if not (isinstance(s, dict) and s.get("where") in UNLOGGED_PLACES)]
+        sigs = [s for s in (attack_vector or {}).get("payload_signatures", []) if isinstance(s, dict)]
+        # Change 59 (second adjustment, log 2026-11-11): a pattern the attack-vector stage says no log source records
+        # is left out; each other pattern is shown with the log source it names, checked against SigmaHQ's table.
+        unlogged = [s for s in sigs if s.get("log_source") == "none"]
+        kept = [s for s in sigs if s.get("log_source") != "none"]
         left_out = ""
         if unlogged:
             n = len(unlogged)
-            left_out = (f"({n} pattern{'s' if n > 1 else ''} from inside a file, a network payload or a request or "
-                        f"response body {'were' if n > 1 else 'was'} left out: no log source records "
-                        f"{'them' if n > 1 else 'it'}.)")
+            left_out = (f"({n} pattern{'s' if n > 1 else ''} that no log source records (as the attack-vector stage "
+                        f"says) {'were' if n > 1 else 'was'} left out.)")
         if not kept:
             return "No explicit payload signatures identified." + (f" {left_out}" if left_out else "")
         lines = []
@@ -351,7 +368,12 @@ class AttackVectorStage(PipelineStage):
             pattern = s.get("pattern", "")
             where = s.get("where", "")
             derived = s.get("derived_from", "")
-            lines.append(f"- `{pattern}` (in {where}) — {derived}")
+            place = where
+            if s.get("log_source_on_table") is True:
+                place = f"{where}; recorded by {describe_telemetry(s.get('log_source'))}"
+            elif s.get("log_source_on_table") is False:
+                place = f"{where}; `{s.get('log_source')}` is not a log source SigmaHQ's rules use"
+            lines.append(f"- `{pattern}` (in {place}) — {derived}")
         if left_out:
             lines.append(left_out)
         return "\n".join(lines)
@@ -413,13 +435,17 @@ class AttackVectorStage(PipelineStage):
 
         # Check payload signatures
         sigs = av.get("payload_signatures", [])
-        covered, missed, unlogged = [], [], []
+        covered, missed, unlogged, off_table = [], [], [], []
         for s in sigs:
             pat = (s.get("pattern", "") or "").lower().strip()
             if not pat:
                 continue
-            if s.get("where") in UNLOGGED_PLACES:          # Change 59: context, not something a rule must hold
+            # Change 59 (second adjustment): asked for only when its log source is on SigmaHQ's table, or not given.
+            if s.get("log_source") == "none":
                 unlogged.append(s.get("pattern"))
+                continue
+            if s.get("log_source_on_table") is False:
+                off_table.append(s.get("pattern"))
                 continue
             # Strip regex-ish noise to make the substring match forgiving
             simplified = pat.strip("^$.*+?").replace("\\", "")
@@ -519,6 +545,7 @@ class AttackVectorStage(PipelineStage):
             "payload_signatures_covered": covered,
             "payload_signatures_missed": missed,
             "payload_signatures_unlogged": unlogged,
+            "payload_signatures_off_table": off_table,
             "blacklist_violations": violations,
             "kill_chain_gap": kill_chain_gap,
             "version_pin_violations": version_pin_violations,

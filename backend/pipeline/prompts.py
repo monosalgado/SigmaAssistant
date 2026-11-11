@@ -75,7 +75,7 @@ RULE_GENERATION = """You are an expert Sigma rule author. Generate detection rul
 ### Log Source for the First Rule (recommended by the analysis stage)
 {first_rule_logsource}
 
-### Candidate patterns (proposed by the attack-vector stage, each with where it would be seen and the quote it came from; use those the report supports — one marked inferred_from_class is a general pattern of the vulnerability class, not something this report shows)
+### Candidate patterns (proposed by the attack-vector stage, each with where it would be seen, the log source that records it and the quote it came from; use those the report supports — one marked inferred_from_class is a general pattern of the vulnerability class, not something this report shows)
 {payload_signatures}
 
 ### Host footprint (from the attack-vector stage: where the attack shows in the logs of the machine it runs on, each step with the log source that records it)
@@ -326,6 +326,7 @@ evidence so that does not happen.
 - `payload_signatures`: List of 0-8 concrete, observable strings/patterns that would appear in telemetry DURING EXPLOITATION — only patterns the text or the PoC shows. Each item has:
   - `pattern`: The literal string or simple regex.
   - `where`: Where this pattern would be observed. One of `request_uri`, `request_body`, `request_header`, `response_body`, `response_header`, `process_cmdline`, `file_content`, `network_payload`, `dns_query`, `other`.
+  - `log_source`: The SigmaHQ log source that records this pattern, written as for `primary_telemetry` (from the same two tables below), or `none` when no log source records it, such as a string that only exists inside a request body, a network payload or a file's contents. A file or program name is recorded where the file is written or the program runs.
   - `derived_from`: Short quote (<=120 chars) from the input text or PoC that justifies this pattern. A pattern you know from the vulnerability class but the text does not show (e.g. generic deserialization magic bytes) gets `"inferred_from_class"` — never a quote the text does not contain.
 
 These drive the actual detection logic. Prefer patterns a real attacker cannot avoid producing, not patterns that only appear in the specific PoC transcript. An empty list is right when the text shows no concrete pattern.
@@ -388,9 +389,9 @@ Output (abbreviated):
   "cwe_hint": "",
   "cvss_attack_vector": "unknown",
   "payload_signatures": [
-    {{"pattern": "rundll32.exe", "where": "process_cmdline", "derived_from": "the LNK runs rundll32.exe"}},
-    {{"pattern": "<loader>.dll", "where": "process_cmdline", "derived_from": "rundll32 loads <loader>.dll"}},
-    {{"pattern": "<run-key value>", "where": "other", "derived_from": "Run-key value <run-key value> for persistence"}}
+    {{"pattern": "rundll32.exe", "where": "process_cmdline", "log_source": "process_creation", "derived_from": "the LNK runs rundll32.exe"}},
+    {{"pattern": "<loader>.dll", "where": "process_cmdline", "log_source": "process_creation", "derived_from": "rundll32 loads <loader>.dll"}},
+    {{"pattern": "<run-key value>", "where": "other", "log_source": "registry_set", "derived_from": "Run-key value <run-key value> for persistence"}}
   ],
   "primary_telemetry": "process_creation",
   "secondary_telemetry": ["registry_event", "file_event"],
@@ -416,10 +417,10 @@ Output (abbreviated):
   "cwe_hint": "CWE-78",
   "cvss_attack_vector": "AV:N",
   "payload_signatures": [
-    {{"pattern": "<parameter>=", "where": "request_uri", "derived_from": "attacker-controlled <parameter> param"}},
-    {{"pattern": "$(", "where": "request_uri", "derived_from": "bash command substitution"}},
-    {{"pattern": "`", "where": "request_uri", "derived_from": "alternate bash substitution"}},
-    {{"pattern": "Upgrade: websocket", "where": "request_header", "derived_from": "WebSocket handshake"}}
+    {{"pattern": "<parameter>=", "where": "request_uri", "log_source": "webserver", "derived_from": "attacker-controlled <parameter> param"}},
+    {{"pattern": "$(", "where": "request_uri", "log_source": "webserver", "derived_from": "bash command substitution"}},
+    {{"pattern": "`", "where": "request_uri", "log_source": "webserver", "derived_from": "alternate bash substitution"}},
+    {{"pattern": "Upgrade: websocket", "where": "request_header", "log_source": "none", "derived_from": "WebSocket handshake"}}
   ],
   "primary_telemetry": "webserver",
   "secondary_telemetry": ["process_creation", "zeek/http"],
@@ -449,8 +450,8 @@ Output (abbreviated):
   "cwe_hint": "CWE-427",
   "cvss_attack_vector": "AV:L",
   "payload_signatures": [
-    {{"pattern": "/usr/bin/<setuid binary>", "where": "process_cmdline", "derived_from": "target setuid binary"}},
-    {{"pattern": "PATH=", "where": "process_cmdline", "derived_from": "PATH hijack"}}
+    {{"pattern": "/usr/bin/<setuid binary>", "where": "process_cmdline", "log_source": "process_creation", "derived_from": "target setuid binary"}},
+    {{"pattern": "PATH=", "where": "process_cmdline", "log_source": "process_creation", "derived_from": "PATH hijack"}}
   ],
   "primary_telemetry": "process_creation",
   "secondary_telemetry": ["file_event", "linux/auditd"],
