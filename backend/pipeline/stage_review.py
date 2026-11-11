@@ -178,7 +178,9 @@ class ReviewStage(PipelineStage):
             return context
 
         # --- Part 2: Combined LLM review + optimization (FAST model) ---
-        rules_text = "\n---\n".join(r.get("yaml_content", "") for r in rules)
+        # Change 60: the rules go to review numbered, each in a yaml block, so it can name the ones it changes.
+        rules_text = "\n\n".join(f"### Rule {i}\n```yaml\n{(r.get('yaml_content', '') or '').strip()}\n```"
+                                 for i, r in enumerate(rules, 1))
         indicators = extraction.get("indicators", [])
         indicators_text = json.dumps(indicators, indent=2) if indicators else "None"
 
@@ -206,29 +208,30 @@ class ReviewStage(PipelineStage):
             tactic_issues=tactic_issues_text,
         )
 
+        # Change 60: review answers in text with its issues and only the rules it changes; a rule it does not return
+        # stays exactly as written. (It used to return every rule again inside a JSON string.)
         try:
             response_text = self.llm_call(
-                prompt, temperature=0.2, json_mode=True, economy=True
+                prompt, temperature=0.2, json_mode=False, economy=True
             )
-            result = self.parse_json(response_text)
+            review = parse_review(response_text, len(rules))
         except Exception as e:
             print(f"[{self.name}] LLM review failed, using rules as-is: {e}")
-            result = {
-                "is_valid": True,
-                "issues": [],
-                "optimized_rules": [
-                    {"yaml_content": r.get("yaml_content", ""), "changes_made": []}
-                    for r in rules
-                ],
-                "review_summary": "Review skipped due to error",
-            }
+            review = {"issues": [], "changed": {}, "ignored": [], "summary": "Review skipped due to error",
+                      "readable": False}
+        if not review["readable"]:
+            print(f"[{self.name}] Review answer not in the expected form: every rule kept as written")
 
         # Unpack into validation context
-        llm_issues = result.get("issues", [])
+        llm_issues = review["issues"]
         all_issues = all_syntax_issues + tactic_issues + llm_issues
         is_valid = not any(i["severity"] == "error" for i in all_issues)
 
-        optimized_rules = result.get("optimized_rules", [])
+        optimized_rules = [
+            ({"yaml_content": review["changed"][i]["yaml_content"],
+              "changes_made": [review["changed"][i]["why"] or "changed by review"]}
+             if i in review["changed"] else {"yaml_content": r.get("yaml_content", ""), "changes_made": []})
+            for i, r in enumerate(rules, 1)]
         # Change 55: code checks every rule the model returns; a rule review broke is kept as it was before review.
         optimized_rules, reverted = keep_runnable(rules, optimized_rules)
         if reverted:
@@ -250,9 +253,14 @@ class ReviewStage(PipelineStage):
 
         context["optimization"] = {
             "rules": optimized_rules,
-            "summary": result.get("review_summary", ""),
+            "summary": review["summary"],
             "all_changes": all_changes,
             "reverted": reverted,
+            # Change 60: which rules review returned, numbers it named that do not exist, and whether its answer
+            # had the expected form.
+            "returned": sorted(review["changed"]),
+            "ignored": review["ignored"],
+            "readable": review["readable"],
         }
 
         error_count = sum(1 for i in all_issues if i["severity"] == "error")
@@ -272,6 +280,62 @@ class ReviewStage(PipelineStage):
 
 def _fails(yaml_content: str) -> list:
     return [i["message"] for i in validate_rule_text(yaml_content or "") if i["severity"] == "error"]
+
+
+_REVIEW_HEADING_RE = re.compile(r"^#{2,4}[ \t]*(.*?)[ \t]*$", re.MULTILINE)
+_REVIEW_RULE_RE = re.compile(r"^Rule[ \t]*(\d+)[ \t]*[:.\u2014\u2013-]?[ \t]*(.*)$", re.IGNORECASE)
+_REVIEW_FENCE_RE = re.compile(r"```ya?ml[^\n]*\n(.*?)```", re.DOTALL | re.IGNORECASE)
+_REVIEW_ISSUE_RE = re.compile(r"^\[(\w+)\][ \t]*(?:rule[ \t]*(\d+)[ \t]*[:.\u2014\u2013-]?)?[ \t]*(.*)$", re.IGNORECASE)
+_SEVERITIES = ("error", "warning", "info")
+
+
+def parse_review(text: str, n_rules: int) -> dict:
+    """Review's answer (Change 60): its issues, the rules it changes and its summary.
+
+    The answer is text in three parts: `### Issues` (one `- [severity] rule N: message` per line, or `- none`), then
+    for each rule review changes `### Rule N: <what changed>` and the complete rule in a yaml block, then
+    `### Summary`. Returns {"issues", "changed": {N: {"yaml_content", "why"}}, "ignored": [numbers of rules that do
+    not exist], "summary", "readable"}. An answer in another shape changes nothing and is not readable.
+    """
+    text = text or ""
+    headings = [(m.start(), m.end(), m.group(1)) for m in _REVIEW_HEADING_RE.finditer(text)]
+    sections = [(title, text[end:(headings[i + 1][0] if i + 1 < len(headings) else len(text))])
+                for i, (_, end, title) in enumerate(headings)]
+    issues, changed, ignored, summary, seen = [], {}, [], "", False
+    for title, body in sections:
+        name = title.strip().rstrip(":").lower()
+        rule = _REVIEW_RULE_RE.match(title.strip())
+        if name == "issues":
+            seen = True
+            for line in body.splitlines():
+                line = line.strip()
+                if not line.startswith(("-", "*")):
+                    continue
+                item = line.lstrip("-* \t").strip()
+                if not item or item.lower().rstrip(".") == "none" or item.startswith("["  ) and "|" in item.split("]")[0]:
+                    continue
+                m = _REVIEW_ISSUE_RE.match(item)
+                if m:
+                    severity = m.group(1).lower()
+                    issues.append({"severity": severity if severity in _SEVERITIES else "warning",
+                                   "field": f"rule[{int(m.group(2)) - 1}]" if m.group(2) else "rules",
+                                   "message": m.group(3).strip()})
+                else:
+                    issues.append({"severity": "warning", "field": "rules", "message": item})
+        elif name == "summary":
+            seen = True
+            summary = body.strip()
+        elif rule:
+            block = _REVIEW_FENCE_RE.search(body)
+            if not block or not block.group(1).strip():
+                continue
+            seen = True
+            number = int(rule.group(1))
+            if 1 <= number <= n_rules:
+                changed[number] = {"yaml_content": block.group(1).strip() + "\n", "why": rule.group(2).strip()}
+            else:
+                ignored.append(number)
+    return {"issues": issues, "changed": changed, "ignored": ignored, "summary": summary, "readable": seen}
 
 
 def keep_runnable(before: list, after: list) -> tuple:

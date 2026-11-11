@@ -23,7 +23,7 @@ import json
 
 import yaml
 
-from backend.pipeline.base_stage import PipelineStage
+from backend.pipeline.base_stage import PipelineStage, salvage_json
 from backend.pipeline import prompts
 from backend.pipeline.sigma_logsource import format_category_table, format_service_table, load_logsource_table
 
@@ -157,6 +157,60 @@ def describe_telemetry(label) -> str:
     return f"{label.replace('_', ' ')} (not a SigmaHQ log source)"
 
 
+def normalize_signatures(signatures, table: dict = None) -> list:
+    """The candidate patterns, each with its `log_source` checked against SigmaHQ's table (Change 59, second
+    adjustment, log 2026-11-11). The model names the log source that records the pattern, or `none`; code checks the
+    name and keeps no list of places of its own. `log_source_on_table`: True or False when a log source was given,
+    None when the answer gave none (an older answer). Anything that is not a list gives none; a pattern that is not a
+    mapping is dropped."""
+    out = []
+    for signature in signatures if isinstance(signatures, list) else []:
+        if not isinstance(signature, dict):
+            continue
+        clean = dict(signature)
+        if signature.get("log_source") is None:
+            clean["log_source_on_table"] = None
+        else:
+            label = str(signature.get("log_source")).strip().lower()
+            clean["log_source"] = label
+            clean["log_source_on_table"] = label not in ("", "none") and telemetry_on_table(label, table)
+        out.append(clean)
+    return out
+
+
+def detection_text(yaml_content) -> str:
+    """A rule's detection as text to search, lower-cased: the names of its selections, their field names and their
+    values - not the condition, and nothing of the title, description or references (Change 57). A rule that is not
+    readable YAML, or has no detection block, is returned whole, so that nothing escapes the search."""
+    text = yaml_content or ""
+    try:
+        rule = yaml.safe_load(text)
+    except yaml.YAMLError:
+        return text.lower()
+    detection = rule.get("detection") if isinstance(rule, dict) else None
+    if not isinstance(detection, dict):
+        return text.lower()
+    parts = []
+
+    def walk(node):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                parts.append(str(key))
+                walk(value)
+        elif isinstance(node, list):
+            for item in node:
+                walk(item)
+        elif node is not None:
+            parts.append(str(node))
+
+    for name, selection in detection.items():
+        if str(name).strip().lower() in ("condition", "timeframe"):
+            continue
+        parts.append(str(name))
+        walk(selection)
+    return "\n".join(parts).lower()
+
+
 class AttackVectorStage(PipelineStage):
     name = "attack_vector"
     description = "Identifying the primary attack vector"
@@ -208,13 +262,25 @@ class AttackVectorStage(PipelineStage):
             logsource_services=_LOGSOURCE_SERVICES,
         )
 
+        salvaged = None
         try:
             # economy=True → Spark/Ollama (qwen3-coder:30b) when tunnel is up,
             # falls back to Gemini fast (gemini-2.0-flash) if Ollama unreachable.
             response_text = self.llm_call(
                 prompt, temperature=0.0, json_mode=True, economy=True
             )
-            result = self.parse_json(response_text)
+            try:
+                result = self.parse_json(response_text)
+            except json.JSONDecodeError as e:
+                # Change 57: an answer that is not valid JSON keeps the fields it finished before the error. Asking
+                # again is no remedy - an identical prompt gets the identical answer.
+                kept = salvage_json(e.doc[:e.pos])
+                if not isinstance(kept, dict) or not kept:
+                    raise
+                result, salvaged = dict(kept), sorted(kept)
+                result["reasoning"] = (f"The answer was not valid JSON ({e.msg} at character {e.pos}); kept the "
+                                       f"fields before the error: {', '.join(salvaged)}")
+                print(f"[{self.name}] Answer not valid JSON; kept {len(salvaged)} field(s) before the error")
         except Exception as e:
             print(f"[{self.name}] Attack vector extraction failed: {e}")
             result = dict(self.EMPTY_RESULT)
@@ -240,8 +306,12 @@ class AttackVectorStage(PipelineStage):
 
         # Change 51: whether the guess is on SigmaHQ's menu - recorded, not enforced.
         normalized["primary_telemetry_on_table"] = telemetry_on_table(normalized.get("primary_telemetry"))
+        # Change 57: the fields kept from an answer that was not valid JSON (None for an answer that was).
+        normalized["salvaged"] = salvaged
         # Change 54: the footprint's well-formed steps, each with whether its log source is on the menu.
         normalized["host_footprint"] = normalize_footprint(normalized.get("host_footprint"))
+        # Change 59 (second adjustment): each pattern's log source, as the model names it, checked against the table.
+        normalized["payload_signatures"] = normalize_signatures(normalized.get("payload_signatures"))
         context["attack_vector"] = normalized
 
         # Log summary
@@ -281,15 +351,31 @@ class AttackVectorStage(PipelineStage):
     @staticmethod
     def format_payload_signatures(attack_vector: dict) -> str:
         """Bullet list of payload signatures for generation prompt."""
-        sigs = (attack_vector or {}).get("payload_signatures", [])
-        if not sigs:
-            return "No explicit payload signatures identified."
+        sigs = [s for s in (attack_vector or {}).get("payload_signatures", []) if isinstance(s, dict)]
+        # Change 59 (second adjustment, log 2026-11-11): a pattern the attack-vector stage says no log source records
+        # is left out; each other pattern is shown with the log source it names, checked against SigmaHQ's table.
+        unlogged = [s for s in sigs if s.get("log_source") == "none"]
+        kept = [s for s in sigs if s.get("log_source") != "none"]
+        left_out = ""
+        if unlogged:
+            n = len(unlogged)
+            left_out = (f"({n} pattern{'s' if n > 1 else ''} that no log source records (as the attack-vector stage "
+                        f"says) {'were' if n > 1 else 'was'} left out.)")
+        if not kept:
+            return "No explicit payload signatures identified." + (f" {left_out}" if left_out else "")
         lines = []
-        for s in sigs[:10]:
+        for s in kept[:10]:
             pattern = s.get("pattern", "")
             where = s.get("where", "")
             derived = s.get("derived_from", "")
-            lines.append(f"- `{pattern}` (in {where}) — {derived}")
+            place = where
+            if s.get("log_source_on_table") is True:
+                place = f"{where}; recorded by {describe_telemetry(s.get('log_source'))}"
+            elif s.get("log_source_on_table") is False:
+                place = f"{where}; `{s.get('log_source')}` is not a log source SigmaHQ's rules use"
+            lines.append(f"- `{pattern}` (in {place}) — {derived}")
+        if left_out:
+            lines.append(left_out)
         return "\n".join(lines)
 
     @staticmethod
@@ -341,17 +427,29 @@ class AttackVectorStage(PipelineStage):
         all_yaml = "\n".join(
             (r.get("yaml_content", "") or "") for r in rules
         ).lower()
+        # Change 57: a pattern is compared without its backslashes, so the rules are too (a Windows path in a pattern
+        # was found only in a rule that wrote it without them); and the "do not use" strings are searched in the
+        # rules' detections, not in their titles, descriptions and references.
+        all_yaml_plain = all_yaml.replace("\\", "")
+        all_detections = "\n".join(detection_text(r.get("yaml_content", "")) for r in rules)
 
         # Check payload signatures
         sigs = av.get("payload_signatures", [])
-        covered, missed = [], []
+        covered, missed, unlogged, off_table = [], [], [], []
         for s in sigs:
             pat = (s.get("pattern", "") or "").lower().strip()
             if not pat:
                 continue
+            # Change 59 (second adjustment): asked for only when its log source is on SigmaHQ's table, or not given.
+            if s.get("log_source") == "none":
+                unlogged.append(s.get("pattern"))
+                continue
+            if s.get("log_source_on_table") is False:
+                off_table.append(s.get("pattern"))
+                continue
             # Strip regex-ish noise to make the substring match forgiving
             simplified = pat.strip("^$.*+?").replace("\\", "")
-            if simplified and simplified in all_yaml:
+            if simplified and simplified in all_yaml_plain:
                 covered.append(s.get("pattern"))
             else:
                 missed.append(s.get("pattern"))
@@ -363,7 +461,7 @@ class AttackVectorStage(PipelineStage):
             val = (it.get("value", "") if isinstance(it, dict) else str(it)).lower().strip()
             if not val or len(val) < 4:  # ignore super-short strings to avoid false matches
                 continue
-            if val in all_yaml:
+            if val in all_detections:
                 violations.append(it.get("value") if isinstance(it, dict) else val)
 
         # Initial-access coverage heuristic: rule references entry_point OR
@@ -379,18 +477,9 @@ class AttackVectorStage(PipelineStage):
         needs_ia = "initial_access" in av.get("kill_chain_stages", [])
         initial_access_covered = (not needs_ia) or ia_evidence
 
-        # Kill-chain coverage: if the write-up spans N stages, at least N rules
-        # should exist. This catches the "one mega-rule AND-ing everything"
-        # failure mode observed in prior generations.
-        kc_stages = [s for s in av.get("kill_chain_stages", []) if s]
+        # Change 59: fewer rules than tactics is no longer a gap - the number of rules follows the evidence. The key
+        # stays (always None) for the rows and the web app that read it.
         kill_chain_gap = None
-        if len(kc_stages) >= 2 and len(rules) < len(kc_stages):
-            kill_chain_gap = (
-                f"Attack spans {len(kc_stages)} kill-chain stages "
-                f"({', '.join(kc_stages)}) but only {len(rules)} rule(s) were produced. "
-                "Each stage should have its own rule — indicators from different "
-                "requests cannot co-occur in a single log line."
-            )
 
         # Bad logsource.version pinning detector. A common mistake is copying the
         # AFFECTED or PATCHED product version into `logsource.version`. That field
@@ -429,7 +518,7 @@ class AttackVectorStage(PipelineStage):
             )
         if missed and sigs:
             warnings.append(
-                f"{len(missed)}/{len(sigs)} payload signatures were not referenced by any rule: "
+                f"{len(missed)}/{len(missed) + len(covered)} payload signatures were not referenced by any rule: "
                 + ", ".join(f"`{m}`" for m in missed[:5])
                 + ("…" if len(missed) > 5 else "")
             )
@@ -455,6 +544,8 @@ class AttackVectorStage(PipelineStage):
             "host_footprint_covered": footprint_covered(av, rules),
             "payload_signatures_covered": covered,
             "payload_signatures_missed": missed,
+            "payload_signatures_unlogged": unlogged,
+            "payload_signatures_off_table": off_table,
             "blacklist_violations": violations,
             "kill_chain_gap": kill_chain_gap,
             "version_pin_violations": version_pin_violations,

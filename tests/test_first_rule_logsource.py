@@ -109,7 +109,8 @@ def test_the_instructions_let_the_model_decide_and_explain():
 
 def test_rule_2_keeps_the_attack_vector_rule_but_not_necessarily_first():
     rule2 = next(l for l in prompts.RULE_GENERATION.splitlines() if l.startswith("2. "))
-    assert "PRIMARY ATTACK VECTOR" in rule2
+    # Change 59: the rule on the entry point is asked for only when a log records it; it still need not be first.
+    assert "entry point of the attack" in rule2 and "only when a log source" in rule2
     assert "does not have to be the first rule" in rule2
 
 

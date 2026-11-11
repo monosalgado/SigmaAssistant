@@ -17,5 +17,6 @@ def test_capitalised_orders_are_counted_and_lower_case_is_not():
 def test_the_runtime_blocks_are_the_ones_code_adds():
     blocks = runtime_blocks()
     assert set(blocks) == {"kill-chain block (2+ stages)", "coverage retry block (all gaps)"}
-    assert "MANDATORY" in blocks["kill-chain block (2+ stages)"]
+    assert "MANDATORY" not in blocks["kill-chain block (2+ stages)"]         # Change 59: the tactics are context
+    assert "not a number of rules to reach" in blocks["kill-chain block (2+ stages)"]
     assert "leave out" in blocks["coverage retry block (all gaps)"]   # Change 48 replaced "MUST literally contain"

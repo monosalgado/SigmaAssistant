@@ -38,9 +38,14 @@ def test_section_4_asks_for_a_log_source_from_sigmahqs_tables():
 def test_the_rest_of_the_prompt_is_unchanged():
     # Fingerprints of `main`'s prompt (70b010e): everything before section 4, and from section 5 on without the
     # examples' two telemetry fields.
-    assert _h(P.split("### 4. Telemetry surfaces")[0]) == \
+    # Change 59 (second adjustment) adds each pattern's `log_source`: its line in section 3 and its key in the
+    # examples' patterns are left out, so the rest is still checked unchanged.
+    prompt = re.sub(r'"log_source": "[^"]*", ', "", P)
+    prompt = "\n".join(l for l in prompt.splitlines()
+                       if not l.startswith("  - `log_source`: The SigmaHQ log source that records this pattern"))
+    assert _h(prompt.split("### 4. Telemetry surfaces")[0]) == \
         "7107348cb6d55d2b8b793c19f742d1fa4138dca37599cc835d6a08973b829eea"
-    after = "### 5. Kill-chain coverage" + P.split("### 5. Kill-chain coverage")[1]
+    after = "### 5. Kill-chain coverage" + prompt.split("### 5. Kill-chain coverage")[1]
     # Change 54 adds one `host_footprint` line to each example; it is left out the same way.
     after = "\n".join(l for l in after.splitlines()
                       if not l.lstrip().startswith(('"primary_telemetry"', '"secondary_telemetry"', '"host_footprint"')))

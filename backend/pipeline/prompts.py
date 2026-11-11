@@ -69,13 +69,13 @@ RULE_GENERATION = """You are an expert Sigma rule author. Generate detection rul
 
 ### Current Date: {current_date}
 
-### Primary Attack Vector (anchor at least ONE rule on this)
+### Primary Attack Vector (how the attack starts: context for the rules)
 {attack_vector_summary}
 
 ### Log Source for the First Rule (recommended by the analysis stage)
 {first_rule_logsource}
 
-### Candidate patterns (proposed by the attack-vector stage, each with where it would be seen and the quote it came from; use those the report supports — one marked inferred_from_class is a general pattern of the vulnerability class, not something this report shows)
+### Candidate patterns (proposed by the attack-vector stage, each with where it would be seen, the log source that records it and the quote it came from; use those the report supports — one marked inferred_from_class is a general pattern of the vulnerability class, not something this report shows)
 {payload_signatures}
 
 ### Host footprint (from the attack-vector stage: where the attack shows in the logs of the machine it runs on, each step with the log source that records it)
@@ -120,9 +120,9 @@ RULE_GENERATION = """You are an expert Sigma rule author. Generate detection rul
 
 ### Instructions
 1. Generate one or more Sigma rules that detect the described attack behavior. **The FIRST rule should use the log source given in "Log Source for the First Rule" above**, unless the evidence above shows that this log source cannot observe the described behaviour; in that case choose the log source that can, and state the reason in that rule's `description`.
-2. **At least one rule MUST target the PRIMARY ATTACK VECTOR** — i.e. match on the attacker-controlled input, entry point, or candidate patterns. If the primary vector is a network request (HTTP/WebSocket/SMB/DNS), the logsource of that rule must match the telemetry where that traffic is observed. Initial-access detection is MANDATORY when an exploit is described. This rule does not have to be the first rule.
-2b. **At least one rule MUST detect a step of the HOST FOOTPRINT** above when a step names a SigmaHQ log source: write that rule in the step's log source and match the actor and what it does — for a program the actor starts (a process, not a DLL or driver), the actor in `ParentImage` and the started program in `Image` (or its `CommandLine`); for a module it loads, the actor in `Image` and the module in `ImageLoaded`; for a file it writes, the actor in `Image` and the file in `TargetFilename`. Field names follow the taxonomy, as the FIELD VALIDITY rule below says. This rule does not have to be the first rule.
-3. Prefer the candidate patterns whose quote shows they come from the report over other strings from the text; use one marked inferred_from_class only where the report describes that behaviour.
+2. Write a rule on the entry point of the attack (the attacker-controlled input, or the candidate patterns of the request) **only when a log source on SigmaHQ's tables records it** and the taxonomy below has a field that holds it; that rule's log source is the one where the traffic or the input is recorded. When no log source records it, write no such rule and say so under `### Notes`. This rule does not have to be the first rule.
+2b. Write a rule for each step of the HOST FOOTPRINT above whose evidence is a quote and whose log source is a SigmaHQ log source; a step inferred from the kind of attack gets a rule only when nothing else shows the attack on the host. Write the rule in the step's log source and match the actor and what it does — for a program the actor starts (a process, not a DLL or driver), the actor in `ParentImage` and the started program in `Image` (or its `CommandLine`); for a module it loads, the actor in `Image` and the module in `ImageLoaded`; for a file it writes, the actor in `Image` and the file in `TargetFilename`. **Take the actor and the target of a rule from the same step**: the parent of one step is not the parent of another step's program. Field names follow the taxonomy, as the FIELD VALIDITY rule below says. Such a rule does not have to be the first rule.
+3. Prefer the candidate patterns whose quote shows they come from the report over other strings from the text; use one marked inferred_from_class only where the report describes that behaviour. A string from inside a script, a file or a request body is not in the command line or the URL: do not match it there.
 4. **NEVER** use any string from "Strings that must NOT drive detection" as a detection criterion. Those are patch-analysis / researcher-workflow artifacts and would never fire in a real attack.
 5. **FIELD VALIDITY — DERIVE EVERY FIELD NAME FROM THE SIGMA LOGSOURCE TAXONOMY ABOVE.** Every field you put in `detection:` MUST be a field that the taxonomy block describes as existing for the chosen (category, product, service) triple. General rules that always apply:
     - A field is valid only if it is documented in the retrieved taxonomy for the logsource you choose. If the taxonomy does not confirm a field exists for that logsource, DO NOT use it — pick a different logsource or a different indicator.
@@ -132,7 +132,7 @@ RULE_GENERATION = """You are an expert Sigma rule author. Generate detection rul
     - `product:` names what produces the log (the operating system, platform or appliance whose log it is), not necessarily the software the attack targets. Leave it out when that log source has none.
     - Do NOT include a `version:` field in `logsource:` unless the LOG FORMAT itself differs between versions (very rare). NEVER copy the affected or patched PRODUCT version into `logsource.version`.
 6. **MITRE TTPs MUST BE SEMANTICALLY JUSTIFIED BY THE MITRE/CWE CONTEXT ABOVE.** For every technique you tag, the retrieved MITRE description for that technique must be consistent with the actual attack mechanics (vulnerability class, protocol, attacker-controlled input). Do not pick a TTP because its name sounds related — read its description. If the description talks about a different attack surface, technology, or phase of the kill chain than the one evidenced here, pick a different TTP.
-7. **MULTI-STAGE EXPLOITS MUST BE MULTIPLE RULES.** If the kill-chain section above lists N stages, produce AT LEAST N rules — one per stage. Do not AND indicators from different requests/stages into a single `all of selection_*` condition (they cannot co-occur in the same log line).
+7. **No minimum number of rules.** Write a rule only for behaviour the evidence above shows (a footprint step, a candidate pattern from a place a log records, an indicator with its context), not for a tactic because it is listed. Do not AND indicators from different steps or requests into a single `all of selection_*` condition (they are not in the same log line).
 8. Each rule MUST include: title, id (valid UUID), status, description, references, author, date, tags, logsource, detection, falsepositives, level.
 9. The "references" field MUST be a YAML list of URLs. Include ALL relevant URLs from the Reference URLs section above, plus the MITRE ATT&CK technique URL for each rule's target TTP.
 10. Author MUST be "Sigma Assistant". Date MUST be "{current_date}".
@@ -142,7 +142,7 @@ RULE_GENERATION = """You are an expert Sigma rule author. Generate detection rul
 ### Output Format
 Write each rule under its own heading, as a Sigma file inside a ```yaml block:
 
-### Rule 1: <one sentence: what this rule detects and why>
+### Rule 1: <one sentence: which step of the attack this rule detects, and what in the report shows it>
 ```yaml
 <the rule>
 ```
@@ -326,6 +326,7 @@ evidence so that does not happen.
 - `payload_signatures`: List of 0-8 concrete, observable strings/patterns that would appear in telemetry DURING EXPLOITATION — only patterns the text or the PoC shows. Each item has:
   - `pattern`: The literal string or simple regex.
   - `where`: Where this pattern would be observed. One of `request_uri`, `request_body`, `request_header`, `response_body`, `response_header`, `process_cmdline`, `file_content`, `network_payload`, `dns_query`, `other`.
+  - `log_source`: The SigmaHQ log source that records this pattern, written as for `primary_telemetry` (from the same two tables below), or `none` when no log source records it, such as a string that only exists inside a request body, a network payload or a file's contents. A file or program name is recorded where the file is written or the program runs.
   - `derived_from`: Short quote (<=120 chars) from the input text or PoC that justifies this pattern. A pattern you know from the vulnerability class but the text does not show (e.g. generic deserialization magic bytes) gets `"inferred_from_class"` — never a quote the text does not contain.
 
 These drive the actual detection logic. Prefer patterns a real attacker cannot avoid producing, not patterns that only appear in the specific PoC transcript. An empty list is right when the text shows no concrete pattern.
@@ -388,9 +389,9 @@ Output (abbreviated):
   "cwe_hint": "",
   "cvss_attack_vector": "unknown",
   "payload_signatures": [
-    {{"pattern": "rundll32.exe", "where": "process_cmdline", "derived_from": "the LNK runs rundll32.exe"}},
-    {{"pattern": "<loader>.dll", "where": "process_cmdline", "derived_from": "rundll32 loads <loader>.dll"}},
-    {{"pattern": "<run-key value>", "where": "other", "derived_from": "Run-key value <run-key value> for persistence"}}
+    {{"pattern": "rundll32.exe", "where": "process_cmdline", "log_source": "process_creation", "derived_from": "the LNK runs rundll32.exe"}},
+    {{"pattern": "<loader>.dll", "where": "process_cmdline", "log_source": "process_creation", "derived_from": "rundll32 loads <loader>.dll"}},
+    {{"pattern": "<run-key value>", "where": "other", "log_source": "registry_set", "derived_from": "Run-key value <run-key value> for persistence"}}
   ],
   "primary_telemetry": "process_creation",
   "secondary_telemetry": ["registry_event", "file_event"],
@@ -416,10 +417,10 @@ Output (abbreviated):
   "cwe_hint": "CWE-78",
   "cvss_attack_vector": "AV:N",
   "payload_signatures": [
-    {{"pattern": "<parameter>=", "where": "request_uri", "derived_from": "attacker-controlled <parameter> param"}},
-    {{"pattern": "$(", "where": "request_uri", "derived_from": "bash command substitution"}},
-    {{"pattern": "`", "where": "request_uri", "derived_from": "alternate bash substitution"}},
-    {{"pattern": "Upgrade: websocket", "where": "request_header", "derived_from": "WebSocket handshake"}}
+    {{"pattern": "<parameter>=", "where": "request_uri", "log_source": "webserver", "derived_from": "attacker-controlled <parameter> param"}},
+    {{"pattern": "$(", "where": "request_uri", "log_source": "webserver", "derived_from": "bash command substitution"}},
+    {{"pattern": "`", "where": "request_uri", "log_source": "webserver", "derived_from": "alternate bash substitution"}},
+    {{"pattern": "Upgrade: websocket", "where": "request_header", "log_source": "none", "derived_from": "WebSocket handshake"}}
   ],
   "primary_telemetry": "webserver",
   "secondary_telemetry": ["process_creation", "zeek/http"],
@@ -449,8 +450,8 @@ Output (abbreviated):
   "cwe_hint": "CWE-427",
   "cvss_attack_vector": "AV:L",
   "payload_signatures": [
-    {{"pattern": "/usr/bin/<setuid binary>", "where": "process_cmdline", "derived_from": "target setuid binary"}},
-    {{"pattern": "PATH=", "where": "process_cmdline", "derived_from": "PATH hijack"}}
+    {{"pattern": "/usr/bin/<setuid binary>", "where": "process_cmdline", "log_source": "process_creation", "derived_from": "target setuid binary"}},
+    {{"pattern": "PATH=", "where": "process_cmdline", "log_source": "process_creation", "derived_from": "PATH hijack"}}
   ],
   "primary_telemetry": "process_creation",
   "secondary_telemetry": ["file_event", "linux/auditd"],
@@ -616,32 +617,30 @@ Check for these issues:
 7. **MITRE tactic ↔ technique consistency**: If the "MITRE tactic ↔ technique consistency check" section above lists any mismatches, FIX them by (a) removing the technique tag if it is wrong for the described behavior, (b) removing the tactic tag if the technique is right but the tactic is wrong, or (c) replacing the technique with a more appropriate one for the declared tactic. The listed mismatches come from the authoritative MITRE ATT&CK graph — treat them as ground truth.
 8. **PoC placeholder leakage**: For every exact-string literal in the detection block (URL paths, filenames, string values under `|contains` / `equals` / `|endswith`), ask: "Is this string a stable exploit invariant that an attacker MUST include, or is it an example value from a public PoC writeup that attackers will change?" Flag any exact-match URL path whose final component looks like a placeholder (short random-looking tokens, single-word identifiers that the source material describes as "example", "such as", "e.g.", or placeholder). Replace them with `|startswith:` on the stable prefix (e.g. `/<app path>/<random token>` → `|startswith: '/<app path>/'`). Do not introduce hardcoded blocklists; judge each literal on its merits.
 
-## PART 2: Optimization
+## PART 2: What to return
 
-Apply these improvements where beneficial:
-1. **Selection cleanup**: Merge or split selections for clarity
-2. **IoC enrichment**: If relevant IPs/domains/hashes were extracted, add them as OPTIONAL detection filters
-3. **False positive refinement**: Add reasonable false positive entries
-4. **Deduplication**: If multiple rules detect the same behavior, keep the most comprehensive
-5. **Field improvements**: Use proper Sigma modifiers (|endswith, |contains, |startswith) where appropriate
+Return a rule only to fix a problem you list under Issues: a field its log source does not have, detection logic that cannot catch the described attack, a condition that does not resolve, a string that cannot appear in that log, a rule that would fire on ordinary activity, or a tactic mismatch the consistency check above lists. In a rule you return for such a problem you may also merge or split selections, add false-positive entries and use better modifiers (|endswith, |contains, |startswith).
 
-Only make changes that genuinely improve detection quality. If no optimizations are needed, return rules unchanged.
+Do not return a rule only to rewrite its tags, title, description, references, false positives, level or modifiers. Keep the number of rules: a rule you would drop or merge is reported as an issue.
 
 ---
 
 ### Output Format
 
-Respond with JSON only:
-{{
-  "is_valid": true,
-  "issues": [
-    {{"severity": "error|warning|info", "field": "field_name", "message": "description"}}
-  ],
-  "optimized_rules": [
-    {{
-      "yaml_content": "the reviewed and optimized YAML",
-      "changes_made": ["list of changes applied to this rule"]
-    }}
-  ],
-  "review_summary": "brief summary of review findings and optimizations"
-}}"""
+Write your review as text, in three parts, not as JSON.
+
+### Issues
+- [error|warning|info] rule <number>: <what is wrong>
+(one line per issue; write `- none` if there is none)
+
+Then only the rules you change. For each one, its number, what you changed in one sentence, and the COMPLETE corrected rule:
+
+### Rule <number>: <what you changed>
+```yaml
+<the whole rule, corrected>
+```
+
+Do not return a rule you do not change: it is kept exactly as it was written. Write the YAML exactly as in a Sigma file: a backslash in a path is written once (`'\\lsass.exe'`), and a condition is copied character for character unless the condition is what you correct.
+
+### Summary
+<one or two sentences>"""
