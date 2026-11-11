@@ -31,16 +31,19 @@ def test_the_attack_vector_stage_may_give_none_and_marks_what_the_text_does_not_
 def test_the_rule_writer_gets_candidates_with_where_they_come_from():
     gen = _squash(prompts.RULE_GENERATION)
     assert "MUST produce" not in gen and "### Payload Signatures" not in prompts.RULE_GENERATION
-    assert "### Candidate patterns (proposed by the attack-vector stage" in prompts.RULE_GENERATION
+    # Change 62: the candidates are items of one evidence list, with the same honest wording.
+    assert "### Evidence (strings from the attack-vector stage and the analysis" in prompts.RULE_GENERATION
     assert "use those the report supports" in gen
     assert "not something this report shows" in gen
 
 
 def test_instruction_3_prefers_the_candidates_the_report_supports():
+    # Change 62 rewrote instruction 3: an item the report supports and a log records, matched or left out with a
+    # reason. Change 48's point stays: nothing is a must because a stage listed it.
     instr = _squash(prompts.RULE_GENERATION.split("### Instructions")[1])
     third = instr.split(" 3. ")[1].split(" 4. ")[0]
-    assert "whose quote shows they come from the report" in third
-    assert "cannot avoid" not in third
+    assert "that the report supports" in third and "Leave an item out only with a reason" in third
+    assert "cannot avoid" not in third and "MUST" not in third
 
 
 def test_the_coverage_retry_lets_the_writer_leave_out_an_unsupported_candidate():

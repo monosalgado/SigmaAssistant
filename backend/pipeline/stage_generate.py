@@ -11,6 +11,7 @@ import re
 import uuid
 from backend.pipeline.base_stage import PipelineStage
 from backend.pipeline.stage_attack_vector import AttackVectorStage
+from backend.pipeline.evidence import evidence_items, format_evidence
 from backend.pipeline import prompts
 from backend.pipeline import domain_knowledge as dk
 from backend.pipeline.sigma_logsource import (
@@ -130,7 +131,9 @@ class GenerateStage(PipelineStage):
         # Attack vector (may be empty)
         attack_vector = context.get("attack_vector", {})
         attack_vector_summary = AttackVectorStage.format_vector_summary(attack_vector)
-        payload_signatures_text = AttackVectorStage.format_payload_signatures(attack_vector)
+        # Change 62: the candidate patterns and the analysis's indicators as one numbered evidence list
+        evidence = evidence_items(attack_vector, indicators)
+        context["evidence_list"] = evidence
         incidental_blacklist = AttackVectorStage.format_incidental_blacklist(attack_vector)
 
         # Log source info (from the analysis stage)
@@ -253,7 +256,6 @@ class GenerateStage(PipelineStage):
                 history_text += f"{role}: {msg.get('content', '')}\n\n"
 
         # --- Format indicators and TTPs ---
-        indicators_text = json.dumps(indicators, indent=2) if indicators else "None"
         ttps_text = json.dumps(ttp_mappings, indent=2) if ttp_mappings else "None"
 
         # --- Reference URLs ---
@@ -314,11 +316,10 @@ class GenerateStage(PipelineStage):
             current_date=current_date,
             attack_vector_summary=attack_vector_summary,
             first_rule_logsource=first_rule_logsource_block(logsource_info, _LOGSOURCE_TABLE),
-            payload_signatures=payload_signatures_text,
+            evidence=format_evidence(evidence),  # Change 62
             host_footprint=AttackVectorStage.format_host_footprint(attack_vector),  # Change 54
             incidental_blacklist=incidental_blacklist,
             attack_summary=attack_summary,
-            indicators=indicators_text,
             ttp_mappings=ttps_text,
             sigma_context=sigma_context,
             sysmon_context=sysmon_context + logsource_text,

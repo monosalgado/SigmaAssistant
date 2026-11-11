@@ -97,7 +97,8 @@ def test_no_recommendation_says_so():
 
 def test_the_block_sits_right_after_the_attack_vector_in_the_prompt():
     t = prompts.RULE_GENERATION
-    assert t.index("{attack_vector_summary}") < t.index("{first_rule_logsource}") < t.index("{payload_signatures}")
+    # Change 62: the candidate patterns are now items of the evidence list, which keeps their place.
+    assert t.index("{attack_vector_summary}") < t.index("{first_rule_logsource}") < t.index("{evidence}")
 
 
 def test_the_instructions_let_the_model_decide_and_explain():
@@ -142,5 +143,5 @@ def test_the_generation_stage_puts_the_recommendation_in_its_prompt():
              "confidence": 0.9, "reasoning": "a DLL is side-loaded"}]},
     })
     prompt = client.prompts[0]
-    head = prompt.split("### Candidate patterns")[0]
+    head = prompt.split("### Evidence")[0]
     assert "category: image_load" in head and "a DLL is side-loaded" in head

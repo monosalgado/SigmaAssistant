@@ -22,6 +22,7 @@ from backend.pipeline.stage_web_enrich import WebEnrichStage, web_detail
 from backend.pipeline.stage_poc_analysis import PoCAnalysisStage
 from backend.pipeline.stage_attack_vector import AttackVectorStage
 from backend.pipeline.indicator_use import indicator_use
+from backend.pipeline.evidence import evidence_use
 from backend.pipeline.stage_analysis import AnalysisStage
 from backend.pipeline.stage_generate import GenerateStage
 from backend.pipeline.stage_review import ReviewStage
@@ -633,6 +634,12 @@ class PipelineOrchestrator:
         context["indicator_use"] = indicator_use(
             (context.get("extraction") or {}).get("indicators") or [],
             [r.get("yaml_content", "") for r in rules_to_check if isinstance(r, dict)])
+        # Change 62: the evidence list's items, those a final rule holds, and the writer's reasons for the others
+        evidence = context.get("evidence_list")
+        context["evidence_use"] = (evidence_use(evidence, [r.get("yaml_content", "") for r in rules_to_check
+                                                           if isinstance(r, dict)],
+                                                (context.get("generation") or {}).get("notes") or "")
+                                   if evidence is not None else None)
         if coverage.get("warnings"):
             print(f"[orchestrator] Coverage warnings: {coverage['warnings']}")
 
@@ -803,6 +810,8 @@ class PipelineOrchestrator:
             "regeneration_reason": context.get("regeneration_reason"),
             # Change 52: what a cut analysis answer kept (None when it finished)
             "analysis_salvaged": (context.get("extraction") or {}).get("salvaged"),
+            # Change 62: the evidence list given to the rule writer and what became of each item (None before it)
+            "evidence_list": context.get("evidence_use"),
         }
         if "analyst_review" in context:
             pipeline_metadata["analyst_review"] = context["analyst_review"]

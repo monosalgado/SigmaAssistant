@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from backend.llm_client import OutputLimitReached
 from backend.pipeline.base_stage import PipelineStage, salvage_json
-from backend.pipeline.stage_attack_vector import AttackVectorStage
+from backend.pipeline.stage_attack_vector import AttackVectorStage, normalize_signatures
 from backend.pipeline import prompts
 from backend.pipeline.attack_ids import load_attack_ids, split_known
 from backend.pipeline.sigma_logsource import (
@@ -28,6 +28,16 @@ _LOGSOURCE_CATEGORIES = format_category_table(_LOGSOURCE_TABLE)
 _LOGSOURCE_SERVICES = format_service_table(_LOGSOURCE_TABLE)
 # Loaded once: every technique ID in the local ATT&CK data (Change 31).
 _ATTACK_IDS = load_attack_ids()
+
+
+def normalize_indicators(indicators, table: dict = None) -> list:
+    """The indicators, each with its `log_source` checked against SigmaHQ's table (Change 62, log 2026-11-11): the
+    model names the log source that records the indicator, or `none`; code checks the name as it does a candidate
+    pattern's (Change 59) and keeps no list of its own. An item that is not a mapping is passed on as it was."""
+    out = []
+    for indicator in indicators if isinstance(indicators, list) else []:
+        out.extend(normalize_signatures([indicator], table) if isinstance(indicator, dict) else [indicator])
+    return out
 
 
 class AnalysisStage(PipelineStage):
@@ -104,7 +114,7 @@ class AnalysisStage(PipelineStage):
                 print(f"[{self.name}] Salvaged from the cut answer: {result['_salvaged']}")
 
         # 3. Unpack results into the same context keys the pipeline expects
-        indicators = result.get("indicators", [])
+        indicators = normalize_indicators(result.get("indicators", []))      # Change 62
         attack_summary = result.get("attack_summary", "")
         suggested_log_sources = result.get("suggested_log_sources", [])
 

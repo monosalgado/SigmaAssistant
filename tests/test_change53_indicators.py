@@ -28,7 +28,8 @@ def test_behaviour_first_and_hashes_and_ips_only_when_nothing_else():
 
 def test_no_cap_and_the_rest_unchanged():
     assert "at most" not in PART1.lower()
+    # Change 62 adds each indicator's `log_source` to the end of the "needs" sentence; its start is kept.
     for kept in ("- **hash**:", "- **ip_address**:", "Each indicator needs: value, type, context (brief quote), "
-                 "confidence (high/medium/low).", "Strings to EXCLUDE", "## PART 2: MITRE ATT&CK TTP Mapping",
+                 "confidence (high/medium/low), and `log_source`", "Strings to EXCLUDE", "## PART 2: MITRE ATT&CK TTP Mapping",
                  "## PART 3: Log Source Recommendation"):
         assert kept in P
