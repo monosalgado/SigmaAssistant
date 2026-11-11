@@ -18,7 +18,12 @@ from backend.pipeline.stage_attack_vector import describe_telemetry
 
 MAX_PATTERNS = 10          # as the candidate-pattern list had (Change 12)
 INFERRED = "inferred_from_class"
-_REASON_RE = re.compile(r"^\s*(?:[-*]\s*)?\**E(\d+)\**\s*[:.\-–—]\s*(.+?)\s*$", re.IGNORECASE | re.MULTILINE)
+NOTES_KEPT = 4000          # characters of the writer's notes kept in the record
+MAX_RANGE = 200
+# A line naming one item, a range or a list of items, then the reason: "E2: ...", "E18-E20: ...", "E3, E5: ...".
+_REASON_RE = re.compile(r"^\s*(?:[-*]\s*)?\**(E\d+(?:\s*(?:[-–—,]|and|to)\s*E?\d+)*)\**\s*[:.\-–—]\s*(.+?)\s*$",
+                        re.IGNORECASE | re.MULTILINE)
+_PART_RE = re.compile(r"(\d+)(?:\s*(?:[-–—]|to)\s*E?(\d+))?", re.IGNORECASE)
 
 
 def _key(value) -> str:
@@ -97,10 +102,16 @@ def format_evidence(evidence: dict) -> str:
 
 
 def evidence_reasons(notes: str) -> dict:
-    """{item number: reason} from lines `E<number>: <why>` in the rule writer's notes (the first per number)."""
+    """{item number: reason} from lines `E<number>: <why>` in the rule writer's notes, a range (`E18-E20`) or a list
+    (`E3, E5`) counting for each item it names; the first reason per number."""
     reasons = {}
     for match in _REASON_RE.finditer(notes or ""):
-        reasons.setdefault(int(match.group(1)), match.group(2).strip())
+        why = match.group(2).strip()
+        for part in _PART_RE.finditer(match.group(1)):
+            first = int(part.group(1))
+            last = int(part.group(2)) if part.group(2) else first
+            for n in range(first, min(max(first, last), first + MAX_RANGE) + 1):
+                reasons.setdefault(n, why)
     return reasons
 
 
@@ -115,4 +126,5 @@ def evidence_use(evidence: dict, rule_texts: list, notes: str) -> dict:
                        "on_table": i.get("on_table")} for i in items],
             "left_out": (evidence or {}).get("left_out") or 0,
             "in_final_rule": held,
-            "reasons": evidence_reasons(notes)}
+            "reasons": evidence_reasons(notes),
+            "notes": (notes or "")[:NOTES_KEPT]}

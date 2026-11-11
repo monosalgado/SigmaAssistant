@@ -202,6 +202,19 @@ def test_the_notes_reasons_are_read_by_item_number():
     assert evidence_reasons(notes) == {2: "no log records it", 4: "same as E1", 5: "too broad on its own"}
 
 
+def test_reasons_for_a_range_or_a_list_of_items_count_for_each_of_them():
+    # Seen in the first live check (2026-11-11): "E18-E20: ..." was read as item 18 only.
+    notes = "E18-E20: scripts used in watering hole attacks\nE21–E29: web exploitation\nE3, E5: same as E1\n"
+    reasons = evidence_reasons(notes)
+    assert sorted(reasons) == [3, 5, 18, 19, 20] + list(range(21, 30))
+    assert reasons[19] == "scripts used in watering hole attacks" and reasons[5] == "same as E1"
+
+
+def test_the_record_keeps_the_writers_notes_cut_at_4000_characters():
+    use = evidence_use({"items": [], "left_out": 0}, [], "E1: x\n" + "y" * 5000)
+    assert use["notes"].startswith("E1: x") and len(use["notes"]) == 4000
+
+
 def test_the_record_says_which_items_a_final_rule_holds_and_why_others_were_left_out():
     ev = evidence_items({"payload_signatures": [_sig("whoami /priv")]}, [_ind("GRB_NET.exe", "process")])
     use = evidence_use(ev, [RULE], "E1: the command line is not in the recording\n")
