@@ -8695,3 +8695,25 @@ touches 0, so no rise is claimed; on the scope neither arm is above chance (A 14
 only seen (one report each):
 - a rule whose selections cannot all hold at once is accepted, because every check reads a rule's form;
 - the footprint can leave out the step the report is named for while the analysis holds it.
+
+## 2026-11-11 (evening) — Changes 57, 59, 60 and 61 merged into `main` (the user: "merge all four")
+
+**Merged** as `4c8023e` (`change61-code-in-place` at `08df833`, which holds the four). `backend/` is identical to
+what version B ran in the session. The branches `change57-checks`, `change59-evidence-rules`, `change60-review-edits`
+and `change61-code-in-place` are all in `main` now.
+
+**One test changed, as the freeze said it would.** The freeze test also checked that today's reader gives the frozen
+verdicts. That held only while `main` had the old reader. With Change 61's reader exactly one case is judged
+differently: `6d5b8176`, the case named before the merge (entries of 2026-11-10), now under 2,000 characters. The
+freeze keeps it. The test now checks that:
+- the freeze judged every case;
+- today's reader differs from its verdicts only in that case;
+- the selection made with the freeze is the frozen one.
+
+A one-off check after the merge: the corpus is still 303 cases, and the seed-0 sample's 42 Windows/Linux tuning
+cases are the session's, in the same order. Suite: 1,264 pass.
+
+**The user, on the result:** "the analysis part is working fine, it is understanding the attacks but it is the rule
+writer that we are having a lot of problems". What the next change is: not decided.
+
+Not pushed.

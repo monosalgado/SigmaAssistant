@@ -72,9 +72,15 @@ def test_the_rows_still_record_the_length_the_current_reader_gives(tmp_path):
 REPO = Path(__file__).resolve().parent.parent
 
 
+# Change 61's reader (merged 2026-11-11) judges one case differently from the reader the corpus was frozen with,
+# the one the log named before the merge (2026-11-10): its text falls under 2,000 characters; the freeze keeps it.
+CROSSES_WITH_CHANGE_61 = {"6d5b8176-d87d-4402-8af4-53aee9db7b5d"}
+
+
 @pytest.mark.skipif(not (REPO / "eval" / "snapshots").is_dir(), reason="the saved pages are local only")
-def test_the_committed_freeze_holds_every_case_of_the_manifests_and_their_verdicts():
-    """One pass over the manifests: the freeze judged every case they have, and its verdicts are today's reader's."""
+def test_the_committed_freeze_holds_every_case_of_the_manifests_and_keeps_the_selection():
+    """One pass over the manifests: the freeze judged every case they have; today's reader differs from its
+    verdicts only in the case named before the merge; with the freeze, the selection is the frozen one."""
     frozen = json.loads(FROZEN_CORPUS.read_text())
     judged, passing = set(), set()
     for manifest in sorted((REPO / "eval").glob("manifest*.jsonl")):
@@ -82,4 +88,8 @@ def test_the_committed_freeze_holds_every_case_of_the_manifests_and_their_verdic
             judged.add(case["rule_id"])
             if case["text_chars"] >= frozen["min_chars"]:
                 passing.add(case["rule_id"])
-    assert judged == set(frozen["considered"]) and passing == set(frozen["selected"])
+    assert judged == set(frozen["considered"])
+    assert passing ^ set(frozen["selected"]) == CROSSES_WITH_CHANGE_61
+    selected = {c["rule_id"] for manifest in sorted((REPO / "eval").glob("manifest*.jsonl"))
+                for c in load_cases(manifest, REPO, frozen["min_chars"])}
+    assert selected == set(frozen["selected"])
