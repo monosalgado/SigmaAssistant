@@ -210,6 +210,17 @@ def test_reasons_for_a_range_or_a_list_of_items_count_for_each_of_them():
     assert reasons[19] == "scripts used in watering hole attacks" and reasons[5] == "same as E1"
 
 
+def test_a_reason_written_after_the_items_string_in_brackets_is_read_too():
+    # Seen in the second live check (2026-11-11): "- E5 (`X`) is not ..." - no colon after the number.
+    notes = ("- E5 (IOCTL_KS_PROPERTY) is not directly detectable via process creation logs.\n"
+             "- E3 (`ipv4.dll`) is detected via `file_event`.\n"
+             "- No rule is written for the entry point.\n")
+    reasons = evidence_reasons(notes)
+    assert sorted(reasons) == [3, 5]
+    assert reasons[5] == "is not directly detectable via process creation logs."
+    assert reasons[3] == "is detected via `file_event`."
+
+
 def test_the_record_keeps_the_writers_notes_cut_at_4000_characters():
     use = evidence_use({"items": [], "left_out": 0}, [], "E1: x\n" + "y" * 5000)
     assert use["notes"].startswith("E1: x") and len(use["notes"]) == 4000
