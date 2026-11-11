@@ -8931,3 +8931,34 @@ cases. So the live check runs the first two tuning cases as before (CVE-2024-352
 the case with the longest list**, and reads the answer's length and whether it was cut.
 
 **Next:** the live check (Spark, VPN), then the two-version session (A `main`, B the branch).
+
+## 2026-11-11 (night) — Change 62's live checks: CITABLE twice; the list reaches the rule writer; three gaps in the record fixed
+
+**Live check 1** (`1f3bee3`; three tuning cases: CVE-2024-35250 and Defrag Deactivation as usual, plus Turla Group
+Lateral Movement, the case with the longest list on the session's rows; `eval/results/c62_livecheck.jsonl`):
+CITABLE, 0 errors, no answer cut.
+- The analysis named a log source for every indicator, each on SigmaHQ's table or `none` (6 and 9, 10 and 3, 30
+  and 7).
+- Items given: 6, 10 and 30; in a final rule: 4, 4 and 6.
+- Turla's list had 30 items, not 79: this time the analysis listed 37 indicators and marked 7 `none`. The writer's
+  answer was 1,469 tokens.
+- **No candidate pattern reached the list in any of the three:** the attack-vector stage marked every pattern
+  `none`, including file names seen in file content (`NATO position on Syria.scr`). That is Change 59's stage, not
+  changed here; the list held indicators only.
+- **Two gaps in the record:** the writer gave reasons for ranges (`E18-E20: …`), which the parser read as the first
+  number only; and the row did not keep the writer's notes. Fixed in `72c4694`, tests first.
+
+**Live check 2** (`72c4694`, the same three cases, `c62_livecheck2.jsonl`): CITABLE, none cut; the writer's answers
+1,086, 1,182 and 2,153 tokens.
+- Items given: 11, 4 and 30; in a final rule: 8, 4 and 8.
+- **A third gap, seen in the notes now kept:** the writer explains items in another form, `- E5 (\`X\`) is not
+  directly detectable via process creation logs …`, with no colon, which the parser did not read. Fixed in
+  `e238bf5`, tests first.
+- Re-read with it on the saved notes: **every item given is in a final rule or named in the notes, except 5 of
+  Turla's 30.**
+- A reading of the notes, not measured: the reasons are about where a string is logged ("an API call, not a
+  command-line parameter"; an MD5 hash "requires file_executable_detected log source").
+
+**Not shown by the checks:** whether expert values reach the rules more often. That is the session's measure.
+
+**Next:** the two-version session. A = `main`, B = the branch at `e238bf5`.
