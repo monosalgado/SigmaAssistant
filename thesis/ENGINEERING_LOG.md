@@ -8618,3 +8618,80 @@ The "do not use" hits and the patterns from the four places stay with `rule_heal
   cite from one-off readings.
 - A count added now (descriptive, before the session's rows are read): 4 of the patterns the check reported missed
   are held by a final rule's detection. The rerun's arm B gives 4 as well.
+
+## 2026-11-11 (afternoon) — The two-version session's result: both CITABLE; the gate holds; three of the four changes' mechanisms moved, Change 59's count of unlogged patterns did not
+
+**The session** (plan 2026-11-10, "towards one"; started 2026-11-11 00:50, stopped at case 19 by the app's relaunch at 02:46,
+resumed 10:11, finished 12:37 EST): A = `main` `21f8cad`, B = `change61-code-in-place` `08df833` (Changes 57, 59, 60
+and 61 on `main`). The 42 Windows/Linux tuning cases, one case at a time, one request at a time.
+`eval/results/c61pkg_{A-main,B-combined}.jsonl` (local, as every run's rows).
+
+**Both CITABLE** (`summarise`, every gate passes; 0 errors, 0 failed calls, 0 refused). One answer in A was cut at
+the output limit, none in B.
+
+**The gate, B against A** (`compare_arms`, paired, bootstrap 95% CI; `footprint_measures`):
+
+| | A | B | B − A | 95% CI |
+|---|---|---|---|---|
+| S1r (first rule runs) | 1.000 | 1.000 | 0 | – |
+| S3u | 0.333 | 0.405 | +0.071 | [0.000, +0.167] |
+| S5u | 0.241 | 0.218 | −0.023 | [−0.098, +0.049] |
+| M2: cases with a parent-process rule | 19 | 21 | only A 5, only B 7 | exact McNemar p = 0.774 |
+
+No gated score is lower with its interval entirely below 0, and M2 is not lower: **the gate holds.** S3u's interval
+touches 0, so no rise is claimed; on the scope neither arm is above chance (A 14/42, p = 0.260; B 17/42, p = 0.052,
+18 needed). S5u in B (0.218) is below chance (0.234), as in arm C of the rerun (0.225).
+
+**Each change's mechanism, from the rows** (`eval/change_measures.py` `5deff1c`, built before the rows were read;
+`eval/rule_health.py`; summaries `eval/results/change_measures_c61pkg.json`, `rule_health_c61pkg.json`,
+`footprint_measures_c61pkg_A_vs_B.json`):
+- **Change 57 (the checks do what they say): moved.**
+  - "do not use" hits: A 18 (3 in a detection, 15 only elsewhere), **B 0**;
+  - cases regenerated: A 28 (reason not recorded by A's code), B 15 (14 for unused patterns, 1 for a "do not use"
+    hit);
+  - backslash patterns: checked A 22, found 4; B 24, found 8; **reported missed although a final rule holds them:
+    A 7, B 0**;
+  - attack-vector answers: A 41 ok, 1 failed (empty vector); B 41 ok, **1 salvaged**, 0 failed.
+- **Change 59 (a rule for each step the report shows, in the log that records it): rules per case moved; the
+  unlogged-pattern count did not.**
+  - rules per case **4.69 → 3.33** (−1.36, CI [−1.95, −0.81]; B fewer in 23 cases, more in 4); 197 → 140 rules;
+    cases with at least as many rules as tactics 31 → 16;
+  - **patterns from the four places SigmaHQ's data has no field for, used by a rule: A 15, B 18 — not fewer** (the
+    measure revised before the run, log 2026-11-11). In B the model marked 23 patterns as recorded by no log source,
+    and those were left out of the rule writer's list; which channel brings such strings to the rules is not
+    measured. A reading of the tool's breakdown: 7 of B's pattern-field pairs from these places are host names or
+    addresses in a network-connection field (`DestinationHostname` 6, `DestinationIp` 1), which that log records;
+    A has 3.
+  - also: rules in a field SigmaHQ never uses with the log source 5 → 9 (of 196 and 138); exclusions 2 → 0;
+    parent-process field 27 of 197 → 27 of 140.
+- **Change 60 (review returns its findings and only the rules it changes): moved.**
+  - review's answer tokens per case **3,174 → 1,500** (−1,674, CI [−2,169, −1,207]; B lower in 37 of 42);
+  - rules put back by Change 55's check **23 in 8 cases → 2 in 2 cases**;
+  - review returned **96 of the 140 rules** it was given (0 unreadable answers).
+- **Change 61 (the page read in its order, each text once), reported:** attack-vector prompt tokens per case −405
+  (CI [−646, −190]); analysis prompt tokens −510 (CI [−778, −261]). The corpus did not move (frozen).
+- **Also:** seconds per case 177 → 132 (−46, CI [−72, −25]); tokens per case 59,631 → 49,961.
+
+**Disclosed:** the four changes' effects on the scores cannot be separated, only their mechanisms (CH7 42).
+
+**Real-attack check through B `[DEMO]`** (after the run, as planned; one run per report, not a rate;
+`eval/results/c61pkg_check_B-combined.jsonl`, CITABLE; `eval/rules_on_recording.py`, the same with
+`--before-review`): **neither attack is caught, before or after review.**
+- **React2Shell** (2 rules): the footprint is right (`node.exe` starts `whoami.exe`; `node.exe` starts PowerShell),
+  and rule 1 holds the expert's logic (`ParentImage` ends in `\node.exe`, `Image` in `\cmd.exe` or
+  `\powershell.exe`). But it joins that selection with two others under `all of selection_*`: `Image` ends in
+  `\node.exe`, and the command line holds `execSync` or `spawnSync`. One process cannot be both `node.exe` and
+  `cmd.exe`, so the rule can never match. Rule 2 matches `node.exe` itself starting, which the recording does not
+  hold. This is the failure B of the rerun showed on 2026-11-09. On 2026-11-10 the rerun's arm C (now `main`)
+  caught this recording.
+- **Grixba** (3 rules): the analysis names Grixba and both of its file names (`GT_NET.exe`, `GRB_NET.exe`, in its
+  indicators), but the footprint's three steps are the intrusion's start (`explorer.exe` starts `EarthTime.exe`;
+  `MSBuild.exe` starts SectopRAT; `MSBuild.exe` writes `WakeWordEngine.dll`). The rule writer wrote one rule per
+  step and none for the tool, whose scan is the expert's event. One rule matches the malware family's name in a
+  command line. On 2026-11-10 `main` missed this recording too.
+
+**Decision rule, as fixed:** the gate holds, so the four are merged into `main` together; the user decides. Change
+59's second mechanism did not move and is named here, and the user decides whether Change 59 stays. Not decided,
+only seen (one report each):
+- a rule whose selections cannot all hold at once is accepted, because every check reads a rule's form;
+- the footprint can leave out the step the report is named for while the analysis holds it.

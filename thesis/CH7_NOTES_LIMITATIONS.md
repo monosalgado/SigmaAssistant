@@ -325,6 +325,16 @@ limitation in the log belongs here too.
     resend of a timed-out request, no second request for an answer cut at temperature 0. The cut was seen in tests
     only: in the live check the same call ended by itself. One September answer (12,374 tokens) would be cut today.
 
+65. **Leaving a string out of the rule writer's pattern list does not keep it out of the rules** `[DISCLOSE]`
+    `[MEASURED]` (2026-11-11; CH6 §6.5n). With Change 59 the attack-vector step names each candidate pattern's log
+    source, and a pattern it marks as recorded by none is not shown to the rule writer (23 such patterns over the 42
+    cases). Yet 18 patterns from the four places no Windows/Linux log records were used by a rule, against 15
+    without the change. The pattern list is one of several ways a string reaches the rule writer: the analysis's
+    indicators and summary carry them too, and those were not changed; which way each string came is not measured.
+    The measure has a weakness of its own: it goes by where the pattern was seen, not by whether its value is logged
+    somewhere else. A host name seen in a network payload is also a connection's `DestinationHostname` (7 such
+    matches in B, 3 in A).
+
 ## Future work (collected, not prioritised)
 
 - Detonation-validated evaluation (R1/R2) with the lab's Metasploit Pro → Sysmon → EVTX →

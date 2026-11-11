@@ -860,6 +860,37 @@ Change 55, C = B + Change 54.
   uses the other) and adds a parent process taken from another step of the footprint. The expert's rule names no
   file; it matches the tool's command-line options. A parent field in a rule is not the right parent.
 
+## 6.5n Four changes in one version: checks that work, one rule per logged step, a review that returns only its edits, the page in its order (Changes 57, 59, 60, 61) `[MEASURED]` 2026-11-11, tuning set
+One session, two versions interleaved one case at a time on the 42 Windows/Linux tuning cases, both CITABLE (log
+2026-11-11). A = `main`, B = A + the four changes together; the changes' effects on the scores cannot be separated,
+only their mechanisms (CH7 42).
+
+- **The gate holds:** S1r 1.000 in both; S3u +0.071 [0.000, +0.167]; S5u −0.023 [−0.098, +0.049]; cases with a
+  parent-process rule 19 → 21 (p = 0.774). No rise is claimed; neither version's log-source score is above chance
+  on the scope (14/42 and 17/42; 18 needed), and B's detection-field score (0.218) is below chance (0.234).
+- **Change 57, the pipeline's own checks:** "do not use" hits 18 → 0 (15 of A's were outside any detection);
+  patterns with a backslash reported missed although a final rule holds them 7 → 0; cases regenerated 28 → 15;
+  one attack-vector answer that was not valid JSON kept its finished fields instead of becoming an empty vector.
+- **Change 59, a rule per footprint step in the log that records it, no quota:** **rules per case 4.69 → 3.33**
+  (−1.36 [−1.95, −0.81]). `[DISCLOSE]` **Its second mechanism did not move:** patterns from places no Windows/Linux
+  log records that a rule uses anyway, 15 → 18, although the model marked 23 patterns as recorded by no log source
+  and those were not shown to the rule writer. How such strings still reach the rules is not measured. Some of the
+  18 are host names and addresses matched in network-connection fields (7 such matches in B, 3 in A), which that
+  log does record.
+- **Change 60, review returns its findings and only the rules it changes:** review's answer tokens per case
+  **3,174 → 1,500** (−1,674 [−2,169, −1,207]); rules review broke and the run-check put back **23 → 2**. Review still
+  returned 96 of the 140 rules it was given.
+- **Change 61, the page in its order:** attack-vector and analysis prompts 405 and 510 tokens shorter per case
+  (reported, not gated). The case set is frozen, so it did not move.
+- **Cost:** 46 seconds and 9,670 tokens less per case.
+- `[DEMO]` **Real-attack check after the run** (one run per report, not a rate): **neither React2Shell nor Grixba is
+  caught.** For React2Shell the footprint is right and one rule holds the expert's parent/child logic, but it is
+  joined under `all of` with a selection asking `Image` to be `node.exe`: one process cannot be both, so the rule
+  never matches. For Grixba the analysis names the tool and both its file names, but the footprint's three steps are
+  the intrusion's start, and the rule writer wrote one rule per step and none for the tool. Two observations, not
+  measured: every check reads a rule's form, so a rule that can never match passes; the footprint can leave out the
+  step the report is named for.
+
 ## 6.6 Smaller observations worth a sentence each
 - `[MEASURED]` **One report keeps defeating the analysis step** (`9a2d8b3e`, Check Point on CVE-2025-33053 / Stealth
   Falcon; ~40,000 characters): its analysis answer is cut on every attempt in **9 of the 27 runs** that include it, with

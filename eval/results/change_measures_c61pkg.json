@@ -1,0 +1,158 @@
+{
+  "cases": {
+    "a": 42,
+    "b": 42,
+    "paired": 42
+  },
+  "change57": {
+    "regenerated": {
+      "a": {
+        "cases": 28,
+        "reasons": {
+          "not recorded": 28
+        }
+      },
+      "b": {
+        "cases": 15,
+        "reasons": {
+          "coverage: do_not_use": 1,
+          "coverage: patterns": 14
+        }
+      }
+    },
+    "backslash_patterns": {
+      "a": {
+        "checked": 22,
+        "found": 4,
+        "missed_but_in_a_rule": 7
+      },
+      "b": {
+        "checked": 24,
+        "found": 8,
+        "missed_but_in_a_rule": 0
+      }
+    },
+    "attack_vector_answers": {
+      "a": {
+        "ok": 41,
+        "salvaged": 0,
+        "failed": 1
+      },
+      "b": {
+        "ok": 41,
+        "salvaged": 1,
+        "failed": 0
+      }
+    }
+  },
+  "change59": {
+    "rules_per_case": {
+      "n": 42,
+      "mean_a": 4.690476190476191,
+      "mean_b": 3.3333333333333335,
+      "diff": -1.3571428571428572,
+      "ci": [
+        -1.9523809523809523,
+        -0.8095238095238095
+      ],
+      "better": 4,
+      "worse": 23,
+      "same": 15,
+      "unknown": 0,
+      "only_in_a": 0,
+      "only_in_b": 0
+    }
+  },
+  "change60": {
+    "review_answer_tokens": {
+      "n": 42,
+      "mean_a": 3173.8809523809523,
+      "mean_b": 1499.9761904761904,
+      "diff": -1673.904761904762,
+      "ci": [
+        -2168.682738095238,
+        -1207.1416666666667
+      ],
+      "better": 4,
+      "worse": 37,
+      "same": 1,
+      "unknown": 0,
+      "only_in_a": 0,
+      "only_in_b": 0
+    },
+    "rules_put_back": {
+      "a": {
+        "rules": 23,
+        "cases": 8
+      },
+      "b": {
+        "rules": 2,
+        "cases": 2
+      }
+    },
+    "review_returned": {
+      "a": {
+        "returned": 0,
+        "reviewed": 0,
+        "cases": 0,
+        "unreadable": 0
+      },
+      "b": {
+        "returned": 96,
+        "reviewed": 140,
+        "cases": 42,
+        "unreadable": 0
+      }
+    }
+  },
+  "change61": {
+    "attack_vector_prompt_tokens": {
+      "n": 42,
+      "mean_a": 11876.42857142857,
+      "mean_b": 11471.833333333334,
+      "diff": -404.5952380952381,
+      "ci": [
+        -646.0315476190476,
+        -189.71011904761912
+      ],
+      "better": 16,
+      "worse": 26,
+      "same": 0,
+      "unknown": 0,
+      "only_in_a": 0,
+      "only_in_b": 0
+    },
+    "analysis_prompt_tokens": {
+      "n": 42,
+      "mean_a": 11447.880952380952,
+      "mean_b": 10938.07142857143,
+      "diff": -509.8095238095238,
+      "ci": [
+        -778.145238095238,
+        -261.44821428571436
+      ],
+      "better": 10,
+      "worse": 32,
+      "same": 0,
+      "unknown": 0,
+      "only_in_a": 0,
+      "only_in_b": 0
+    }
+  },
+  "seconds_per_case": {
+    "n": 42,
+    "mean_a": 177.3795238095238,
+    "mean_b": 131.555,
+    "diff": -45.82452380952381,
+    "ci": [
+      -71.60194642857145,
+      -24.670160714285718
+    ],
+    "better": 8,
+    "worse": 34,
+    "same": 0,
+    "unknown": 0,
+    "only_in_a": 0,
+    "only_in_b": 0
+  }
+}
