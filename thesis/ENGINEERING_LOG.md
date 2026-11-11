@@ -8717,3 +8717,58 @@ cases are the session's, in the same order. Suite: 1,264 pass.
 writer that we are having a lot of problems". What the next change is: not decided.
 
 Not pushed.
+
+## 2026-11-11 (evening) — Where the attack is lost between the analysis and the rules: definitions fixed before the reading (the user: "measure first")
+
+**Why:** the user's view after the session: "the analysis part is working fine, it is understanding the attacks but
+it is the rule writer that we are having a lot of problems". So far that rests on three reports read closely
+(ActiveMQ in four runs, React2Shell, Grixba). This measures it on the 42 Windows/Linux tuning cases, on the version
+now on `main`: the session's B rows (`eval/results/c61pkg_B-combined.jsonl`). It is post-hoc and descriptive. The
+rows exist and their scores and rule health have been read, but this measure has not been computed. Tool
+`eval/handoff_funnel.py`, tests first; no model.
+
+**What the rule writer is given,** rebuilt from the row with the pipeline's own formatting, as `stage_generate`
+builds its prompt:
+- the vector summary;
+- the candidate patterns as shown (the first 10; since Change 59, those marked as recorded by no log source left out);
+- the footprint steps;
+- the indicators and the attack summary;
+- the techniques and the analysis's log-source suggestions;
+- the "do not use" list, counted apart.
+
+The retrieved SigmaHQ rules and notes are not saved. A value that reaches the writer only through them counts as not
+given, and a value in a rule that was never given is counted apart.
+
+**Unit 1, the expert's values.** These are the (field, value) pairs of the expert rule's detection as S5v extracts
+them (exclusions skipped). A value is judged when it has at least 3 characters after a leading path separator is
+dropped. "In a text" is a lower-cased substring (`diagnose_detection.grounded`); "in a rule" is S5v's
+`value_matches` against the rule's values, in any field. Each value the report holds gets the furthest step it
+reaches:
+- **a. not given:** in the report, not in what the writer is given;
+- **b. given, not written:** in no rule the writer wrote, which means the last answer before review
+  (`pre_review_rules`) or, when regenerated, the first answer's final rules (`first_pass_rules`);
+- **c. written, then lost:** split into removed by review, and in the first answer only;
+- **d. in a final rule** (any rule), and of those, in the first rule.
+
+How a value was given is split too: as a candidate pattern, in a footprint step, as an indicator, only in a
+description (vector summary, quotes, summary, techniques, suggestions), or only in the "do not use" list. Values the
+report does not hold are counted apart, with those in a final rule anyway.
+
+**Unit 2, the expert's log source** (its category; with no category, its product and service):
+- named in what the writer is given (a suggestion, the primary telemetry, a footprint step's log source, a shown
+  pattern's log source);
+- the log source of some final rule;
+- the first rule's.
+
+**Unit 3, the parent process,** for the cases whose expert rule has a field starting with `Parent`:
+- given: a footprint step that starts a program, in `process_creation`;
+- written: a rule the writer wrote with a `Parent` field;
+- final: a final rule with one;
+- the expert's parent value in a final rule's `Parent` field.
+
+**The reading, fixed now:** the user's view predicts that, of the expert values the report holds, more are lost at
+the writer or after it (b + c) than before it (a). Counts are given over all cases and per case, with no test (one
+run, descriptive). The 3 contamination-flagged cases are included and listed apart.
+
+**Not measured here:** whether a value that reaches a rule sits in logic that can match. React2Shell's rule held the
+right values and can never fire; that is the question for a logic check.
