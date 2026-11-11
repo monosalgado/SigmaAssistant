@@ -8821,3 +8821,72 @@ So 10 cases lose it before the writer, 3 at the writer, and 11 have it in a rule
 were not saved; one run of one version. The next change is not decided. Where values die at the writer, the record
 points at the indicator list: given there, they are rarely used; given as a pattern or a footprint step, mostly
 they are.
+
+## 2026-11-11 (night) — Change 62 planned (the user: "yes, plan it"): one evidence list for the rule writer, with the analysis's indicators in it, each with its log source; approved (the user: "yes, build it"), not built yet
+
+**Why** (the hand-off measure, entry above): of the expert values the report holds, 44 are given to the rule
+writer and not written, 29 of them given only as indicators. Given as candidate patterns, 12 of 17 reach a final
+rule; in footprint steps, 7 of 13; as indicators, 3 of 32. The writer gets the two lists differently:
+- the candidate patterns as a list near the top of its prompt, each with where it is seen, the log source that
+  records it and its quote;
+- the indicators as a JSON dump under "Extracted Threat Indicators", after the attack summary;
+- and its instruction 3 says to prefer the candidate patterns "over other strings from the text".
+
+**The change:**
+1. **The analysis names each indicator's log source:** a SigmaHQ log source from the two tables it already gets
+   (its part 3), written as the patterns' are (a category, or `product/service`), or `none` when no log records it.
+   Code checks the name against SigmaHQ's table with Change 51's function and records whether it is on it, as
+   Change 59 did for the patterns. No list in code.
+2. **One evidence list replaces the candidate-pattern block and the indicator dump in the rule writer's prompt.**
+   - Numbered items (E1, E2, …), each with the string, what it is (where it is seen, for a pattern; its type, for
+     an indicator), the log source that records it, and the quote or context.
+   - The attack-vector stage's patterns come first, then the indicators. An indicator that is the same string as a
+     pattern (case and backslashes ignored) is one item.
+   - Items marked `none` are left out and counted, as Change 59 does now; an item whose log source is not on
+     SigmaHQ's table says so; a pattern marked `inferred_from_class` keeps its mark.
+   - The limits stay: 10 patterns, the analysis's indicators as now.
+3. **Instruction 3 is rewritten.**
+   - An item the report supports and a log records should be matched by a rule, in the field of its log source
+     that holds it.
+   - Items of the same kind in the same log source may share one rule as a list of values.
+   - An item left out gets one line under `### Notes`: its number and why.
+   - "Prefer the candidate patterns … over other strings" goes. Instruction 7 (no minimum number of rules; nothing
+     ANDed across steps) stays; instruction 12 refers to the evidence list instead of "the extracted indicators".
+4. **Recorded** per case: the items given (where from, log source, on the table or not), those a final rule holds
+   (code, as `indicator_use` does), and the item numbers the Notes give a reason for.
+
+**Not changed:** the attack-vector stage, the footprint and instruction 2b, the coverage check and its triggers
+(patterns only), review (which still gets the indicators as now), the analysis's other parts.
+
+**Not in this change:**
+- **The logic check proposed earlier.** A probe today (ad hoc, not cited) finds no rule whose condition requires
+  one field to hold two values that cannot both hold, in 735 rules of the last two sessions. React2Shell's rule
+  passes too: its first selection also allows `OriginalFileName` or `Product` of node, which a renamed node running
+  as `cmd.exe` would satisfy. The rule fails on what it means, not on its form, so a check on form would have
+  caught nothing here. Not planned.
+- **The parent process** (given in 8 of 8, written in 4) and **the first rule's log source** (in some rule 29, in
+  the first rule 18): other changes.
+
+**Measures, fixed now:**
+- **Offline:** tests first; the prompt fingerprint test changes only where the replaced blocks were.
+- **Live check:** 2 tuning cases on the branch: CITABLE, the list in the prompt, the analysis's log sources read,
+  the Notes' reasons parsed.
+- **The session:** two versions interleaved one case at a time on the 42 tuning cases, one request at a time,
+  about 5 hours. A = `main`; B = A + Change 62.
+- **Mechanism (primary):** of the expert values the report holds (the hand-off measure's unit 1; the same values in
+  both versions, as the reports are the same), those in a final rule, paired by value, exact McNemar: **must rise
+  at p < 0.05.** Values cluster by case, which the test does not allow for: disclosed, and also reported without
+  the two file-list cases and per case (cases with more against fewer values in a final rule, exact sign test).
+- **Mechanism (secondary, descriptive):** values given and not written; of values given from the indicators, the
+  share in a final rule.
+- **No harm (gate):** S1r, S3u and S5u paired, bootstrap 95% CI not entirely below 0; cases with a parent-process
+  rule not lower at exact McNemar p < 0.05.
+- **Watched, reported with the result:** rules per case; rule health's share of values in the report, and fields
+  SigmaHQ never uses; S5v precision. More strings in rules can mean broader or noisier rules.
+- **Keep Change 62 if** the primary rises and the gate holds. Otherwise it is not merged, and the records show
+  where (items given, written, reasons in the Notes).
+- **After the run `[DEMO]`:** React2Shell and Grixba through B, their rules on the recordings. Grixba's two file
+  names are among its indicators.
+
+**Order:** after the user's OK: build offline on its own branch and checkout (tokenizer link), the live check, the
+session, the reading.
