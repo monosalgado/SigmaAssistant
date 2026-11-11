@@ -891,6 +891,25 @@ only their mechanisms (CH7 42).
   measured: every check reads a rule's form, so a rule that can never match passes; the footprint can leave out the
   step the report is named for.
 
+## 6.5o Where the attack is lost between the analysis and the rules `[MEASURED, post-hoc]` 2026-11-11, tuning set
+The version now on `main`, one run, the 42 Windows/Linux tuning cases (`eval/handoff_funnel.py`; definitions fixed in
+the log before the tool). What the rule writer is given is rebuilt from each row with the pipeline's own formatting.
+
+- **Most expert values are not in the report at all:** 135 of the 222 judged. They are out of reach for any reading
+  of these reports, which caps every value score.
+- **Of the 87 the report holds, 19 are never given to the rule writer, 44 are given and not written, and 24 reach a
+  final rule** (11 the first rule). Review and regeneration lose none. 17 cases lose a value at the writer, 11
+  before it.
+- **The channel matters:** values given as candidate patterns reach a final rule 12 times in 17, in footprint steps
+  7 in 13, as indicators 3 in 32. 29 of the 44 values lost at the writer had been given only as indicators. Two
+  cases whose expert rule is a list of file paths hold 16 of the 44; without them, 28 are lost at the writer and 19
+  before it.
+- **Log source:** named to the writer in 32 of 42 cases, in some final rule in 29, in the first rule in 18.
+  **Parent process:** in all 8 cases whose expert rule uses one, the footprint gives a starting step; 4 have a
+  rule with a parent field, 2 with the expert's parent value.
+- `[DISCLOSE]` Descriptive and post-hoc; the retrieved SigmaHQ rules are not saved; it says nothing about whether
+  the rules' logic can match.
+
 ## 6.6 Smaller observations worth a sentence each
 - `[MEASURED]` **One report keeps defeating the analysis step** (`9a2d8b3e`, Check Point on CVE-2025-33053 / Stealth
   Falcon; ~40,000 characters): its analysis answer is cut on every attempt in **9 of the 27 runs** that include it, with

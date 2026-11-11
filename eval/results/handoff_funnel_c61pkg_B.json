@@ -1,0 +1,2559 @@
+{
+ "summary": {
+  "cases": 42,
+  "values": {
+   "expert_values": 228,
+   "not_judged": 6,
+   "in_report": 87,
+   "out_of_reach": 135,
+   "out_of_reach_in_final_rule": 4,
+   "steps": {
+    "not given": 19,
+    "given, not written": 44,
+    "removed by review": 0,
+    "first answer only": 0,
+    "in a final rule": 24
+   },
+   "given_by": {
+    "pattern": 17,
+    "footprint": 13,
+    "indicator": 32,
+    "description": 3,
+    "do not use only": 1,
+    "null": 21
+   },
+   "given_by_step": {
+    "not given": {
+     "nothing": 19
+    },
+    "given, not written": {
+     "indicator": 29,
+     "pattern": 5,
+     "footprint": 6,
+     "description": 3,
+     "do not use only": 1
+    },
+    "in a final rule": {
+     "footprint": 7,
+     "indicator": 3,
+     "pattern": 12,
+     "nothing": 2
+    }
+   },
+   "lost_before_writer": 19,
+   "lost_at_or_after_writer": 44,
+   "in_final_rule_not_given": 2,
+   "in_first_rule": 11,
+   "cases_with_values_in_report": 26,
+   "cases_losing_one_before_writer": 11,
+   "cases_losing_one_at_or_after_writer": 17
+  },
+  "logsource": {
+   "cases": 42,
+   "given": 32,
+   "in_a_final_rule": 29,
+   "first_rule": 18,
+   "given_in_no_final_rule": 3
+  },
+  "parent": {
+   "cases": 8,
+   "given": 8,
+   "written": 4,
+   "final": 4,
+   "parent_value_in_final": 2
+  },
+  "flagged": [
+   "994cac2b-92c2-44bf-8853-14f6ca39fbda",
+   "7b501acf-fa98-4272-aa39-194f82edc8a3",
+   "a62298a3-1fe0-422f-9a68-ffbcbc5a123d"
+  ]
+ },
+ "cases": [
+  {
+   "rule_id": "17ce9373-2163-4a2c-90ba-f91e9ef7a8c1",
+   "title": "Potential CVE-2024-35250 Exploitation Activity",
+   "values": [
+    {
+     "value": "\\ksproxy.ax",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": false
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "c5a178bf-9cfb-4340-b584-e4df39b6a3e7",
+   "title": "Defrag Deactivation - Security",
+   "values": [
+    {
+     "value": "4701",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\microsoft\\windows\\defrag\\scheduleddefrag",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": false,
+    "in_a_final_rule": false,
+    "first_rule": false
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "1d218616-71b0-4c40-855b-9dbe75510f7f",
+   "title": "Potential NetWire RAT Activity - Registry",
+   "values": [
+    {
+     "value": "\\software\\netwire",
+     "in_report": true,
+     "given": "footprint",
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": false,
+    "in_a_final_rule": false,
+    "first_rule": false
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "92389a99-5215-43b0-a09f-e334453b2ed3",
+   "title": "Potential CVE-2023-36874 Exploitation - Uncommon Report.Wer Location",
+   "values": [
+    {
+     "value": ":\\programdata\\microsoft\\windows\\wer\\reportarchive\\",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\report.wer",
+     "in_report": true,
+     "given": "indicator",
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": false
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "2f974656-6d83-4059-bbdf-68ac5403422f",
+   "title": "Hermetic Wiper TG Process Patterns",
+   "values": [
+    {
+     "value": "1> \\\\127.0.0.1\\admin$\\__16",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\comsvcs.dll minidump",
+     "in_report": true,
+     "given": "pattern",
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": false
+    },
+    {
+     "value": "\\policydefinitions\\postgresql.exe",
+     "in_report": true,
+     "given": null,
+     "step": "not given",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\winupd.log full",
+     "in_report": true,
+     "given": "pattern",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "csidl_system_drive\\temp\\sys.tmp",
+     "in_report": true,
+     "given": "pattern",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "powershell -c",
+     "in_report": true,
+     "given": "pattern",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": true
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "bcc6f179-11cd-4111-a9a6-0fab68515cf7",
+   "title": "Griffon Malware Attack Pattern",
+   "values": [
+    {
+     "value": ".txt",
+     "in_report": true,
+     "given": "pattern",
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": false
+    },
+    {
+     "value": "//b /e:jscript",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\local\\temp\\",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": true
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "43259cc4-1b80-4931-bd98-baea01afc196",
+   "title": "Exploitation Activity of CVE-2025-59287 - WSUS Suspicious Child Process",
+   "values": [
+    {
+     "value": "\\cmd.exe",
+     "in_report": true,
+     "given": "footprint",
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": false
+    },
+    {
+     "value": "\\powershell.exe",
+     "in_report": true,
+     "given": "footprint",
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": false
+    },
+    {
+     "value": "\\powershell_ise.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\pwsh.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\w3wp.exe",
+     "in_report": true,
+     "given": "footprint",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\wsusservice.exe",
+     "in_report": true,
+     "given": "footprint",
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": false
+    },
+    {
+     "value": "wsuspool",
+     "in_report": true,
+     "given": "description",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": false
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": true,
+    "given": true,
+    "written": true,
+    "final": true,
+    "parent_value_in_final": true
+   }
+  },
+  {
+   "rule_id": "70761fe8-6aa2-4f80-98c1-a57049c08e66",
+   "title": "Potential SocGholish Second Stage C2 DNS Query",
+   "values": [
+    {
+     "value": "[a-f0-9]{4,8}\\.(?:[a-z0-9\\-]+\\.){2}[a-z0-9\\-]+",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\wscript.exe",
+     "in_report": false,
+     "given": "footprint",
+     "step": "out of reach",
+     "in_final_rule": true,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": false,
+    "in_a_final_rule": false,
+    "first_rule": false
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "5b2bbc47-dead-4ef7-8908-0cf73fcbecbf",
+   "title": "Potential PrintNightmare Exploitation Attempt",
+   "values": [
+    {
+     "value": "\\spoolsv.exe",
+     "in_report": false,
+     "given": "footprint",
+     "step": "out of reach",
+     "in_final_rule": true,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\windows\\system32\\spool\\drivers\\x64\\3\\",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": false,
+    "in_a_final_rule": false,
+    "first_rule": false
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "e94486ea-2650-4548-bf25-88cbd0bb32d7",
+   "title": "Lace Tempest File Indicators",
+   "values": [
+    {
+     "value": ":\\program files\\sysaidserver\\tomcat\\webapps\\leave",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": ":\\program files\\sysaidserver\\tomcat\\webapps\\user.",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": ":\\program files\\sysaidserver\\tomcat\\webapps\\usersfiles.war",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": ":\\program files\\sysaidserver\\tomcat\\webapps\\usersfiles\\user.exe",
+     "in_report": true,
+     "given": null,
+     "step": "not given",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": false,
+    "first_rule": false
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "6c130acd-0adb-4545-bcc4-2e85d0883c9a",
+   "title": "Kapeka Backdoor Scheduled Task Creation",
+   "values": [
+    {
+     "value": "#1",
+     "in_report": null,
+     "given": null,
+     "step": null,
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": ".wll",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "4698",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": ":\\programdata\\",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\appdata\\local\\",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "onedrive",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "rundll32",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "sens api",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": false,
+    "in_a_final_rule": false,
+    "first_rule": false
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "b7155193-8a81-4d8f-805d-88de864ca50c",
+   "title": "UNC2452 PowerShell Pattern",
+   "values": [
+    {
+     "value": "invoke-wmimethod win32_process -name create -argumentlist",
+     "in_report": true,
+     "given": null,
+     "step": "not given",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "process call create \"rundll32 c:\\windows",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "rundll32 c:\\windows",
+     "in_report": true,
+     "given": null,
+     "step": "not given",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "wmic /node:",
+     "in_report": true,
+     "given": null,
+     "step": "not given",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": true
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "24c4d154-05a4-4b99-b57d-9b977472443a",
+   "title": "Lazarus Group Activity",
+   "values": [
+    {
+     "value": "-hp1q2w3e4",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "-p 0x",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": ".255 10 c:\\programdata\\ibm\\",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": ".bin,",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": ".dat",
+     "in_report": true,
+     "given": "pattern",
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": true
+    },
+    {
+     "value": ".dat data03 10000 -p",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": ".dat,",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": ".db,",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": ".ini,",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": ".io,",
+     "in_report": true,
+     "given": null,
+     "step": "not given",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": ".tmp,",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "/c",
+     "in_report": null,
+     "given": null,
+     "step": null,
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "1q2w3e4r@#$@#$@#$",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "> %temp%\\~",
+     "in_report": true,
+     "given": null,
+     "step": "not given",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\programdata\\",
+     "in_report": true,
+     "given": "pattern",
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": true
+    },
+    {
+     "value": "c:\\recycler\\",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "esta",
+     "in_report": true,
+     "given": "description",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "netstat -aon | find",
+     "in_report": true,
+     "given": null,
+     "step": "not given",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "reg.exe save hklm\\sam %temp%\\~reg_sam.save",
+     "in_report": true,
+     "given": null,
+     "step": "not given",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "rundll32",
+     "in_report": true,
+     "given": "pattern",
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": true
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": true
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "f8e9aa1c-14f2-4dbd-aa59-b98968ed650d",
+   "title": "DarkGate - Autoit3.EXE Execution Parameters",
+   "values": [
+    {
+     "value": "\\autoit3.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\cmd.exe",
+     "in_report": true,
+     "given": "footprint",
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": false
+    },
+    {
+     "value": "\\keyscramblerlogon.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\msiexec.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "autoit3.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": true
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": true,
+    "given": true,
+    "written": false,
+    "final": false,
+    "parent_value_in_final": false
+   }
+  },
+  {
+   "rule_id": "64a871dd-83f6-4e5f-80fc-5a7ca3a8a819",
+   "title": "Kapeka Backdoor Persistence Activity",
+   "values": [
+    {
+     "value": "#1",
+     "in_report": null,
+     "given": null,
+     "step": null,
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": ".wll",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\reg.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\schtasks.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\software\\microsoft\\windows\\currentversion\\run",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "add",
+     "in_report": true,
+     "given": "description",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "create",
+     "in_report": true,
+     "given": null,
+     "step": "not given",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "onedrive",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "onstart",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "reg.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "rundll32",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "schtasks.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "sens api",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": true
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "f6a711f3-d032-4f9e-890b-bbe776236c84",
+   "title": "UNC4841 - Potential SEASPY Execution",
+   "values": [
+    {
+     "value": "/barracudamailservice",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "/resize2fstab",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "/resize_reisertab",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": false
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "994cac2b-92c2-44bf-8853-14f6ca39fbda",
+   "title": "Potential Bumblebee Remote Thread Creation",
+   "values": [
+    {
+     "value": "\\imagingdevices.exe",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\rundll32.exe",
+     "in_report": true,
+     "given": "pattern",
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": true
+    },
+    {
+     "value": "\\wab.exe",
+     "in_report": true,
+     "given": "do not use only",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\wabmig.exe",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": false,
+    "in_a_final_rule": false,
+    "first_rule": false
+   },
+   "flagged": true,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "47e0852a-cf81-4494-a8e6-31864f8c86ed",
+   "title": "Pandemic Registry Key",
+   "values": [
+    {
+     "value": "\\system\\currentcontrolset\\services\\null\\instance",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": false,
+    "in_a_final_rule": false,
+    "first_rule": false
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "c601f20d-570a-4cde-a7d6-e17f99cb8e7f",
+   "title": "Turla Group Lateral Movement",
+   "values": [
+    {
+     "value": "dir %temp%\\*.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "dir c:\\*.doc* /s",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "net use \\\\%domaincontroller%\\c$ \"p@ssw0rd\"",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": true
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "ad7085ac-92e4-4b76-8ce2-276d2c0e68ef",
+   "title": "CVE-2021-31979 CVE-2021-33771 Exploits by Sourgum",
+   "values": [
+    {
+     "value": "c:\\windows\\system32\\config\\config\\startwus.dat",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\windows\\system32\\config\\cy-gb\\setup\\skb\\inputmethod\\tuptask.dat",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\windows\\system32\\config\\spp\\servicestate\\recovery\\pac.dat",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\windows\\system32\\ime\\imejp\\imjpueact.dll",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\windows\\system32\\ime\\imejp\\wimbootconfigurations.ini",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\windows\\system32\\ime\\imetc\\imtcprot.dll",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\windows\\system32\\ime\\imetc\\wimbootconfigurations.ini",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\windows\\system32\\ime\\shared\\imecpmeid.dll",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\windows\\system32\\ime\\shared\\wimbootconfigurations.ini",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\windows\\system32\\physmem.sys",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": false
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "7b501acf-fa98-4272-aa39-194f82edc8a3",
+   "title": "CVE-2021-44077 POC Default Dropped File",
+   "values": [
+    {
+     "value": "\\manageengine\\supportcenterplus\\bin\\msiexec.exe",
+     "in_report": true,
+     "given": "pattern",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": false
+   },
+   "flagged": true,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "ad0960eb-0015-4d16-be13-b3d9f18f1342",
+   "title": "Potential CVE-2023-36874 Exploitation - Fake Wermgr.Exe Creation",
+   "values": [
+    {
+     "value": "\\wermgr.exe",
+     "in_report": true,
+     "given": "pattern",
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": true
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": false
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "9a2d8b3e-f5a1-4c68-9e21-7d9e1cf8a123",
+   "title": "Potential Exploitation of RCE Vulnerability CVE-2025-33053 - Process Access",
+   "values": [
+    {
+     "value": "\\\\",
+     "in_report": null,
+     "given": null,
+     "step": null,
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\davwwwroot\\",
+     "in_report": true,
+     "given": "pattern",
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": true
+    },
+    {
+     "value": "\\dxdiag.exe",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\explorer.exe",
+     "in_report": true,
+     "given": "footprint",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\ipconfig.exe",
+     "in_report": true,
+     "given": null,
+     "step": "not given",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\makecab.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\netsh.exe",
+     "in_report": true,
+     "given": null,
+     "step": "not given",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\route.exe",
+     "in_report": true,
+     "given": "pattern",
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\program files\\internet explorer\\iediagcmd.exe",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\windows\\system32\\customshellhost.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": false,
+    "in_a_final_rule": false,
+    "first_rule": false
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "05164d17-8e11-4d7d-973e-9e4962436b87",
+   "title": "ScreenConnect - SlashAndGrab Exploitation Indicators",
+   "values": [
+    {
+     "value": "\\lb3.exe",
+     "in_report": true,
+     "given": "indicator",
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": true
+    },
+    {
+     "value": "c:\\mpyutd.msi",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\perflogs\\runschedulertaskonce.ps1",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\programdata\\1.msi",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\programdata\\microsoft\\windows\\start menu\\programs\\startup\\mpyutd.msi",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\programdata\\update.dat",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\users\\oldadmin\\documents\\milsoftconnect\\files\\ta.exe",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\windows\\help\\help\\sentinelagentcore.dll",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\windows\\help\\help\\sentinelui.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\windows\\spsrv.exe",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\windows\\temp\\screenconnect\\",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\windows\\temp\\svchost.exe",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": false
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "29fd07fc-9cfd-4331-b7fd-cc18dfa21052",
+   "title": "Potential Maze Ransomware Activity",
+   "values": [
+    {
+     "value": ".tmp",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\..\\..\\system32",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\temp\\",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\winword.exe",
+     "in_report": false,
+     "given": "footprint",
+     "step": "out of reach",
+     "in_final_rule": true,
+     "first_rule": true
+    },
+    {
+     "value": "\\wmic.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "shadowcopy delete",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": true
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": true,
+    "given": true,
+    "written": true,
+    "final": true,
+    "parent_value_in_final": true
+   }
+  },
+  {
+   "rule_id": "efd2eb09-b72e-4a61-8dc7-b1382a1e8983",
+   "title": "Shai-Hulud NPM Package Malicious Exfiltration via Curl",
+   "values": [
+    {
+     "value": "-d",
+     "in_report": null,
+     "given": null,
+     "step": null,
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "/curl",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "curl",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "webhook.site/bb8ca5f6-4175-45d2-b042-fc9ebb8170b7",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": true
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "ec3a3c2f-9bb0-4a9b-8f4b-5ec386544343",
+   "title": "CVE-2023-38331 Exploitation Attempt - Suspicious WinRAR Child Process",
+   "values": [
+    {
+     "value": "\\.[a-za-z0-9]{1,4} \\.",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\appdata\\local\\temp\\rar$",
+     "in_report": true,
+     "given": "footprint",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\cmd.exe",
+     "in_report": true,
+     "given": "footprint",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\cscript.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\powershell.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\pwsh.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\winrar.exe",
+     "in_report": true,
+     "given": "footprint",
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": true
+    },
+    {
+     "value": "\\wscript.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "cmd.exe",
+     "in_report": true,
+     "given": "footprint",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "cscript.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "powershell.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "pwsh.dll",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "wscript.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": true
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": true,
+    "given": true,
+    "written": false,
+    "final": false,
+    "parent_value_in_final": false
+   }
+  },
+  {
+   "rule_id": "911389c7-5ae3-43ea-bab3-a947ebdeb85e",
+   "title": "Potential APT FIN7 Reconnaissance/POWERTRASH Related Activity",
+   "values": [
+    {
+     "value": "-ex bypass -noprof -nolog -nonint -f",
+     "in_report": true,
+     "given": null,
+     "step": "not given",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "-noni -nop -exe bypass -f \\\\",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "admin$",
+     "in_report": true,
+     "given": "pattern",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "c:\\windows\\temp\\",
+     "in_report": true,
+     "given": null,
+     "step": "not given",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": true
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "32b5db62-cb5f-4266-9639-0fa48376ac00",
+   "title": "CVE-2021-31979 CVE-2021-33771 Exploits",
+   "values": [
+    {
+     "value": "clsid\\{7c857801-7381-11cf-884d-00aa004b2e24}\\inprocserver32\\(default)",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "clsid\\{cf4cc405-e2c5-4ddd-b3ce-5e7582d8c9fa}\\inprocserver32\\(default)",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": true
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "0033cf83-fb87-446d-9cac-43d63ad4d5a9",
+   "title": "Qakbot Regsvr32 Calc Pattern",
+   "values": [
+    {
+     "value": "-s",
+     "in_report": null,
+     "given": null,
+     "step": null,
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\regsvr32.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "calc",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": true
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "bd3b3fff-a018-4994-9876-68af5809160f",
+   "title": "Commvault QOperation Path Traversal Webshell Drop (CVE-2025-57790)",
+   "values": [
+    {
+     "value": "-af",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": ".jsp",
+     "in_report": true,
+     "given": null,
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": false
+    },
+    {
+     "value": ".xml",
+     "in_report": true,
+     "given": null,
+     "step": "not given",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\apache\\webapps\\root\\",
+     "in_report": true,
+     "given": null,
+     "step": "not given",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "exec",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "qoperation",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": false
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "7b544661-69fc-419f-9a59-82ccc328f205",
+   "title": "Potential Ke3chang/TidePool Malware Activity",
+   "values": [
+    {
+     "value": "-property dword -name disablefirstruncustomize -value 2 -force",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "-property dword -name ieharden -value 0 -force",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "-property string -name check_associations -value",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": false,
+    "first_rule": false
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "47a1658b-67a4-48e2-8ab1-c10437fc0148",
+   "title": "Potential Exploitation of CVE-2024-37085 - Suspicious ESX Admins Group Activity",
+   "values": [
+    {
+     "value": "4727",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "4728",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "4731",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "4737",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "4754",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "4755",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "4756",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "esx admins",
+     "in_report": true,
+     "given": "indicator",
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": true
+    }
+   ],
+   "logsource": {
+    "given": false,
+    "in_a_final_rule": false,
+    "first_rule": false
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "a35c97c8-d9c4-4c89-a3e7-533dc0bcb73a",
+   "title": "Potential Raspberry Robin Dot Ending File",
+   "values": [
+    {
+     "value": "\\[a-za-z0-9]{1,32}\\.[a-za-z0-9]{1,6}\\.[ \"']{1}",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": true
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "a1507d71-0b60-44f6-b17c-bf53220fdd88",
+   "title": "Moriya Rootkit File Created",
+   "values": [
+    {
+     "value": "c:\\windows\\system32\\drivers\\moriyastreamwatchmen.sys",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": false,
+    "first_rule": false
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "36222790-0d43-4fe8-86e4-674b27809543",
+   "title": "Potential MuddyWater APT Activity",
+   "values": [
+    {
+     "value": "-bxor",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "-w 1 -exec bypass",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "[convert]::tobase64string",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "[system.net.dns]",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "[system.net.httpwebrequest]::create(",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "[system.text.encoding]::utf8.getstring]",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\programdata\\",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "getresponse().getresponsestream()",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "powershell",
+     "in_report": false,
+     "given": "footprint",
+     "step": "out of reach",
+     "in_final_rule": true,
+     "first_rule": false
+    },
+    {
+     "value": "root\\securitycenter2",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "vbscript:close(execute(\"createobject(",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "win32_networkadapterconfiguration",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "win32_operatingsystem",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": true
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "1f32d820-1d5c-43fe-8fe2-feef0c952eb7",
+   "title": "Emotet Loader Execution Via .LNK File",
+   "values": [
+    {
+     "value": ".lnk",
+     "in_report": true,
+     "given": "indicator",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": ".vbs",
+     "in_report": true,
+     "given": "pattern",
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": true
+    },
+    {
+     "value": "\\cmd.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\explorer.exe",
+     "in_report": false,
+     "given": "footprint",
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\powershell.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "findstr",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": true
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": true,
+    "given": true,
+    "written": false,
+    "final": false,
+    "parent_value_in_final": false
+   }
+  },
+  {
+   "rule_id": "846b866e-2a57-46ee-8e16-85fa92759be7",
+   "title": "Exploited CVE-2020-10189 Zoho ManageEngine",
+   "values": [
+    {
+     "value": "\\bitsadmin.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\cmd.exe",
+     "in_report": true,
+     "given": null,
+     "step": "not given",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\net.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\net1.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\powershell.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\pwsh.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\query.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\reg.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "\\systeminfo.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "desktopcentral_server\\jre\\bin\\java.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": false
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": true,
+    "given": true,
+    "written": true,
+    "final": true,
+    "parent_value_in_final": false
+   }
+  },
+  {
+   "rule_id": "9aa27839-e8ba-4d7a-ac1a-746c22c3d1e5",
+   "title": "Potential Exploitation of CVE-2024-3094 - Suspicious SSH Child Process",
+   "values": [
+    {
+     "value": "/sshd",
+     "in_report": true,
+     "given": "footprint",
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": true
+    },
+    {
+     "value": "bash -c",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "root",
+     "in_report": true,
+     "given": null,
+     "step": "not given",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "sh -c",
+     "in_report": true,
+     "given": "footprint",
+     "step": "given, not written",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": true
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": true,
+    "given": true,
+    "written": false,
+    "final": false,
+    "parent_value_in_final": false
+   }
+  },
+  {
+   "rule_id": "71c432c4-e4da-4eab-ba49-e60ea9a81bca",
+   "title": "Potential APT FIN7 POWERHOLD Execution",
+   "values": [
+    {
+     "value": "$env:appdata",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "::writeallbytes",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "function mainpayload",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "wscript.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": false,
+    "in_a_final_rule": false,
+    "first_rule": false
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "a62298a3-1fe0-422f-9a68-ffbcbc5a123d",
+   "title": "MERCURY APT Activity",
+   "values": [
+    {
+     "value": "-exec bypass -w 1 -enc",
+     "in_report": true,
+     "given": "pattern",
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": false
+    },
+    {
+     "value": "uwb0ageacgb0ac0asgbvagiaiaatafmaywbyagkacab0aeiababvagmaawagahsakabzageacabzacaakaaiahaa",
+     "in_report": true,
+     "given": "pattern",
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": true
+   },
+   "flagged": true,
+   "parent": {
+    "expert_uses_parent": false
+   }
+  },
+  {
+   "rule_id": "245f92e3-c4da-45f1-9070-bc552e06db11",
+   "title": "Potential Atlassian Confluence CVE-2021-26084 Exploitation Attempt",
+   "values": [
+    {
+     "value": "\\atlassian\\confluence\\jre\\bin\\java.exe",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "certutil",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "cmd /c",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "cmd /k",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "cscript",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "curl",
+     "in_report": true,
+     "given": null,
+     "step": "not given",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "ipconfig",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "powershell",
+     "in_report": true,
+     "given": null,
+     "step": "in a final rule",
+     "in_final_rule": true,
+     "first_rule": false
+    },
+    {
+     "value": "pwsh",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "regsvr32",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "rundll32",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "whoami",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    },
+    {
+     "value": "wscript",
+     "in_report": false,
+     "given": null,
+     "step": "out of reach",
+     "in_final_rule": false,
+     "first_rule": false
+    }
+   ],
+   "logsource": {
+    "given": true,
+    "in_a_final_rule": true,
+    "first_rule": false
+   },
+   "flagged": false,
+   "parent": {
+    "expert_uses_parent": true,
+    "given": true,
+    "written": true,
+    "final": true,
+    "parent_value_in_final": false
+   }
+  }
+ ]
+}

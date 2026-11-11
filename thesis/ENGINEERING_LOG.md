@@ -8772,3 +8772,52 @@ run, descriptive). The 3 contamination-flagged cases are included and listed apa
 
 **Not measured here:** whether a value that reaches a rule sits in logic that can match. React2Shell's rule held the
 right values and can never fire; that is the question for a logic check.
+
+## 2026-11-11 (evening) — Where the attack is lost: of the expert values the report holds, 19 are lost before the rule writer and 44 at it; 29 of those 44 had been given to it as indicators
+
+**Tool:** `eval/handoff_funnel.py`, with definitions in `5316512`, committed before the tool; tests first, 14. One
+split was added after the first output was seen: the defined "how given", broken down by step (`given_by_step`).
+The run is the merged version's 42 tuning rows (`c61pkg_B-combined.jsonl`); summary and per-case lists in
+`eval/results/handoff_funnel_c61pkg_B.json`. Post-hoc, descriptive, one run.
+
+**The expert's values:**
+- **228 values; 6 too short to judge; 87 in the report; 135 not in it.** The 135 are out of reach for any reading
+  of these reports; 4 of them are in a final rule anyway.
+- **Of the 87 the report holds:**
+
+  | furthest step reached | values |
+  |---|---|
+  | not given to the writer | 19 |
+  | given, not written | 44 |
+  | removed by review | 0 |
+  | first answer only (lost at the regeneration) | 0 |
+  | in a final rule (11 of them in the first rule; 2 without having been given) | 24 |
+
+- **The user's view holds on this measure:** 44 values are lost at the writer against 19 before it. By case, 17
+  cases lose a value at the writer and 11 before it, of the 26 cases whose report holds an expert value. Review and
+  regeneration lose none.
+- **How the lost ones had been given:** as an indicator 29, in a footprint step 6, as a candidate pattern 5, only in
+  a description 3, only in the "do not use" list 1. **Of the values given as indicators, 3 of 32 reach a final
+  rule; as candidate patterns 12 of 17; in footprint steps 7 of 13.** The writer uses the patterns and the
+  footprint and largely not the indicator list, as measured on 2026-10-05 (CH4 §4.3: 35 of 609 indicators in the
+  first rule).
+- **Concentrated:** two cases whose expert rule is a list of file paths hold 16 of the 44 (CVE-2021-31979 by
+  Sourgum, 9; ScreenConnect SlashAndGrab, 7; all given as indicators). Without them, 28 are lost at the writer
+  against 19 before it.
+
+**The expert's log source:**
+- named in what the writer is given in 32 of 42 cases;
+- the log source of some final rule in 29, all of them among the 32;
+- the first rule's in 18.
+
+So 10 cases lose it before the writer, 3 at the writer, and 11 have it in a rule other than the first.
+
+**The parent process** (8 expert rules use a parent field):
+- the footprint has a step starting a program in `process_creation` in all 8;
+- a rule the writer wrote has a parent field in 4, and a final rule in 4;
+- the expert's parent value is in a final rule's parent field in 2.
+
+**What this does not say:** whether a value in a rule sits in logic that can match; the retrieved SigmaHQ rules
+were not saved; one run of one version. The next change is not decided. Where values die at the writer, the record
+points at the indicator list: given there, they are rarely used; given as a pattern or a footprint step, mostly
+they are.
