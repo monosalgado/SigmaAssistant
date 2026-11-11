@@ -334,15 +334,26 @@ class AttackVectorStage(PipelineStage):
     def format_payload_signatures(attack_vector: dict) -> str:
         """Bullet list of payload signatures for generation prompt."""
         sigs = (attack_vector or {}).get("payload_signatures", [])
-        if not sigs:
-            return "No explicit payload signatures identified."
+        # Change 59, adjusted after its live check (log 2026-11-11): a pattern from a place no log records is left out
+        # of the list; labelled "context only", it was still matched in CommandLine.
+        unlogged = [s for s in sigs if isinstance(s, dict) and s.get("where") in UNLOGGED_PLACES]
+        kept = [s for s in sigs if not (isinstance(s, dict) and s.get("where") in UNLOGGED_PLACES)]
+        left_out = ""
+        if unlogged:
+            n = len(unlogged)
+            left_out = (f"({n} pattern{'s' if n > 1 else ''} from inside a file, a network payload or a request or "
+                        f"response body {'were' if n > 1 else 'was'} left out: no log source records "
+                        f"{'them' if n > 1 else 'it'}.)")
+        if not kept:
+            return "No explicit payload signatures identified." + (f" {left_out}" if left_out else "")
         lines = []
-        for s in sigs[:10]:
+        for s in kept[:10]:
             pattern = s.get("pattern", "")
             where = s.get("where", "")
             derived = s.get("derived_from", "")
-            place = f"{where}, not recorded by a log: context only" if where in UNLOGGED_PLACES else where
-            lines.append(f"- `{pattern}` (in {place}) — {derived}")
+            lines.append(f"- `{pattern}` (in {where}) — {derived}")
+        if left_out:
+            lines.append(left_out)
         return "\n".join(lines)
 
     @staticmethod

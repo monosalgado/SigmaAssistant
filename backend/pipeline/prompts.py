@@ -75,7 +75,7 @@ RULE_GENERATION = """You are an expert Sigma rule author. Generate detection rul
 ### Log Source for the First Rule (recommended by the analysis stage)
 {first_rule_logsource}
 
-### Candidate patterns (proposed by the attack-vector stage, each with where it would be seen and the quote it came from; use those the report supports — one marked inferred_from_class is a general pattern of the vulnerability class, not something this report shows; one marked "not recorded by a log" comes from inside a file, a network payload or a request or response body, which no log source holds: it is context)
+### Candidate patterns (proposed by the attack-vector stage, each with where it would be seen and the quote it came from; use those the report supports — one marked inferred_from_class is a general pattern of the vulnerability class, not something this report shows)
 {payload_signatures}
 
 ### Host footprint (from the attack-vector stage: where the attack shows in the logs of the machine it runs on, each step with the log source that records it)
@@ -122,7 +122,7 @@ RULE_GENERATION = """You are an expert Sigma rule author. Generate detection rul
 1. Generate one or more Sigma rules that detect the described attack behavior. **The FIRST rule should use the log source given in "Log Source for the First Rule" above**, unless the evidence above shows that this log source cannot observe the described behaviour; in that case choose the log source that can, and state the reason in that rule's `description`.
 2. Write a rule on the entry point of the attack (the attacker-controlled input, or the candidate patterns of the request) **only when a log source on SigmaHQ's tables records it** and the taxonomy below has a field that holds it; that rule's log source is the one where the traffic or the input is recorded. When no log source records it, write no such rule and say so under `### Notes`. This rule does not have to be the first rule.
 2b. Write a rule for each step of the HOST FOOTPRINT above whose evidence is a quote and whose log source is a SigmaHQ log source; a step inferred from the kind of attack gets a rule only when nothing else shows the attack on the host. Write the rule in the step's log source and match the actor and what it does — for a program the actor starts (a process, not a DLL or driver), the actor in `ParentImage` and the started program in `Image` (or its `CommandLine`); for a module it loads, the actor in `Image` and the module in `ImageLoaded`; for a file it writes, the actor in `Image` and the file in `TargetFilename`. **Take the actor and the target of a rule from the same step**: the parent of one step is not the parent of another step's program. Field names follow the taxonomy, as the FIELD VALIDITY rule below says. Such a rule does not have to be the first rule.
-3. Prefer the candidate patterns whose quote shows they come from the report over other strings from the text; use one marked inferred_from_class only where the report describes that behaviour. A pattern marked "not recorded by a log" is context: do not match it in a field of another kind (a string from inside a script or a file is not in the command line; a string from a request body is not in the URL).
+3. Prefer the candidate patterns whose quote shows they come from the report over other strings from the text; use one marked inferred_from_class only where the report describes that behaviour. A string from inside a script, a file or a request body is not in the command line or the URL: do not match it there.
 4. **NEVER** use any string from "Strings that must NOT drive detection" as a detection criterion. Those are patch-analysis / researcher-workflow artifacts and would never fire in a real attack.
 5. **FIELD VALIDITY — DERIVE EVERY FIELD NAME FROM THE SIGMA LOGSOURCE TAXONOMY ABOVE.** Every field you put in `detection:` MUST be a field that the taxonomy block describes as existing for the chosen (category, product, service) triple. General rules that always apply:
     - A field is valid only if it is documented in the retrieved taxonomy for the logsource you choose. If the taxonomy does not confirm a field exists for that logsource, DO NOT use it — pick a different logsource or a different indicator.
@@ -616,15 +616,11 @@ Check for these issues:
 7. **MITRE tactic ↔ technique consistency**: If the "MITRE tactic ↔ technique consistency check" section above lists any mismatches, FIX them by (a) removing the technique tag if it is wrong for the described behavior, (b) removing the tactic tag if the technique is right but the tactic is wrong, or (c) replacing the technique with a more appropriate one for the declared tactic. The listed mismatches come from the authoritative MITRE ATT&CK graph — treat them as ground truth.
 8. **PoC placeholder leakage**: For every exact-string literal in the detection block (URL paths, filenames, string values under `|contains` / `equals` / `|endswith`), ask: "Is this string a stable exploit invariant that an attacker MUST include, or is it an example value from a public PoC writeup that attackers will change?" Flag any exact-match URL path whose final component looks like a placeholder (short random-looking tokens, single-word identifiers that the source material describes as "example", "such as", "e.g.", or placeholder). Replace them with `|startswith:` on the stable prefix (e.g. `/<app path>/<random token>` → `|startswith: '/<app path>/'`). Do not introduce hardcoded blocklists; judge each literal on its merits.
 
-## PART 2: Optimization
+## PART 2: What to return
 
-Apply these improvements where beneficial:
-1. **Selection cleanup**: Merge or split selections for clarity
-2. **IoC enrichment**: If relevant IPs/domains/hashes were extracted, add them as OPTIONAL detection filters
-3. **False positive refinement**: Add reasonable false positive entries
-4. **Field improvements**: Use proper Sigma modifiers (|endswith, |contains, |startswith) where appropriate
+Return a rule only to fix a problem you list under Issues: a field its log source does not have, detection logic that cannot catch the described attack, a condition that does not resolve, a string that cannot appear in that log, a rule that would fire on ordinary activity, or a tactic mismatch the consistency check above lists. In a rule you return for such a problem you may also merge or split selections, add false-positive entries and use better modifiers (|endswith, |contains, |startswith).
 
-Only make changes that genuinely improve detection quality. Keep the number of rules: a rule you would drop or merge is reported as an issue.
+Do not return a rule only to rewrite its tags, title, description, references, false positives, level or modifiers. Keep the number of rules: a rule you would drop or merge is reported as an issue.
 
 ---
 

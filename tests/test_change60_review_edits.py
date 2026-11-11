@@ -155,6 +155,15 @@ def test_the_review_prompt_asks_for_text_and_only_for_the_rules_it_changes():
     assert "a backslash in a path is written once" in text
 
 
+def test_review_returns_a_rule_only_to_fix_a_problem_it_lists():
+    """Adjusted after the live check (log 2026-11-11): review returned every rule, mostly to rewrite tags."""
+    text = prompts.COMBINED_REVIEW
+    assert "Return a rule only to fix a problem you list under Issues" in text
+    assert "Do not return a rule only to rewrite its tags" in text
+    assert "Apply these improvements where beneficial" not in text
+    assert "IoC enrichment" not in text and "OPTIONAL detection filters" not in text
+
+
 def test_review_is_no_longer_asked_to_drop_duplicate_rules():
     assert "Deduplication" not in prompts.COMBINED_REVIEW and "keep the most comprehensive" not in prompts.COMBINED_REVIEW
 

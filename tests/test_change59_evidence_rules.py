@@ -104,17 +104,25 @@ def test_the_places_no_log_records_are_the_five_of_the_plan():
     assert UNLOGGED_PLACES == {"file_content", "network_payload", "request_body", "response_body", "response_header"}
 
 
-def test_such_a_pattern_is_shown_to_the_rule_writer_as_not_recorded_by_a_log():
+def test_such_a_pattern_is_left_out_of_the_rule_writers_list_with_a_line_saying_so():
+    """Adjusted after the live check (log 2026-11-11): labelled, such a pattern was still matched in CommandLine."""
     shown = AttackVectorStage.format_payload_signatures({"payload_signatures": [
-        _sig("var payload = ", "file_content"), _sig("whoami /priv", "process_cmdline")]})
-    first, second = shown.splitlines()
-    assert "`var payload = `" in first and "not recorded by a log" in first
-    assert "`whoami /priv`" in second and "not recorded by a log" not in second
+        _sig("var payload = ", "file_content"), _sig("POST /upload", "request_body"), _sig("whoami /priv", "process_cmdline")]})
+    assert "var payload" not in shown and "POST /upload" not in shown
+    assert "`whoami /priv`" in shown
+    assert "2 patterns from inside a file, a network payload or a request or response body were left out" in shown
 
 
-def test_the_instructions_say_what_to_do_with_such_a_pattern():
-    assert "not recorded by a log" in prompts.RULE_GENERATION
-    assert "do not match it in a field of another kind" in prompts.RULE_GENERATION
+def test_when_every_pattern_is_from_such_a_place_the_list_says_none_is_left():
+    shown = AttackVectorStage.format_payload_signatures({"payload_signatures": [_sig("IOCTL_KS_PROPERTY", "network_payload")]})
+    assert "IOCTL_KS_PROPERTY" not in shown
+    assert shown.startswith("No explicit payload signatures identified.") and "1 pattern from inside" in shown
+
+
+def test_the_instructions_keep_a_general_sentence_about_strings_from_inside_files():
+    text = prompts.RULE_GENERATION
+    assert "not recorded by a log" not in text
+    assert "A string from inside a script, a file or a request body is not in the command line or the URL" in text
 
 
 def test_the_check_does_not_count_such_patterns_as_unused():
