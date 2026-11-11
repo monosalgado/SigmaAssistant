@@ -8890,3 +8890,44 @@ rule; in footprint steps, 7 of 13; as indicators, 3 of 32. The writer gets the t
 
 **Order:** after the user's OK: build offline on its own branch and checkout (tokenizer link), the live check, the
 session, the reading.
+
+## 2026-11-11 (night) — Change 62 built offline, on branch `change62-evidence-list` (`1f3bee3`); not run
+
+**Built** (tests first, 17 new; the branch's suite 1,291 pass, 4 skipped where the saved pages are absent). In its own
+checkout, `../SigmaAssistant-c62`, with the tokenizer linked:
+- **The analysis names each indicator's log source.** Part 1 of its prompt asks for `log_source` in the words the
+  attack-vector stage uses for patterns. `normalize_indicators` checks the name against SigmaHQ's table with the
+  patterns' function and records `log_source_on_table`.
+- **One evidence list** (`backend/pipeline/evidence.py`):
+  - numbered items, the patterns first (at most 10 not marked `none`), then the indicators not marked `none`;
+  - a string that differs only in case and backslashes is one item;
+  - each item says what it is, the log source that records it (or that SigmaHQ's rules do not use it), and its quote
+    or context; a pattern inferred from the kind of attack keeps that mark;
+  - items marked `none` are left out and counted.
+
+  In the rule writer's prompt it replaces the candidate-pattern block and the JSON of the indicators. Review still
+  gets the indicators as before.
+- **Instruction 3** asks for a rule on each item the report supports and a log records, in the field that holds it;
+  items of one kind in one log source may share a rule; an item left out gets a line under Notes,
+  `E<number>: <why>`. Instructions 2, 7 and 12 point at the list. "Prefer the candidate patterns" is gone.
+- **Recorded** per case (`evidence_list`): the items given, those a final rule holds (the matching
+  `indicator_use` uses), how many were left out, and the reasons by item number. On `main` (`0f6e8db`), the
+  harness keeps the record in the row, and the hand-off measure reads such rows from it: only the listed items count
+  as given. Its result on the session's rows is unchanged.
+
+**Eight older tests changed, only where they pinned what this change replaces:**
+- the heading "Candidate patterns" (Changes 48, 54, 26);
+- the prompt's `payload_signatures` slot (Change 59);
+- instruction 3's wording (Change 48);
+- the indicators block and instruction 12 (Change 40);
+- the start of the analysis's "each indicator needs" sentence (Change 53).
+
+Each now checks the same point in the new wording.
+
+**Seen while building** (a one-off count with the branch's list on the session's rows; not cited): **the list has a
+median of 14 items per case, but more than 30 in 12 of the 42 cases, at most 79** (Turla Group Lateral Movement).
+The analysis's own `none` marks will shorten it. A reason line per item left out could make the answer long in such
+cases. So the live check runs the first two tuning cases as before (CVE-2024-35250, Defrag Deactivation), **plus
+the case with the longest list**, and reads the answer's length and whether it was cut.
+
+**Next:** the live check (Spark, VPN), then the two-version session (A `main`, B the branch).
