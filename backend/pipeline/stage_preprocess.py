@@ -3,9 +3,16 @@
 from __future__ import annotations
 import re
 import requests
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, NavigableString, Tag
 from backend.pipeline.base_stage import PipelineStage
 from backend.pipeline import prompts
+
+
+# Change 61: the heading over code blocks that a long page moves to its end, so that they survive the cut.
+CODE_FURTHER_DOWN = "--- Code further down the page (moved here: the page is longer than the reader keeps) ---"
+# The elements prose is read from (as before Change 61); an element inside one already read is not read again.
+_TEXT_TAGS = frozenset({"h1", "h2", "h3", "h4", "p", "li", "td", "th", "blockquote", "figcaption"})
+_CODE_MARK = re.compile("\x00CODE(\\d+)\x00")
 
 
 class PreprocessStage(PipelineStage):
@@ -85,10 +92,15 @@ class PreprocessStage(PipelineStage):
         return context
 
     def _extract_page_content(self, html_bytes: bytes, url: str) -> tuple:
-        """Extract text from HTML, preserving code blocks as markdown fences.
+        """Extract the page's text in its own order, code blocks fenced where they are (Change 61).
 
-        Returns (page_text, title) where code blocks are placed FIRST in page_text
-        so they survive truncation.
+        Returns (page_text, title). Before Change 61 every code block was moved to the top (so that it survived the
+        stages' first 8,000 characters, a window gone since Change 12), every element's text was taken with its
+        spaces stripped (`get_text(strip=True)` glued "ran <code>whoami</code> and" into "ranwhoamiand"), and a
+        paragraph inside a list item was read twice. Now: the page's order; each text once; the page's own spaces,
+        runs of whitespace as one; and when the page is longer than MAX_PAGE_TEXT, the code blocks that would fall
+        past the cut are kept at the end under CODE_FURTHER_DOWN, the in-order part shortened to make room (to no
+        less than half the budget).
         """
         soup = BeautifulSoup(html_bytes, "html.parser")
 
@@ -100,45 +112,91 @@ class PreprocessStage(PipelineStage):
                                    "header", "form", "iframe", "noscript"]):
             tag.decompose()
 
-        # First pass: extract code blocks SEPARATELY before converting to text
-        code_blocks = []
-        for pre_tag in soup.find_all("pre"):
-            code_text = pre_tag.get_text()
-            if len(code_text.strip()) < 20:
-                continue
-            lang = self._guess_code_language(code_text)
-            code_blocks.append(f"```{lang}\n{code_text.strip()}\n```")
-            pre_tag.decompose()  # Remove from soup so it's not double-counted
+        # Code blocks: the same ones as before (a <pre> of 20+ characters; a multi-line <code> of 50+ outside it),
+        # each replaced by a marker where it is, so that the prose around it can be read in order.
+        blocks = []
 
-        # Also grab substantial standalone <code> blocks
+        def mark(tag, code_text):
+            blocks.append(f"```{self._guess_code_language(code_text)}\n{code_text.strip()}\n```")
+            tag.replace_with(NavigableString(f" \x00CODE{len(blocks) - 1}\x00 "))
+
+        for pre_tag in soup.find_all("pre"):
+            if pre_tag.find_parent("pre") is not None:
+                continue
+            code_text = pre_tag.get_text()
+            if len(code_text.strip()) >= 20:
+                mark(pre_tag, code_text)
         for code_tag in soup.find_all("code"):
             code_text = code_tag.get_text()
             if len(code_text.strip()) > 50 and "\n" in code_text:
-                lang = self._guess_code_language(code_text)
-                code_blocks.append(f"```{lang}\n{code_text.strip()}\n```")
-                code_tag.decompose()
+                mark(code_tag, code_text)
 
-        # Second pass: extract prose text from content elements
-        text_parts = []
-        for elem in soup.find_all(["h1", "h2", "h3", "h4", "p", "li",
-                                     "td", "th", "blockquote", "figcaption"]):
-            text = elem.get_text(strip=True)
-            if text and len(text) > 5:
-                text_parts.append(text)
+        # The page in order: an element prose is read from gives its text once (with the page's own spaces); a
+        # code block inside it splits it where the block is; a block outside such elements comes where it is.
+        pieces = []
 
-        prose_text = "\n".join(text_parts)
+        def emit(text: str) -> None:
+            at = 0
+            for found in _CODE_MARK.finditer(text):
+                piece = " ".join(text[at:found.start()].split())
+                if len(piece) > 5:
+                    pieces.append(("prose", piece))
+                pieces.append(("code", blocks[int(found.group(1))]))
+                at = found.end()
+            piece = " ".join(text[at:].split())
+            if len(piece) > 5:
+                pieces.append(("prose", piece))
 
-        # Build final output: code blocks FIRST (so they survive truncation),
-        # then prose text
-        parts = []
-        if code_blocks:
-            parts.append("--- Code/Config Snippets ---")
-            parts.extend(code_blocks)
-            parts.append("--- Article Content ---")
-        parts.append(prose_text)
+        stack = [iter(soup.children)]                  # iterative: broken pages nest deeper than Python's recursion
+        while stack:
+            child = next(stack[-1], None)
+            if child is None:
+                stack.pop()
+                continue
+            if isinstance(child, Tag):
+                if child.name in _TEXT_TAGS:
+                    emit(child.get_text())
+                else:
+                    stack.append(iter(child.children))
+            elif isinstance(child, NavigableString):
+                for found in _CODE_MARK.finditer(str(child)):
+                    pieces.append(("code", blocks[int(found.group(1))]))
 
-        page_text = "\n\n".join(parts)[:self.MAX_PAGE_TEXT]
-        return page_text, title
+        return self._assemble(pieces), title
+
+    def _assemble(self, pieces: list) -> str:
+        """The pieces joined in order; past MAX_PAGE_TEXT, the code that would be cut is kept at the end (Change 61)."""
+        parts, spans, position = [], [], 0
+        for kind, text in pieces:
+            part = text if kind == "prose" else f"\n{text}\n"
+            if parts:
+                position += 1                            # the line break that joins the parts
+            start = position
+            parts.append(part)
+            position += len(part)
+            if kind == "code":
+                spans.append((start, position, text))
+        full = "\n".join(parts)
+        limit = self.MAX_PAGE_TEXT
+        if len(full) <= limit:
+            return full
+        keep = limit
+        while True:
+            later = [span for span in spans if span[1] > keep]
+            reserve = sum(len(text) + 2 for _, _, text in later) + len(CODE_FURTHER_DOWN) + 3
+            target = max(limit - reserve, limit // 2)
+            if later and later[0][0] < target:
+                target = later[0][0]                     # never cut a block in two
+            if target >= keep:
+                break
+            keep = target
+        later = [text for _, end, text in spans if end > keep]
+        head = full[:keep]
+        if "\n" in head:
+            head = head[:head.rfind("\n")]                # end at a line break, not inside a word
+        if not later:
+            return head
+        return (head.rstrip() + "\n\n" + CODE_FURTHER_DOWN + "\n" + "\n\n".join(later))[:limit]
 
     def _guess_code_language(self, code: str) -> str:
         """Simple heuristic to guess code language for fence annotation."""
