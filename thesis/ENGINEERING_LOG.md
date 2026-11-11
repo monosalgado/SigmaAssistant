@@ -8962,3 +8962,14 @@ CITABLE, 0 errors, no answer cut.
 **Not shown by the checks:** whether expert values reach the rules more often. That is the session's measure.
 
 **Next:** the two-version session. A = `main`, B = the branch at `e238bf5`.
+
+## 2026-11-11 (evening) — Change 62's two-version session started (the user: "start the run")
+
+Started at 17:36 EST, detached (`nohup caffeinate -i …/SigmaAssistant-arms3/run_session.sh`, its own process group)
+with the Spark free (no model loaded) and the laptop on power.
+- **A** = `main` at `0caaf57`: the same backend as `4c8023e`, the merge of Changes 57, 59, 60 and 61.
+- **B** = `change62-evidence-list` at `e238bf5`.
+
+The 42 Windows/Linux tuning cases, one case at a time, one request at a time, rotating which version goes first.
+Outputs `eval/results/c62pkg_{A-main,B-c62}.jsonl`; log `SigmaAssistant-arms3/session.log`. About 5 hours. The
+measures are those of the plan (2026-11-11 night). Nothing is read before both versions are done.
