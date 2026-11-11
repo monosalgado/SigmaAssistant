@@ -64,6 +64,15 @@ def writer_inputs(row: dict) -> dict:
     shown = [s for s in vector.get("payload_signatures") or [] if isinstance(s, dict)
              and s.get("log_source") != "none"][:10]
     indicators = [i for i in pipeline.get("indicators") or [] if isinstance(i, dict)]
+    record = pipeline.get("evidence_list")
+    if isinstance(record, dict):
+        # Change 62's rows: the patterns and indicators reach the writer only as the evidence list's items, as
+        # recorded (an indicator marked as recorded by no log source is not among them).
+        given = record.get("given") or []
+        patterns = {str(i.get("value")) for i in given if i.get("from") == "pattern"}
+        values = {str(i.get("value")) for i in given if i.get("from") == "indicator"}
+        shown = [s for s in shown if str(s.get("pattern") or "") in patterns]
+        indicators = [i for i in indicators if str(i.get("value") or "") in values]
     return {
         "pattern": "\n".join(str(s.get("pattern") or "") for s in shown),
         "footprint": AttackVectorStage.format_host_footprint(vector),

@@ -87,6 +87,8 @@ DIAGNOSIS_FIELDS = (
     "first_pass_rules", "regeneration_reason",
     # Change 60: which rules review returned.
     "review_returned",
+    # Change 62: the evidence list given to the rule writer and what became of each item.
+    "evidence_list",
 )
 
 

@@ -157,3 +157,23 @@ def test_the_summary_counts_each_step_over_the_values_the_report_holds():
     assert s["values"]["in_final_rule_not_given"] == 1 and s["values"]["out_of_reach_in_final_rule"] == 0
     assert s["values"]["given_by_step"] == {"given, not written": {"indicator": 1}, "in a final rule": {"nothing": 1}}
     assert s["logsource"]["cases"] == 1 and s["parent"]["cases"] == 1
+
+
+# --- Change 62's rows ---------------------------------------------------------------------------------------------------
+
+def test_with_change_62s_record_only_the_listed_items_count_as_given():
+    row = _row(sigs=[{"pattern": "whoami /priv", "log_source": "process_creation", "derived_from": "it runs whoami"}],
+               indicators=[{"value": "grb_net.exe", "type": "process", "context": "the scanner"},
+                           {"value": "evil.example.com", "type": "domain", "context": "the C2 host"}])
+    row["pipeline"]["evidence_list"] = {"given": [{"n": 1, "from": "pattern", "value": "whoami /priv"},
+                                                  {"n": 2, "from": "indicator", "value": "grb_net.exe"}],
+                                        "left_out": 1, "in_final_rule": [], "reasons": {}}
+    given = writer_inputs(row)
+    assert "grb_net.exe" in given["indicator"] and "evil.example.com" not in given["indicator"]
+    assert "the c2 host" not in given["description"].lower() and "the scanner" in given["description"]
+    assert "whoami /priv" in given["pattern"]
+
+
+def test_the_harness_keeps_change_62s_record_in_the_row():
+    from eval.run_eval import DIAGNOSIS_FIELDS
+    assert "evidence_list" in DIAGNOSIS_FIELDS
