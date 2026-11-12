@@ -1,0 +1,49 @@
+{
+ "a": "c61pkg_B-combined.jsonl",
+ "b": "c62pkg_A-main.jsonl",
+ "scope": "windows-linux",
+ "cases": 42,
+ "steps": {
+  "total": 110,
+  "on_table": 110,
+  "by_action": {
+   "loads": 9,
+   "starts": 47,
+   "writes": 31,
+   "changes": 14,
+   "connects": 8,
+   "other": 1
+  }
+ },
+ "m1": 41,
+ "m2": {
+  "n": 42,
+  "a_true": 21,
+  "b_true": 15,
+  "only_a": 11,
+  "only_b": 5,
+  "p": 0.210113525390625
+ },
+ "m3_source": {
+  "followed": 41,
+  "of": 41
+ },
+ "m3_parent": {
+  "followed": 14,
+  "of": 40
+ },
+ "m3_parent_in_source": {
+  "followed": 14,
+  "of": 40
+ },
+ "module_as_program": {
+  "a": {
+   "rules": 2,
+   "cases": 2
+  },
+  "b": {
+   "rules": 2,
+   "cases": 2
+  }
+ }
+}

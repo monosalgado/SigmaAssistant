@@ -9434,3 +9434,70 @@ The first failed before the change, the second passed before and after. Suite: 1
 - The rows' saved records are not rewritten: they keep what the parser of their run read.
 
 **Next:** the lab's OK for the variant `qwen3-coder-next-rp`, then parts 1 and 2 of the plan (2026-11-12).
+
+## 2026-11-12 — The same code twice: how much two runs of one version differ (the user: "yes, build it"); post-hoc, descriptive
+
+**The two runs.** `c61pkg_B-combined.jsonl` (code `08df833`, 2026-11-11 morning) and `c62pkg_A-main.jsonl` (code
+`0caaf57`, 2026-11-11 evening): no difference under `backend/` between the two commits. The same 42 Windows/Linux
+tuning cases, the same model tag, web search off, the same settings in every row's config.
+- **The inputs were the same in all 42 cases:** the first prompt the pipeline sends has the same tokens and
+  characters in both runs (the PoC call in 22 cases, the attack-vector call in the 20 without one).
+- The rows' `text_chars` differ in all 42. That is the harness's own count, which follows `main`'s reader, and
+  `main` got Change 61's reader between the two runs; the pipeline's reader was the same.
+- Not planned as a measurement: the rows existed and several of their numbers had been read. Committed tools only.
+
+**Temperature 0 does not repeat on the Spark.**
+- The attack-vector call (T = 0) got the same prompt (tokens and characters) in 24 cases: its answer is identical
+  in 3 of them.
+- The PoC call (T = 0) got the same prompt in 22 cases: its answer has the same length in 4.
+- So the two runs differ from the first model call on, not only at the writer (T = 0.3). No final rule set is
+  identical in any of the 42 cases; the first rule has the same log source in 35.
+- The cause is not known. `[DISCLOSE]` Change 58's note in the client ("at temperature 0 an identical request gets
+  the identical answer") holds for an immediate resend at most, not between runs.
+
+**The table** (`compare_arms`, paired bootstrap 95% CI; `footprint_measures`; `handoff_compare`; `rule_health`'s
+saved summaries; second run minus first):
+
+| measure | run 1 | run 2 | difference |
+|---|---|---|---|
+| S1r, the first rule runs | 1.000 | 1.000 | 0 |
+| S3u, right log source | 0.405 | 0.405 | 0, CI [−0.071, +0.071]; 2 cases flip, one each way |
+| **S5u, right fields** | 0.218 | 0.265 | **+0.047, CI [+0.004, +0.103]** |
+| S5vu, values | 0.059 | 0.043 | −0.016, CI [−0.038, +0.001] |
+| S4, ATT&CK F1 (29 cases) | 0.128 | 0.077 | −0.051, CI [−0.124, +0.014] |
+| rules per case | 3.33 | 3.36 | +0.024, CI [−0.286, +0.333]; the count differs in 23 cases |
+| **cases with a parent-process rule (M2)** | 21 | 15 | only run 1: 11, only run 2: 5; McNemar p = 0.210 |
+| **expert values in a final rule (of 87)** | 24 | 28 | only run 1: 4, only run 2: 8; p = 0.388 |
+| … without the two file-list cases (of 70) | 23 | 24 | only run 1: 4, only run 2: 5; p = 1.000 |
+| values given and not written | 44 | 38 | |
+| indicator values in a final rule | 3 of 32 | 7 of 31 | |
+| rules; share of their values in the report | 140; 262/389 = 0.67 | 141; 276/406 = 0.68 | |
+| rules with a field SigmaHQ never uses | 9 | 8 | |
+| cases regenerated | 15 | 16 | |
+| patterns from the four unlogged places used | 18 | 12 | |
+
+**What it says:**
+- **The paired interval does not cover run-to-run variation.** For S5u it excludes 0 between two runs of the same
+  code. The gate ("not entirely below 0") and any claim ("entirely above 0") rest on that interval: with one run per
+  version, an interval that just clears 0 is not evidence of a change.
+  - Change 53 was held back for S5u −0.043 with an interval below 0 (2026-10-17). The user's reading then, "it
+    could be just because of the run", is what this table shows can happen.
+  - Change 62's S5vu +0.047 [+0.011, +0.092] was not claimed; that stands.
+- **Stable between the runs:** S1r, S3u, the number of rules, the share of rule values in the report, unused
+  fields, cases regenerated.
+- **Not stable:** S5u; the parent-process cases (16 of 42 flip); the expert values in a final rule (12 of 87
+  flip); the indicator channel's count; the unlogged-pattern count.
+  - Change 62's primary over all cases (5 against 9 discordant values) is the size of this table's (4 against 8).
+    Without the file-list cases Change 62 had 2 against 9, and the same code has 4 against 5: a hint, not a result.
+  - Change 59's unlogged-pattern measure (15 → 18, "not fewer") is inside 18 against 12.
+- **The mechanical results are far outside it:** "do not use" hits 18 → 0 (Change 57), rules per case 4.69 → 3.33
+  (Change 59).
+
+**More cases** (a projection from this table, assuming other cases vary as these 42 do): the per-case S5
+difference between the two runs has a standard deviation of 0.165, so the run-to-run half-width (1.96 sd / √n) is
+±0.050 at 42 cases, ±0.035 at 86, ±0.028 at 130, ±0.022 at 220.
+- In scope in the frozen corpus: 220 cases. Tuning 42, held-out 45, confirmation set 2 44, confirmation set 3 43
+  (never run), in no set 46.
+
+**Summaries:** `eval/results/footprint_measures_same_code_twice.json`, `handoff_compare_same_code_twice.json`; the
+`compare_arms` lines are in this entry; rule health from `rule_health_c61pkg.json` and `rule_health_c62pkg.json`.

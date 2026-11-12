@@ -712,6 +712,16 @@ make the score measure copying — in the assistant they are kept and listed (th
 detection knowledge that did not exist when the report came out; the measured effect is an upper bound for a brand-new
 report. The probe that informed this design: CH6 §6.5f.
 
+### Run-to-run variation: what one run per version can and cannot show `[MEASURED, post-hoc]` (added 2026-11-12)
+Two runs of the same backend on the 42 tuning cases (log 2026-11-12, "The same code twice"; CH7 item 67) differ
+from the first model call on, at temperature 0 too. The paired bootstrap interval the gates use covers the draw of
+cases, not this: for S5u it excludes 0 between identical versions (+0.047 [+0.004, +0.103]). Stable across the two
+runs: S1r, S3u, the number of rules, the share of rule values in the report. Not stable: S5u, cases with a
+parent-process rule (21 and 15), expert values in a final rule (24 and 28 of 87). Consequence for the method: a
+difference on the unstable measures needs several runs per version (as the confirmation protocol's k = 3 already
+asks) or more cases; a projection from these 42 puts the run-to-run half-width on S5 at ±0.050 for 42 cases and
+±0.022 for all 220 in scope.
+
 ### Evaluation scope: Windows and Linux attacks `[DESIGN]` `[MEASURED]` (added 2026-10-19; the user's decision)
 From 2026-10-19 a case counts when its expert rule's log source is `product: windows` or `product: linux`
 (`eval/scope.py`); web (web server, proxy) and other sources (network, cloud, identity, macOS) are out. The assistant

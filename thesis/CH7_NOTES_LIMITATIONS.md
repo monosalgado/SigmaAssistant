@@ -341,6 +341,16 @@ limitation in the log belongs here too.
     the values cluster in a few cases (two cases hold 17 of the 87). A claim about the value measure needs either
     a change larger than this spread or several runs per version, as the May-vs-now rerun had (`compare_arms`, k
     runs).
+67. **Temperature 0 does not repeat, and the paired interval does not cover it** `[DISCLOSE]` `[MEASURED,
+    post-hoc]` (2026-11-12; log "The same code twice"). Two runs of one backend on the same 42 cases, same inputs:
+    the attack-vector answer (T = 0) is identical in 3 of the 24 cases whose prompt is the same; no case has the
+    same final rules. Between the two runs S5u differs by +0.047 with a paired bootstrap 95% CI of [+0.004, +0.103],
+    which excludes 0 although nothing changed: the interval covers which cases were drawn, not what a second run
+    would give. Cases with a parent-process rule: 21 and 15 (16 of 42 flip). Stable: S1r, S3u (0.405 twice, 2
+    flips), the number of rules, the share of rule values in the report. So single-run gates and claims on S5u,
+    the value measures and the parent-process measure are weaker than their intervals say; the mechanical results
+    (Change 57's "do not use" hits 18 → 0, Change 59's rules per case 4.69 → 3.33) are far outside this spread.
+    The cause of the T = 0 variation is not known.
 
 ## Future work (collected, not prioritised)
 

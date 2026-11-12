@@ -1,0 +1,71 @@
+{
+ "a": "c61pkg_B-combined.jsonl",
+ "b": "c62pkg_A-main.jsonl",
+ "all": {
+  "cases": 42,
+  "left_out": [],
+  "cases_in_one_version_only": 0,
+  "unpaired_values": 0,
+  "values": {
+   "n": 87,
+   "a_true": 24,
+   "b_true": 28,
+   "only_a": 4,
+   "only_b": 8,
+   "p": 0.3876953125
+  },
+  "per_case": {
+   "cases_with_values": 26,
+   "more_in_b": 6,
+   "fewer_in_b": 4,
+   "same": 16,
+   "p": 0.75390625
+  }
+ },
+ "without": {
+  "cases": 40,
+  "left_out": [
+   "05164d17-8e11-4d7d-973e-9e4962436b87",
+   "ad7085ac-92e4-4b76-8ce2-276d2c0e68ef"
+  ],
+  "cases_in_one_version_only": 0,
+  "unpaired_values": 0,
+  "values": {
+   "n": 70,
+   "a_true": 23,
+   "b_true": 24,
+   "only_a": 4,
+   "only_b": 5,
+   "p": 1.0
+  },
+  "per_case": {
+   "cases_with_values": 24,
+   "more_in_b": 4,
+   "fewer_in_b": 4,
+   "same": 16,
+   "p": 1.0
+  }
+ },
+ "secondary": {
+  "a": {
+   "given_not_written": 44,
+   "given_by_indicator": 32,
+   "given_by_indicator_in_final_rule": 3
+  },
+  "b": {
+   "given_not_written": 38,
+   "given_by_indicator": 31,
+   "given_by_indicator_in_final_rule": 7
+  }
+ },
+ "record_b": {
+  "rows_with_record": 0,
+  "items_given": 0,
+  "from": {},
+  "in_a_final_rule": 0,
+  "reason_only": 0,
+  "neither": 0,
+  "cases_with_an_item_neither": 0,
+  "left_out_as_unlogged": 0
+ }
+}
