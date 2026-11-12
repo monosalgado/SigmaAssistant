@@ -9330,3 +9330,82 @@ then the fallback"): **no session on every stage is planned.**
   and `e238bf5`.
 
 The bigger model stays on the Spark until Ollama unloads it; the next request to ours loads ours (about 7 s).
+
+## 2026-11-12 — Repeat-penalty test planned (the user: "yes, plan it"): does our model's repeat penalty stop the bigger model's loops? Not built, not run
+
+**Why.** The probe (entry above) stopped at its own rule. Two answers on `qwen3-coder-next` repeated a string until
+the output limit: Turla's analysis (T = 0, not asked again; the answer's other fields lost) and one regeneration
+(T = 0.3, asked again). One possible cause is the sampling setting the two models do not share.
+
+**What the docs say** (read 2026-11-12 on docs.ollama.com and the `openai/openai.go` source; no version or date on
+the pages):
+- **The Modelfile table:** `repeat_penalty` "Default: 1.0, disabled"; `repeat_last_n` "Default: 64".
+  - Ours sets `repeat_penalty 1.05` in its own parameters (`/api/show`, 2026-11-11).
+  - The bigger model sets none, so it runs with the penalty off.
+- **The OpenAI-compatible endpoint our client uses** (`/v1/chat/completions`):
+  - It passes `temperature`, `top_p`, `seed`, `stop`, `max_tokens`, `frequency_penalty` and `presence_penalty` on as
+    Ollama options.
+  - It has no `repeat_penalty` field and no way to pass Ollama options through.
+  - So our client cannot send the same penalty ours has. The two OpenAI-style penalties are a different mechanism.
+- **Not found:** whether the engine that runs the bigger model's architecture (`qwen3next`) applies these
+  penalties. The test below shows it on the case that looped.
+- Our client sends the temperature and the output limit only, and no penalty (`backend/llm_client.py`, read
+  2026-11-11).
+
+**The design: the same penalty as ours, set on the model.**
+- A variant on the Spark, `qwen3-coder-next-rp`: `FROM qwen3-coder-next:latest` with `PARAMETER repeat_penalty
+  1.05`. Everything else stays the model's own defaults.
+- The exact create call is checked against the Spark's Ollama (0.34.1) before it is used. The variant's digest and
+  parameters are read back (`/api/show`) and logged.
+- No pipeline code: `OLLAMA_MODEL=qwen3-coder-next-rp` selects it, and the rows record the name.
+- `[DISCLOSE]` This departs from the bigger model's own defaults. The value is our model's, so the two then share the
+  setting.
+- **The lab's OK first:** this adds a model tag on the shared Spark. Whether it stores a second copy of the 51.7 GB
+  weights is read back (`/api/tags`) after creating it.
+- **If the lab declines:** the fallback is the request route (`presence_penalty` or `frequency_penalty`), which
+  needs a client change, tests first, and its own plan; or the writer-only design.
+
+**Part 0, offline (tests first): the Notes parser reads the "Evidence E10 (…) is …" form** the bigger model wrote.
+- This is a record gap like those fixed in `72c4694` and `e238bf5`; prompts unchanged. It goes on `main` before the
+  runs below.
+- It is checked on the probe's saved notes: CVE-2024-35250's reasons must account for all 14 items.
+
+**Part 1, does the loop recur, and does the penalty stop it?** Turla (`c601f20d`), every stage on the bigger model,
+twice, one request at a time:
+1. on `qwen3-coder-next:latest`, as in the probe (the control);
+2. on `qwen3-coder-next-rp`.
+
+The analysis runs at T = 0, so the control should repeat the probe's answer if the server is deterministic enough.
+- **Read:** the analysis's answer cut or not, its output tokens, the indicators listed. A repeated value is a value
+  that occurs more than once in the list.
+- **Reading, fixed now:**
+  - **The control loops again and the variant does not:** the penalty is the likely fix. Go to part 2.
+  - **The control does not loop:** the loop does not reproduce, and the cause is not shown. Part 2 runs on the
+    variant anyway, and the note says the cause is unknown.
+  - **Both loop:** the penalty does not stop it, or the engine does not apply it. No part 2; the writer-only design
+    or the request route is the user's choice.
+
+**Part 2, the three cases on the variant** (`17ce9373`, `c5a178bf`, `c601f20d`), every stage on it. The same checks
+as the probe, all of which must pass:
+- every call recorded with `qwen3-coder-next-rp`;
+- CITABLE, no answer cut, no failed call;
+- every stage's answer read;
+- the first rule runs;
+- the Notes' reasons read with part 0's parser.
+
+Descriptive beside our model's rows on the same cases, as in the probe: time, tokens, rules, items in a final rule.
+Not cited.
+
+**After, fixed now:**
+- **All three pass:** a session is planned in its own entry, with its own measures:
+  - A = the last session's B rows (`c62pkg_B-c62.jsonl`, the same backend on our model), reused after the user's
+    question "why are we running A again ? we just ran it" (2026-11-12). The match of code, Ollama version, model
+    digest and settings is checked and disclosed;
+  - B = the variant, two runs;
+  - no swaps during the session.
+- **Any check fails:** no session; the user chooses between the writer-only design and stopping the model question.
+
+**Not in this test:** other sampling settings (temperature, top_k, top_p stay each model's own); prompt changes;
+splitting the writer.
+
+**Order:** part 0 offline after the user's OK; the lab's OK for the variant; then parts 1 and 2 in one sitting.
