@@ -9069,3 +9069,37 @@ does not rise, so **Change 62 is not merged.** The merge is the user's decision.
 
 **Not done:** the `[DEMO]` (React2Shell and Grixba through B, their rules on the recordings). It needs the Spark
 and waits for the user's decision.
+
+## 2026-11-11 (night) — Change 62 merged into `main` against its plan's rule (the user: "yes, merge it"); disclosed
+
+**The decision.** After the result (entry above), the user: "it generated some good results, not extremely good but
+like it went good. Why wouldn't we merge?", then "yes, merge it". Change 62 is merged (`96d0537`, `--no-ff` from
+`change62-evidence-list` at `e238bf5`). `main`'s backend is identical to the version B the session ran (no difference
+under `backend/` between `e238bf5` and the merge).
+
+**How it is reported:** kept against its plan's rule, as Change 53 was kept against its gate (2026-10-17).
+- The gate held. The gated scores and the primary leaned toward B (S3u +0.048, S5u +0.023; values in a final rule
+  28 → 32 of 87).
+- The primary was not met (p = 0.424) and no gain is claimed.
+- The costs stay in the notes: more rules per case (3.36 → 4.21); a smaller share of the rules' values in the report
+  (0.68 → 0.62).
+- Why keep it: it did no measured harm, and its per-item record (items given, those a final rule holds, the
+  writer's reason for each item left out) is what the next change builds on.
+
+**Ad hoc readings of B's rows, made while answering the user (not committed code, not cited):**
+- Of the 325 items left out with a reason, about half have a reason saying the string is not recorded by the log
+  source, though the analysis named one for it. One reason says `cmd.exe` "is not directly detected in
+  process_creation but rather in file_event".
+- 64 reasons (in 19 cases) say the item is in a rule, but no final rule holds it. Only 4 of those were in a rule
+  before review; for 14, a final rule holds the last part of the item's path.
+- The share of items in a final rule by list length: up to 10 items 0.49, 11–20 0.45, 21–40 0.31, over 40 0.54.
+  No steady fall with length.
+- The writer's prompt: median 10,907 tokens, at most 27,620 (the window is 131,072).
+- A measure built from these would be fixed in a plan first.
+
+**Chapter notes:** CH4 §4.2 (analysis, generation and record rows) and §4.3; CH6 §6.5p (title and the decision).
+
+**Suite on `main` after the merge:** 1,308 pass (1,288 before, plus Change 62's 20).
+
+**Not done:** the `[DEMO]` (React2Shell and Grixba through `main`, now B's backend, their rules on the recordings;
+needs the Spark).

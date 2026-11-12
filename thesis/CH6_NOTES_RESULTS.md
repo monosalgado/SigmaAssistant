@@ -910,7 +910,7 @@ the log before the tool). What the rule writer is given is rebuilt from each row
 - `[DISCLOSE]` Descriptive and post-hoc; the retrieved SigmaHQ rules are not saved; it says nothing about whether
   the rules' logic can match.
 
-## 6.5p One evidence list for the rule writer, the analysis's indicators in it (Change 62, not merged by its rule) `[MEASURED]` 2026-11-11, tuning set
+## 6.5p One evidence list for the rule writer, the analysis's indicators in it (Change 62, kept against its plan's rule) `[MEASURED]` 2026-11-11, tuning set
 **Why:** §6.5o. The writer used the candidate patterns, given as a list with their log source and quote, and largely
 not the indicators, given as a JSON dump. **Change:** the analysis names each indicator's log source (checked
 against SigmaHQ's table in code); one numbered list (E1, E2, …) of patterns and indicators replaces both blocks; the
@@ -930,6 +930,11 @@ case at a time, the 42 Windows/Linux tuning cases, both CITABLE; measures fixed 
 - `[DISCLOSE]` Two runs of the same code (A here and B of the last session) held 28 and 24 of the same 87 values:
   the run-to-run difference is as large as B's gain, so a change of this size cannot be seen with one run per
   version (CH7 item 66).
+**Decision after the result (user, 2026-11-11):** merged — "yes, merge it", after "it generated some good results,
+not extremely good but like it went good". Disclosed as kept against its plan's rule: the gate held and the gated
+scores and the primary leaned toward B, but the primary was not met and no gain is claimed (a smaller share of B's
+rule values is in the report; ATT&CK precision S4prec 0.067 → 0.062). The per-item record (items given, used, the
+writer's reasons) is what the next change builds on.
 
 ## 6.6 Smaller observations worth a sentence each
 - `[MEASURED]` **One report keeps defeating the analysis step** (`9a2d8b3e`, Check Point on CVE-2025-33053 / Stealth
