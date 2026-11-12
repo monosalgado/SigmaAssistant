@@ -910,6 +910,27 @@ the log before the tool). What the rule writer is given is rebuilt from each row
 - `[DISCLOSE]` Descriptive and post-hoc; the retrieved SigmaHQ rules are not saved; it says nothing about whether
   the rules' logic can match.
 
+## 6.5p One evidence list for the rule writer, the analysis's indicators in it (Change 62, not merged by its rule) `[MEASURED]` 2026-11-11, tuning set
+**Why:** §6.5o. The writer used the candidate patterns, given as a list with their log source and quote, and largely
+not the indicators, given as a JSON dump. **Change:** the analysis names each indicator's log source (checked
+against SigmaHQ's table in code); one numbered list (E1, E2, …) of patterns and indicators replaces both blocks; the
+writer is told to match each item a log records or say under Notes why not. **Run:** two versions interleaved one
+case at a time, the 42 Windows/Linux tuning cases, both CITABLE; measures fixed before the run (log 2026-11-11 night).
+- **Primary, not met:** of the 87 expert values the report holds, A has 28 in a final rule and B 32 (only A 5, only
+  B 9; exact McNemar p = 0.42). Without the two file-list cases: 24 and 31 (p = 0.065). Per case: more in B 6,
+  fewer 4 (sign test p = 0.75).
+- **Gate holds:** S3u +0.048 [−0.048, +0.143]; S5u +0.023 [−0.060, +0.110]; S1r 1.000 in both; cases with a
+  parent-process rule 15 and 16 (p = 1.0).
+- **What moved:** rules per case 3.36 → 4.21 (CI [+0.41, +1.36]). B's rules hold more values, a smaller share of
+  them in the report (0.68 → 0.62 over all rules). Of B's 812 list items, 346 are in a final rule, 325 have a reason
+  in the Notes, and 141 have neither.
+- **Claim:** handing the writer the analysis's indicators as one list with their log sources makes it write more
+  rules and more strings, and it accounts for most items it leaves out. It did not measurably bring more of the
+  expert's values into the rules.
+- `[DISCLOSE]` Two runs of the same code (A here and B of the last session) held 28 and 24 of the same 87 values:
+  the run-to-run difference is as large as B's gain, so a change of this size cannot be seen with one run per
+  version (CH7 item 66).
+
 ## 6.6 Smaller observations worth a sentence each
 - `[MEASURED]` **One report keeps defeating the analysis step** (`9a2d8b3e`, Check Point on CVE-2025-33053 / Stealth
   Falcon; ~40,000 characters): its analysis answer is cut on every attempt in **9 of the 27 runs** that include it, with

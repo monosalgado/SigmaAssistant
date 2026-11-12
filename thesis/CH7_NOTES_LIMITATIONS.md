@@ -334,6 +334,13 @@ limitation in the log belongs here too.
     The measure has a weakness of its own: it goes by where the pattern was seen, not by whether its value is logged
     somewhere else. A host name seen in a network payload is also a connection's `DestinationHostname` (7 such
     matches in B, 3 in A).
+66. **One run per version cannot see a change of a few expert values** `[DISCLOSE]` `[MEASURED]` (2026-11-11; CH6
+    §6.5p). The same backend (`08df833`, `0caaf57`), run twice on the 42 tuning cases a day apart, put 24 and then
+    28 of the same 87 expert values in a final rule. Change 62's gain over its baseline was also 4 (28 → 32). The
+    paired test is computed within one run of each version, so it does not include this run-to-run variation, and
+    the values cluster in a few cases (two cases hold 17 of the 87). A claim about the value measure needs either
+    a change larger than this spread or several runs per version, as the May-vs-now rerun had (`compare_arms`, k
+    runs).
 
 ## Future work (collected, not prioritised)
 

@@ -1,0 +1,74 @@
+{
+ "a": "c62pkg_A-main.jsonl",
+ "b": "c62pkg_B-c62.jsonl",
+ "all": {
+  "cases": 42,
+  "left_out": [],
+  "cases_in_one_version_only": 0,
+  "unpaired_values": 0,
+  "values": {
+   "n": 87,
+   "a_true": 28,
+   "b_true": 32,
+   "only_a": 5,
+   "only_b": 9,
+   "p": 0.4239501953125
+  },
+  "per_case": {
+   "cases_with_values": 26,
+   "more_in_b": 6,
+   "fewer_in_b": 4,
+   "same": 16,
+   "p": 0.75390625
+  }
+ },
+ "without": {
+  "cases": 40,
+  "left_out": [
+   "05164d17-8e11-4d7d-973e-9e4962436b87",
+   "ad7085ac-92e4-4b76-8ce2-276d2c0e68ef"
+  ],
+  "cases_in_one_version_only": 0,
+  "unpaired_values": 0,
+  "values": {
+   "n": 70,
+   "a_true": 24,
+   "b_true": 31,
+   "only_a": 2,
+   "only_b": 9,
+   "p": 0.0654296875
+  },
+  "per_case": {
+   "cases_with_values": 24,
+   "more_in_b": 6,
+   "fewer_in_b": 2,
+   "same": 16,
+   "p": 0.2890625
+  }
+ },
+ "secondary": {
+  "a": {
+   "given_not_written": 38,
+   "given_by_indicator": 31,
+   "given_by_indicator_in_final_rule": 7
+  },
+  "b": {
+   "given_not_written": 31,
+   "given_by_indicator": 29,
+   "given_by_indicator_in_final_rule": 8
+  }
+ },
+ "record_b": {
+  "rows_with_record": 42,
+  "items_given": 812,
+  "from": {
+   "indicator": 704,
+   "pattern": 108
+  },
+  "in_a_final_rule": 346,
+  "reason_only": 325,
+  "neither": 141,
+  "cases_with_an_item_neither": 19,
+  "left_out_as_unlogged": 69
+ }
+}

@@ -1,0 +1,211 @@
+{
+ "scope": "windows-linux",
+ "runs": {
+  "c62pkg_A-main.jsonl": {
+   "cases": 42,
+   "all_rules": {
+    "rules": 141,
+    "unreadable": 0,
+    "run": 141,
+    "logsource_unknown": 2,
+    "judged_for_fields": 139,
+    "with_unused_fields": 8,
+    "values": 406,
+    "values_with_report": 406,
+    "values_in_report": 276,
+    "with_exclusion": 0,
+    "with_parent_field": 19,
+    "levels": {
+     "high": 139,
+     "medium": 1,
+     "critical": 1
+    }
+   },
+   "first_rules": {
+    "rules": 42,
+    "unreadable": 0,
+    "run": 42,
+    "logsource_unknown": 0,
+    "judged_for_fields": 42,
+    "with_unused_fields": 6,
+    "values": 108,
+    "values_with_report": 108,
+    "values_in_report": 64,
+    "with_exclusion": 0,
+    "with_parent_field": 6,
+    "levels": {
+     "high": 42
+    }
+   },
+   "first_rule_logsources": {
+    "process_creation": 29,
+    "webserver": 8,
+    "windows/taskscheduler": 1,
+    "file_event": 2,
+    "registry_set": 1,
+    "network_connection": 1
+   },
+   "rules_per_case": {
+    "median": 3.0,
+    "max": 6
+   },
+   "tactics_per_case": {
+    "median": 4.0,
+    "max": 10
+   },
+   "cases_with_rules_at_least_tactics": 16,
+   "regenerated": 16,
+   "regenerated_still_warned": 16,
+   "cases_with_coverage_warnings": 29,
+   "patterns": 133,
+   "unlogged_patterns": 41,
+   "unlogged_patterns_used": 20,
+   "no_field_patterns_used": 12,
+   "marked_none": 31,
+   "off_table": 0,
+   "unlogged_landing": {
+    "network_payload -> CommandLine": 4,
+    "network_payload -> TargetFilename": 1,
+    "file_content -> Image": 3,
+    "file_content -> TargetFilename": 5,
+    "request_body -> cs-uri-query": 3,
+    "response_body -> response_body": 1,
+    "response_body -> CommandLine": 1,
+    "request_body -> CommandLine": 2,
+    "request_body -> request_body": 1,
+    "file_content -> Content": 1,
+    "file_content -> CommandLine": 1
+   },
+   "do_not_use_hits": {
+    "in_detection": 1,
+    "elsewhere": 0,
+    "not_found": 0
+   },
+   "unused_fields": {
+    "webserver:request_body": 2,
+    "webserver:response_body": 1,
+    "process_creation:ParentProcessName": 1,
+    "file_event:Content": 1,
+    "webserver:method": 1,
+    "webserver:protocol": 1,
+    "webserver:request_uri": 1,
+    "registry_event:TargetFilename": 1,
+    "process_creation:TargetFilename": 1
+   },
+   "no_report_candidates": [
+    "UNC4841 - Potential SEASPY Execution",
+    "Potential Maze Ransomware Activity",
+    "Shai-Hulud NPM Package Malicious Exfiltration via Curl",
+    "Potential MuddyWater APT Activity"
+   ],
+   "partly_generic": 1
+  },
+  "c62pkg_B-c62.jsonl": {
+   "cases": 42,
+   "all_rules": {
+    "rules": 177,
+    "unreadable": 0,
+    "run": 176,
+    "logsource_unknown": 3,
+    "judged_for_fields": 174,
+    "with_unused_fields": 13,
+    "values": 520,
+    "values_with_report": 520,
+    "values_in_report": 325,
+    "with_exclusion": 0,
+    "with_parent_field": 20,
+    "levels": {
+     "high": 163,
+     "medium": 11,
+     "critical": 3
+    }
+   },
+   "first_rules": {
+    "rules": 42,
+    "unreadable": 0,
+    "run": 42,
+    "logsource_unknown": 1,
+    "judged_for_fields": 41,
+    "with_unused_fields": 4,
+    "values": 110,
+    "values_with_report": 110,
+    "values_in_report": 59,
+    "with_exclusion": 0,
+    "with_parent_field": 12,
+    "levels": {
+     "high": 40,
+     "medium": 1,
+     "critical": 1
+    }
+   },
+   "first_rule_logsources": {
+    "process_access": 1,
+    "process_creation": 30,
+    "webserver": 5,
+    "registry_event": 1,
+    "file_event": 2,
+    "registry_set": 1,
+    "identity_directory_events": 1,
+    "ps_script": 1
+   },
+   "rules_per_case": {
+    "median": 4.0,
+    "max": 10
+   },
+   "tactics_per_case": {
+    "median": 4.0,
+    "max": 11
+   },
+   "cases_with_rules_at_least_tactics": 24,
+   "regenerated": 16,
+   "regenerated_still_warned": 15,
+   "cases_with_coverage_warnings": 30,
+   "patterns": 137,
+   "unlogged_patterns": 48,
+   "unlogged_patterns_used": 20,
+   "no_field_patterns_used": 15,
+   "marked_none": 29,
+   "off_table": 0,
+   "unlogged_landing": {
+    "network_payload -> CommandLine": 1,
+    "network_payload -> ImageLoaded": 1,
+    "file_content -> Image": 1,
+    "request_body -> cs-uri-query": 2,
+    "response_body -> response_body": 2,
+    "response_body -> CommandLine": 1,
+    "request_body -> TargetFilename": 1,
+    "file_content -> TargetFilename": 2,
+    "network_payload -> QueryName": 6,
+    "request_body -> Image": 1,
+    "file_content -> CallTrace": 2,
+    "request_body -> request_body": 2
+   },
+   "do_not_use_hits": {
+    "in_detection": 0,
+    "elsewhere": 0,
+    "not_found": 0
+   },
+   "unused_fields": {
+    "ps_script:CommandLine": 2,
+    "webserver:request_body": 2,
+    "registry_add:RegistryKey": 1,
+    "registry_set:RegistryKey": 1,
+    "webserver:cs-uri-path": 1,
+    "webserver:response_body": 1,
+    "registry_set:ValueName": 1,
+    "registry_event:SubjectUserName": 1,
+    "file_event:EventType": 1,
+    "webserver:method": 1,
+    "webserver:UriPath": 1,
+    "process_access:ApiCall": 1
+   },
+   "no_report_candidates": [
+    "UNC4841 - Potential SEASPY Execution",
+    "Potential Maze Ransomware Activity",
+    "Shai-Hulud NPM Package Malicious Exfiltration via Curl",
+    "Potential MuddyWater APT Activity"
+   ],
+   "partly_generic": 1
+  }
+ }
+}

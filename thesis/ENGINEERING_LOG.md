@@ -8997,3 +8997,75 @@ one was built now, tests first, before those rows were read:
 
 The two cases read apart are the plan's file-list cases: `ad7085ac` (Sourgum) and `05164d17` (ScreenConnect
 SlashAndGrab).
+
+## 2026-11-11 (night) — Change 62's result: the gate holds; the primary did not rise (28 → 32 of 87 values, p = 0.42); not merged by the plan's rule — the user decides
+
+Rows `eval/results/c62pkg_{A-main,B-c62}.jsonl`, both CITABLE (entry above). A = `main` at `0caaf57`; B = A +
+Change 62 (`e238bf5`).
+
+**Primary** (`eval/handoff_compare.py` `6efb255`, built before these rows were read; summary
+`eval/results/handoff_compare_c62pkg.json`): of the expert values the report holds, those in a final rule.
+
+| | paired values | A | B | only A | only B | exact McNemar |
+|---|---|---|---|---|---|---|
+| all 42 cases | 87 | 28 | 32 | 5 | 9 | p = 0.424 |
+| without the file-list cases `ad7085ac`, `05164d17` | 70 | 24 | 31 | 2 | 9 | p = 0.065 |
+
+- **Per case**, cases with values the report holds (exact sign test, ties left out): all 26: more in B 6, fewer 4,
+  same 16, p = 0.754. Without the two: 24: more in B 6, fewer 2, same 16, p = 0.289.
+- **The primary does not rise at p < 0.05**, with or without the two cases. No value was unpaired.
+- `[DISCLOSE]` The values cluster by case, which McNemar does not allow for (stated in the plan). The per-case test,
+  which does, agrees.
+
+**The same code twice (post-hoc, descriptive).** A's backend is the last session's B: no difference under
+`backend/` between `08df833` and `0caaf57`. On the same 87 values, that run had 24 in a final rule
+(`handoff_funnel_c61pkg_B.json`) and this one 28. The difference between two runs of the same code is as large as
+B's gain over A, so one run per version cannot tell a change of this size from run-to-run variation.
+
+**Gate** (`compare_arms`, paired, bootstrap 95% CI; `footprint_measures`, summary
+`eval/results/footprint_measures_c62pkg_A_vs_B.json`):
+
+| | A | B | B − A | 95% CI |
+|---|---|---|---|---|
+| S1r (first rule runs) | 1.000 | 1.000 | 0 | – |
+| S3u | 0.405 | 0.452 | +0.048 | [−0.048, +0.143] |
+| S5u | 0.265 | 0.288 | +0.023 | [−0.060, +0.110] |
+| M2: cases with a parent-process rule | 15 | 16 | only A 5, only B 6 | exact McNemar p = 1.000 |
+
+No gated score has its interval entirely below 0, and M2 is not lower: **the gate holds.** No rise is claimed.
+
+**Secondary (descriptive, `handoff_compare`):**
+- values given to the writer and not written: A 38, B 31;
+- values given as an indicator, of those in a final rule: A 7 of 31, B 8 of 29. The last session's 3 of 32 (the
+  funnel entry) was one run of A's code; this run of the same code gives 7 of 31.
+
+**Watched** (`compare_arms`; `rule_health`, summary `eval/results/rule_health_c62pkg.json`; `diagnose_detection`):
+- **rules per case 3.36 → 4.21** (+0.857, CI [+0.405, +1.357]); 141 → 177 rules; median 3 → 4, max 6 → 10;
+  cases with at least as many rules as tactics 16 → 24.
+- **values (6+ characters) in the report:** all rules 276/406 = 0.68 → 325/520 = 0.62; first rules 64/108 = 0.59
+  → 59/110 = 0.54. B's rules hold 195 values that are not in the report, A's 130.
+- fields SigmaHQ never uses with the log source: all rules 8/139 → 13/174; first rules 6/42 → 4/41.
+- rules that run: 141/141 → 176/177; first rules 42/42 in both.
+- S5v precision, first rule, log source right (not paired: 17 cases in A, 19 in B): 0.069 → 0.209.
+- Not a measure of this plan, not claimed: S5vu 0.043 → 0.090 (+0.047, CI [+0.011, +0.092]); a parent-process
+  field in the first rule 6/42 → 12/42.
+
+**B's evidence list** (`handoff_compare`'s record reading): 812 items given over 42 cases, 704 from the
+indicators and 108 from the patterns. The patterns reached the list here, unlike in the live checks' 3 cases.
+- 346 items are in a final rule; 325 are not but have a reason in the Notes; 141 have neither, in 19 cases.
+- 69 items were left out as recorded by no log source.
+- So the writer accounts for most items but not all: instruction 3's "one line for each item left out" is not
+  always followed.
+
+**Which values moved** (ad hoc listing from the same tool's case results; not cited):
+- Of the 9 only in B, 5 had been given to A's writer as indicators and not written. 2 of the 9 are in
+  contamination-flagged `994cac2b`.
+- Of the 5 only in A, 3 are in the file-list cases (Sourgum 2, ScreenConnect 1). B gave them as indicators and did
+  not write them.
+
+**By the plan's rule** ("keep Change 62 if the primary rises and the gate holds"): the gate holds and the primary
+does not rise, so **Change 62 is not merged.** The merge is the user's decision. The branch stays at `e238bf5`;
+`main` is unchanged.
+
+**Not done:** the `[DEMO]` (React2Shell and Grixba through B, their rules on the recordings). It needs the Spark
+and waits for the user's decision.
