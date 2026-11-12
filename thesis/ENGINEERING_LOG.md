@@ -8973,3 +8973,27 @@ with the Spark free (no model loaded) and the laptop on power.
 The 42 Windows/Linux tuning cases, one case at a time, one request at a time, rotating which version goes first.
 Outputs `eval/results/c62pkg_{A-main,B-c62}.jsonl`; log `SigmaAssistant-arms3/session.log`. About 5 hours. The
 measures are those of the plan (2026-11-11 night). Nothing is read before both versions are done.
+
+## 2026-11-11 (night) — Change 62's session finished; the tool for its primary measure built before that measure was read
+
+**The session** finished at 21:37: 42 rows in each version, no errors. Both are CITABLE (`summarise`). One answer was
+cut at the output limit in A, none in B.
+
+**Read so far:** the summaries and the gate (`compare_arms`, `footprint_measures`); the result goes in its own entry.
+**Not read:** the primary and the secondary measures. No committed tool paired the two versions value by value, so
+one was built now, tests first, before those rows were read:
+- `eval/handoff_compare.py` (tests: `tests/test_handoff_compare.py`, 8 tests). It reads the plan's measures:
+  - **primary:** the expert values the report holds, those in a final rule, A against B, paired by value, exact
+    McNemar (`compare_runs.mcnemar`), also without named cases (`--without`) and per case (cases with more against
+    fewer values in a final rule, exact sign test, ties left out);
+  - **secondary, per version:** values given and not written; of the values given as an indicator, those in a
+    final rule;
+  - **B's record:** items given, in a final rule, with a reason in the Notes only, neither.
+  - The unit is the hand-off measure's unit 1, read through `case_funnel`. A value is in the report or in a final
+    rule from the report and the final rules alone, so A's rows (no record) and B's (with one) are read alike.
+- `eval/handoff_funnel.py`: its loading moved into `load_rows` and `funnel_cases`, which both tools use. Its output
+  on the last session's rows is byte-identical to `handoff_funnel_c61pkg_B.json`.
+- Suite: 1,288 pass.
+
+The two cases read apart are the plan's file-list cases: `ad7085ac` (Sourgum) and `05164d17` (ScreenConnect
+SlashAndGrab).

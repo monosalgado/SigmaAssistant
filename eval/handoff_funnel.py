@@ -290,17 +290,15 @@ def print_report(s: dict, cases: list, listing: bool) -> None:
                 print(f"    {x['step']:20s} given by {str(x['given']):16s} {x['value'][:70]}")
 
 
-def main(argv: list = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("results", type=Path)
-    parser.add_argument("--scope", choices=sorted(SCOPES), default=None)
-    parser.add_argument("--list", action="store_true", help="each case's values and their steps")
-    parser.add_argument("--out", type=Path, default=None)
-    args = parser.parse_args(argv)
+def load_rows(path: Path, scope: Optional[str] = None) -> list:
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [r for r in rows if r.get("rules_yaml") is not None and (not scope or in_scope(r, scope))]
+
+
+def funnel_cases(rows: list) -> list:
+    """`case_funnel` for each row, against its expert rule and its report's text."""
     from eval.rule_health import _report_text, load_inputs
     from eval.run_eval import load_github_manifest
-    rows = [json.loads(line) for line in args.results.read_text(encoding="utf-8").splitlines() if line.strip()]
-    rows = [r for r in rows if r.get("rules_yaml") is not None and (not args.scope or in_scope(r, args.scope))]
     with contextlib.redirect_stdout(io.StringIO()):
         cases, _, _, _ = load_inputs([REPO / "eval" / "manifest.jsonl"])
         url_map = load_github_manifest(REPO / "eval" / "github_manifest.jsonl")
@@ -309,6 +307,17 @@ def main(argv: list = None) -> int:
         gold = yaml.safe_load((REPO / row["rule_path"]).read_text(encoding="utf-8"))
         text = _report_text(cases[row["rule_id"]], url_map) if row["rule_id"] in cases else ""
         results.append(case_funnel(row, gold, text))
+    return results
+
+
+def main(argv: list = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("results", type=Path)
+    parser.add_argument("--scope", choices=sorted(SCOPES), default=None)
+    parser.add_argument("--list", action="store_true", help="each case's values and their steps")
+    parser.add_argument("--out", type=Path, default=None)
+    args = parser.parse_args(argv)
+    results = funnel_cases(load_rows(args.results, args.scope))
     s = summarise(results)
     print_report(s, results, args.list)
     if args.out:
