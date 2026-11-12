@@ -22,7 +22,8 @@ NOTES_KEPT = 4000          # characters of the writer's notes kept in the record
 MAX_RANGE = 200
 # A line naming one item, a range or a list of items, then the reason: "E2: ...", "E18-E20: ...", "E3, E5: ...".
 # The item's string may follow in brackets, with or without a colon after it ("- E5 (`X`) is not ...").
-_REASON_RE = re.compile(r"^\s*(?:[-*]\s*)?\**(E\d+(?:\s*(?:[-–—,]|and|to)\s*E?\d+)*)\**"
+# The line may name it as evidence first ("- Evidence E10 (`X`) is not ...", the probe of 2026-11-12).
+_REASON_RE = re.compile(r"^\s*(?:[-*]\s*)?\**(?:evidence\s+)?(E\d+(?:\s*(?:[-–—,]|and|to)\s*E?\d+)*)\**"
                         r"(?:\s*\([^)\n]*\))?\s*(?:[:.\-–—]\s*|\s+(?=\S))(.+?)\s*$",
                         re.IGNORECASE | re.MULTILINE)
 _PART_RE = re.compile(r"(\d+)(?:\s*(?:[-–—]|to)\s*E?(\d+))?", re.IGNORECASE)

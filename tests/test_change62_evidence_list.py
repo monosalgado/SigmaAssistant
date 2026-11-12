@@ -221,6 +221,24 @@ def test_a_reason_written_after_the_items_string_in_brackets_is_read_too():
     assert reasons[3] == "is detected via `file_event`."
 
 
+def test_a_reason_whose_line_names_the_item_as_evidence_is_read_too():
+    # Seen in the probe on qwen3-coder-next (2026-11-12): "- Evidence E10 (`X`) is not ..." - none was read.
+    notes = ("- Rule 1 uses `GrantedAccess|contains` with hex strings.\n"
+             "- Evidence E10 (`\\Device\\KsSynchronousIoControlDevice`) is not directly observable in host logs.\n"
+             "- Evidence E11–E14 (driver paths/services) are covered in Rule 2 (`ImageLoaded` for drivers).\n"
+             "**Evidence E3**: too broad on its own\n")
+    reasons = evidence_reasons(notes)
+    assert sorted(reasons) == [3, 10, 11, 12, 13, 14]
+    assert reasons[10] == "is not directly observable in host logs."
+    assert reasons[12] == "are covered in Rule 2 (`ImageLoaded` for drivers)."
+    assert reasons[3] == "too broad on its own"
+
+
+def test_a_line_that_mentions_an_item_mid_sentence_is_not_a_reason():
+    notes = "- Rule 2 uses the evidence E5 as its parent image.\n- The list's E7 is in Rule 1.\n"
+    assert evidence_reasons(notes) == {}
+
+
 def test_the_record_keeps_the_writers_notes_cut_at_4000_characters():
     use = evidence_use({"items": [], "left_out": 0}, [], "E1: x\n" + "y" * 5000)
     assert use["notes"].startswith("E1: x") and len(use["notes"]) == 4000

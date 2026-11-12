@@ -9409,3 +9409,28 @@ Not cited.
 splitting the writer.
 
 **Order:** part 0 offline after the user's OK; the lab's OK for the variant; then parts 1 and 2 in one sitting.
+
+## 2026-11-12 — The repeat-penalty test's part 0 built (the user: "yes, build it"): the Notes parser reads "Evidence E10 (…) is …"; tests first
+
+**The gap** (the probe, entry above): on `qwen3-coder-next` the writer wrote its reasons as "- Evidence E10 (`…`) is
+not directly observable …" and "- Evidence E11–E14 (…) are covered in Rule 2 …". `evidence_reasons` read a line only
+when it starts with the item number, so it read none of them.
+
+**The change** (`backend/pipeline/evidence.py`, Change 62's record; prompts unchanged): such a line may name the item
+as evidence before its number (`Evidence E10`, also in bold). A line that mentions an item later in a sentence is
+still not a reason.
+
+**Tests first** (`tests/test_change62_evidence_list.py`, 2 new):
+- the "Evidence E10 (…)" form, a range and the bold form are read;
+- an item named mid-sentence is not.
+
+The first failed before the change, the second passed before and after. Suite: 1,310 pass.
+
+**Checked on the saved notes,** the parser before (`63254a5`) against after:
+- the probe's CVE-2024-35250 (`next_probe.jsonl`): its reasons now account for all 14 items. 3 are in a final rule,
+  14 have a reason, none has neither.
+- **No other note reads differently:** the last session's B rows (42), Change 62's live checks (3 and 3), and the
+  probe's other two cases. No reason changed or was lost.
+- The rows' saved records are not rewritten: they keep what the parser of their run read.
+
+**Next:** the lab's OK for the variant `qwen3-coder-next-rp`, then parts 1 and 2 of the plan (2026-11-12).
