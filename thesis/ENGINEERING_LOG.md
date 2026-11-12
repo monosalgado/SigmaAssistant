@@ -9181,3 +9181,79 @@ finds out whether that test can be run on the shared Spark, and what it costs, b
 on the bigger model; the `[DEMO]` of Change 62. Nothing from three cases is cited.
 
 **Order:** after the user's OK, part 0 (offline). After the lab's OK, parts 1 and 2.
+
+## 2026-11-12 — The probe revised (the user: "what if we tried making everything on the coder-next?", then "yes, rewrite the plan"): every stage on `qwen3-coder-next`; replaces the writer-only design above; not run
+
+**What changes from the plan above (2026-11-11 night, `6488c06`).** Every stage runs on `qwen3-coder-next:latest`,
+not only the rule writer. The model, its details and the disclosures are those of that entry. Part 0 (the per-stage
+setting `OLLAMA_STAGE_MODELS`) is not built: it is not needed.
+
+**Why:**
+- **No pipeline code.** `OLLAMA_MODEL=qwen3-coder-next:latest` on the command line moves every stage. Each row
+  records the model (`config.primary_model`, and `model` on every call), and the preflight reads the same variable.
+  This is how the qwen3.6 test ran (2026-10-16).
+- **Fewer swaps on the shared Spark.**
+  - Writer only: 2 to 4 swaps in every case of the bigger model's version, so 84 to 168 per run of the 42 cases.
+  - Every stage, with the session run in blocks of cases: one swap per block. The session script has a block
+    setting.
+- **It is a model ablation** (the professor asked for ablations, 2026-10-28). It also answers the system's question:
+  would the whole pipeline do better on the bigger model?
+
+**What is given up, disclosed:**
+- **A change in the scores cannot be put on the writer alone,** because the writer's inputs change too.
+  - The hand-off measure still splits the losses: values never given to the writer (the stages before it) against
+    values given and not written (the writer).
+  - If the result moves, the writer-only design (the plan above) can follow to place it.
+- **The prompts were tuned on `qwen3-coder:30b` over 62 changes.** That was one reason the qwen3.6 swap failed its
+  gate (2026-10-17). `qwen3-coder-next` is the same family and does not think, but whether the prompts carry over is
+  not known; the probe checks it.
+- **Every stage's answer format is now at stake,** not only the writer's YAML: the PoC, attack-vector and analysis
+  stages answer in JSON at T = 0; review answers in its own text format.
+
+**Before the Spark parts:** the user checks with the lab that a 52 GB model may be loaded on the shared Spark for
+hours, with a swap per block.
+
+**Part 1, the Spark (one request at a time, nothing else on it):**
+- The preflight with `OLLAMA_MODEL=qwen3-coder-next:latest` must pass: tunnel, the model answers, context, tests,
+  smoke.
+- **The context** Ollama gives the loaded model (`ollama ps`) must equal our model's, 131,072 tokens, so no stage's
+  prompt fits differently. Below that, stop and report.
+- **Swap times:** a one-token request to the bigger model from cold, then to ours, then to the bigger one again.
+  Each request's time is recorded.
+
+**Part 2, three cases end to end, every stage on the bigger model.** The three of Change 62's live checks:
+`17ce9373`, `c5a178bf`, `c601f20d` (Turla, the longest evidence list). Code = `main` (`6488c06`, the merged
+Change 62).
+- **Checks:**
+  - every call recorded with `qwen3-coder-next:latest`;
+  - CITABLE, no answer cut, no failed call;
+  - each stage's answer read as its own format:
+    - the attack-vector answer ok, not salvaged or failed (`change_measures.attack_vector_answer`);
+    - the analysis's indicators present, each with a log source;
+    - review's answer read;
+  - the first rule runs (S1r);
+  - the evidence-list record kept and its Notes' reasons read;
+  - time and tokens per case.
+- **Read against the same cases in the last session's B rows** (the same backend on `qwen3-coder:30b`; descriptive,
+  not cited):
+  - time per case;
+  - items in a final rule;
+  - reasons saying an item is in a rule that no final rule holds;
+  - reasons saying a string is not logged.
+
+**After the probe, fixed now:**
+- **A session is planned only if all three cases pass every check.** If a stage's format fails, the probe stops
+  there. The writer-only design is then the fallback: it keeps the tuned stages on our model.
+- **The probe reports the time per case and the session length it implies.** The user decides, with the lab,
+  whether that length is acceptable.
+- **The session, if planned, gets its own measures in its own plan.** Its outline:
+  - A = `main` on `qwen3-coder:30b`, B = the same code on `qwen3-coder-next:latest`; only `OLLAMA_MODEL` differs;
+  - blocks of several cases to limit swaps, the block size fixed in its plan;
+  - at least two runs per version (CH7 item 66);
+  - `handoff_compare` extended to read k runs, tests first, before the rows are read;
+  - the session script given a model per version.
+
+**Not in this probe:** prompt changes for the bigger model; splitting the writer's job; the coverage check for
+evidence items; the `[DEMO]` of Change 62. Nothing from three cases is cited.
+
+**Order:** after the lab's OK, parts 1 and 2 in one sitting.
