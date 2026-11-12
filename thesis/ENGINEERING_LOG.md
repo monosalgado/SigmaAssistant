@@ -10056,3 +10056,59 @@ after it.
 and sizes; the user's OK on the download; the reading pass; step 1 (the user's check); step 2; the session.
 - **Proposed, not decided:** if Change 63 is built by then, one session with three versions (A, A + 56, A + 63),
   each change against the same A: about 10 hours instead of 13 for two sessions. The user decides before the session.
+
+## 2026-11-12 — Change 56 built offline (the user: "Yes, build it") on `change56-image-reading` (`4c035a3`); not run
+
+**Where:** its own branch and checkout (`../SigmaAssistant-c56`, tokenizer link), from `main` at `4ce7901`.
+
+**What was built,** step by step as the plan numbers them:
+1. **Find** (`backend/pipeline/images.py`): the article's images (`<article>`, else `<main>`, else the page), after
+   the page reader's own removals (now one function, `remove_non_content`, used by both). In page order.
+   - Skipped: SVG and `.ico` files; names, classes or ids saying icon, logo, avatar, badge, emoji, sprite or gravatar;
+     images under 100 px by their own size attributes; thumbnails that link to another page (a link to an image file
+     is taken as the full-size image); images inside a code block; duplicates; `data:` addresses.
+   - A lazy loader's attribute or the largest `srcset` entry is read before `src`. At most 8 per page.
+2. **Fetch:** http(s) only; `image/*` types except SVG; at most 5 MB (header and body); decoded only under 50,000,000
+   pixels; converted to PNG with the long side at most 1,600 px; 10 s; every failure is skipped with its reason.
+3. **Read:** one image per request, temperature 0, under the stage name `image_reading`.
+   - The local client sends a request that carries an image to `OLLAMA_VISION_MODEL` (default `qwen3.6:latest`),
+     always with thinking off. Every other request is sent exactly as before (a test checks it).
+   - The request ceiling counts an allowance per image, `IMAGE_TOKEN_ALLOWANCE` = 4,096 for now: the live check sets
+     it from Ollama's own count, as the plan says.
+   - `IMAGE_TRANSCRIPTION` is rewritten: copy exactly; add, complete or correct nothing; `[?]` for an unreadable
+     character; `is_technical: false` for anything else; the caption only to tell what the image is.
+   - A cut, failed, refused or unreadable answer is recorded and not used.
+4. **Place:** the page reader marks a usable reading where its image is, with the same marks as code since Change
+   61, so it survives the cut as code does. Each is a label line ("[Image: <caption or alt> — read from an image; may
+   contain reading errors]") and a fenced block. The PoC stage's code finder takes it with no change.
+5. **Record:** per case (`image_reading`): per page, the images found, read, technical and placed; per image, its
+   status, reason, characters and key; the characters added; and which readings the PoC stage analysed (the PoC stage
+   now records its analysed snippets' keys, record only).
+6. **Switch:** `IMAGE_READING=on` turns live reading on in the app; unset, it is off.
+   - The harness never reads live: `run_eval.py --image-readings FILE` replays saved readings, and without it no
+     image is read, whatever the settings say. A reading the file lacks stops the run.
+   - A chat-attached image is read through the same reader, and only when reading is on.
+
+**The evaluation's tools:**
+- `eval/list_images.py`: lists the gate set's images with the stage's own finder; `--sizes` asks each server for
+  headers only; `--download`, after the user's OK, writes `eval/image_snapshots/` (gitignored) and the manifest
+  `eval/image_manifest.jsonl`.
+- `eval/read_images.py`: the reading pass, resumable, each reading saved with the model, its digest and the prompt's
+  version; a missing image is written as `missing`.
+
+**Checks:**
+- Tests first: `tests/test_change56_image_reading.py`, 42, all failing before the code. The suite on the branch:
+  1,372 pass. The 4 that need local data were run with the saved pages and SigmaHQ's rules linked in.
+- **With reading off, the page text is identical to `main`'s on all 378 saved pages.** It is identical too when
+  every image has a reading that is not technical. Each compared in its own process, by SHA-256 of title and text.
+
+**Left before the session, harness side, on `main`, tests first:** with `--code`, each case runs in a worker process
+(`eval/old_code.py`), and the saved readings have to reach that worker.
+
+**Next, as the plan orders them:**
+1. the image list and sizes of the 86 cases (headers only);
+2. the user's OK on the download;
+3. the reading pass on the Spark, with both models loaded (the lab's two-model setting read back);
+4. step 1, the user's check of 30 readings;
+5. step 2, the live check;
+6. the session.

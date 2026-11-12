@@ -455,6 +455,9 @@ rules, because the thesis must defend the tool (user chose it over our matcher).
       expert rule but did not bring it.
 - [ ] **Next change: the user picks** (A+B host footprint first, C field check, D retrieval query). Measures fixed
       before the run; shown on cases not used in D1 (ActiveMQ is a design case).
+- [>] **Change 56 image reading** (plan 2026-11-09, confirmed with updates 2026-11-12): BUILT offline `4c035a3` on
+      `change56-image-reading` (42 tests; reading off identical on 378 pages). Next: image list + sizes, the user's OK
+      on the download, the reading pass (both models loaded), step 1 the user's check of 30 readings, step 2, session.
 - [ ] **R14 Real-attack test** (user, 2026-11-12): at least 10 more attacks run by the user on the lab VM; the rules
       the pipeline writes from each attack's public report run on its recording. Protocol fixed in the log
       2026-11-12 before any new attack is generated for; ActiveMQ is recording 1 (a design case).
