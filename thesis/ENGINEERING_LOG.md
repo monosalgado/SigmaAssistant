@@ -9930,3 +9930,19 @@ the model question"):
   either repeated itself to the output limit (no penalty: 2 of 3 cases) or broke the rule format (with our model's
   penalty: 2 of 3 cases). Three cases each.
 - The copy `qwen3-coder-next-rp` stays on the Spark (no extra space) until the user decides.
+
+## 2026-11-12 — The model question stopped (the user: "yes, stop it"); the pipeline stays on `qwen3-coder:30b`
+
+- **Decided** after the repeat-penalty test (entry above). No session with the bigger model, and no writer-only
+  design. All stages stay on `qwen3-coder:30b`.
+- **For the thesis** `[DISCLOSE]`: a bigger model of the same family (`qwen3-coder-next`, 79.7B) did not work with
+  prompts tuned on ours.
+  - Without a repeat penalty it repeated a string to the output limit (2 of 3 cases).
+  - With our model's penalty (1.05) the loops stopped, but its rules' YAML did not parse (2 of 3 cases), an error
+    ours made in 0 of 126 case-runs.
+  - Three cases each; what the bigger model could do with prompts tuned for it is not measured.
+- The copy `qwen3-coder-next-rp` stays on the Spark until the user decides; it holds no second copy of the weights.
+
+**The lab (reported by the user, 2026-11-12):** "I am working with someone at the lab we can load 2 models". With
+two models loaded at once, a vision model can read a report's images next to `qwen3-coder:30b` without swapping. The
+setting is read back the first time it is used: `/api/ps` showing both.
