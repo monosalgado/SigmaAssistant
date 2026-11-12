@@ -464,6 +464,10 @@ rules, because the thesis must defend the tool (user chose it over our matcher).
         R12.5 (11 attack events, 9 counted; the pack catches with one medium rule on record 17660; our 15 rules of
         then: 0). New: 9 of those 15 are not testable there (they need network or file events).
   - [ ] R14.3 ActiveMQ through today's pipeline, three generations (demonstration, design case).
+  - [x] **R14.3 DONE 2026-11-12 `[DEMO]`:** today's pipeline caught ActiveMQ in 0 of 3 generations (4 rules ran, 7 not
+        testable); the experts' generic rule catches record 17660. The footprint names `activemq.exe`, which never runs
+        (the server is `java.exe`); the report names neither. A new recording with network and file events is the
+        user's (Sysmon network on, 2026-11-12).
   - [ ] R14.4 The development recordings, as they are made. R14.5 The test recordings, once, at the end.
 - **Report sets from 2026-11-12 (user: "around 80"):** gates use 86 in-scope cases, tuning 42 + confirmation set 2
   44 (numbers only on the 44); the held-out 45 stay out of the gates; confirmation set 3 (43) and the 46 in no set
@@ -594,6 +598,10 @@ is a decision, not a default.
 ---
 
 ## Inbox — findings not yet triaged
+- 2026-11-12: `eval/build_snapshots.py` `RobotsCache` fails CLOSED on a 403 robots.txt (Python's parser), though it
+  says it fails open; the corpus build may have skipped pages wrongly (log R14.3). Count them before any fix.
+- 2026-11-12: the attack-vector step names a program after the product when the report names none (`activemq.exe`,
+  R14.3); a candidate change: say when the program is inferred, as patterns already are.
 - **(2026-09-28, found preparing the May rerun)** The review prompt (`COMBINED_REVIEW`, unchanged
   since May, in use) still carries an example from the Citrix demo report (`/metadata/samlidp/asdf`).
   Replace it with a placeholder example, as Change 27 did for the attack-vector prompt — after the

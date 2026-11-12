@@ -9690,3 +9690,67 @@ their attack events fixed in a log entry first, as the protocol says.
 - The rule of 10-23 that matches 1,470 events is here too: the 2 `conhost` events and 1,468 others.
 
 **Next:** R14.1, the user's list of attacks; R14.3, ActiveMQ through today's pipeline, three generations.
+
+## 2026-11-12 — R14.3 `[DEMO]` (the user: "lets run the ActiveMQ in todays pipeline"): caught in 0 of 3 generations; the experts' generic rule catches the first step; the report never names the programs the attack runs as
+
+**The run.**
+- **The report:** Rapid7's analysis post (`https://www.rapid7.com/blog/post/ra-cve-2023-46604-analysis/`), the input of
+  the 10-23 and 10-27 "analysis blog" runs, which the log calls an independent analysis, not the attack recipe.
+  - Saved once as the harness's snapshot (533,220 bytes; 19,990 characters of text; not in git, as every snapshot).
+  - The page links no GitHub code, so the PoC stage had nothing to fetch, and no code snapshot was made.
+- **The case:** ActiveMQ is not in the corpus: SigmaHQ has no rule for CVE-2023-46604. The one-case manifest
+  `eval/r14/activemq_manifest.jsonl` names "Shell Process Spawned by Java.EXE" as the rule the harness needs.
+  - That is the generic rule that caught the attack in R12.5. The harness's scores against it are not used.
+  - The manifest sits outside `eval/manifest*.jsonl`. The first name matched that pattern, and the frozen-corpus
+    test (which checks every corpus manifest) failed in the preflight; moved, the preflight passed: tests 1,330,
+    smoke CITABLE.
+- **Generation:** `main` at `4c8d3de`, `qwen3-coder:30b`, web search off, one request at a time.
+  - Three generations: 3, 5 and 3 rules; 84 s, 166 s, 86 s.
+  - Each CITABLE, no answer cut. Rows `eval/results/r14_activemq_gen{1,2,3}.jsonl`.
+
+**On the recording** (`eval/attack_on_recording.py`; entry process `java.exe` with `activemq` in its command line, as
+in R14.2; local result `EVTX Examples/results/r14-activemq-today-2026-11-12.jsonl`):
+
+| | rules | ran | not testable | caught |
+|---|---|---|---|---|
+| generation 1 | 3 | 1 | 2 (network 1, file 1) | no |
+| generation 2 | 5 | 2 | 3 (network 1, file 1, not converted 1) | no |
+| generation 3 | 3 | 1 | 2 (network 1, file 1) | no |
+| the experts' rule "Shell Process Spawned by Java.EXE" | 1 | 1 | 0 | yes: record 17660, no other event |
+| Hayabusa's pack (29 rules matched something) | | | | yes: the same rule, 17660 |
+
+- **Caught in 0 of 3 generations.** The 4 rules that ran matched no event of the recording at all, attack or other.
+- The rule that could not be converted reads an HTTP request.
+- Both engines found the same events for every rule that ran.
+
+**Why, from the rows** (descriptive; ActiveMQ is a design case):
+- **The attack-vector step's host footprint, in all three generations:** "`activemq.exe` starts `java.exe`" in
+  `process_creation`, and "`activemq.exe` writes `activemq.log`".
+- **On Windows the ActiveMQ server is `java.exe`** (its command line names ActiveMQ), and in the recording that server
+  starts `cmd.exe` (R12.5). No `activemq.exe` runs on the recording.
+- **The rules follow the footprint.** Generations 2 and 3 wrote a parent-process rule, as Change 54 asks for, with
+  `ParentImage|endswith: \activemq.exe`. Three rules ask for `ClassPathXmlApplicationContext` in a command line: the
+  Java class through which the code runs, which no command line holds.
+- **The report does not name the programs.** In its text: `java.exe` 0, `cmd.exe` 0, `activemq.exe` 0, `activemq.bat` 0,
+  `ProcessBuilder` 3, `ClassPathXmlApplicationContext` 9, `windows` 1. It explains the bug in the code, not what the
+  attack leaves on a host.
+  - So the footprint is the model's guess. It names a program after the product, which the step's prompt does not
+    stop.
+  - The rule that catches the attack is general knowledge: a shell under any Java process, written in 2021.
+- **What it suggests, not planned:** when the report does not say which program the software runs as, the
+  attack-vector step could say so and mark the step as inferred, as it already marks patterns `inferred_from_class`.
+  Or retrieval could bring the behaviour rules for the product's runtime. D1 found retrieval had the generic rule and
+  did not bring it. Any change is tested on cases other than ActiveMQ.
+
+**Not testable here: 7 of the 11 rules** (6 need network or file events, which this recording does not hold; 1 not
+converted). The user has turned on Sysmon's network events on the VM (2026-11-12). A new ActiveMQ recording with more
+channels would make the 6 testable; the rules of these three generations can run on it without being generated again.
+
+**A slip, and a defect it showed** (`eval/build_snapshots.py`):
+- Saving the page, my script fetched before it read the robots check. The check said "disallowed".
+  - The cause: Rapid7 answers 403 to robots.txt for Python's default agent, and Python's robots parser treats a 403
+    as "disallow everything".
+  - Read directly, Rapid7's rules disallow `/impartner.html` and some query-string URLs only, so the post is allowed.
+- **The defect:** `RobotsCache` says it "fails open", but on a 403 it fails closed. The corpus build may have skipped
+  pages as robots-blocked that were not (its `urls_robots_blocked` count). How many is not known. Not fixed; in the
+  plan's Inbox.
