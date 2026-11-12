@@ -9501,3 +9501,126 @@ difference between the two runs has a standard deviation of 0.165, so the run-to
 
 **Summaries:** `eval/results/footprint_measures_same_code_twice.json`, `handoff_compare_same_code_twice.json`; the
 `compare_arms` lines are in this entry; rule health from `rule_health_c61pkg.json` and `rule_health_c62pkg.json`.
+
+## 2026-11-12 — More reports for the gates, only from sets already used (the user's decision); the never-run cases stay never run
+
+**The user:** "I think we can use the 42 but I don't want to use the other 46 that are in no set, we would be using
+the whole data set for training, I don't like that. Why don't we use others we have already used before."
+
+**The sets, in scope (Windows/Linux), from the frozen corpus** (counted 2026-11-12): 220 cases.
+
+| set | in scope | state | role from now |
+|---|---|---|---|
+| tuning (seed 0) | 42 | run many times, read case by case | gates; the only set whose failures are read case by case |
+| held-out (`manifest_heldout.jsonl`) | 45 | run; confirmed Phase 2, the May-vs-now rerun | gates, numbers only |
+| confirmation set 2 (`manifest_confirm2.jsonl`) | 44 | run for single changes | gates, numbers only |
+| confirmation set 3 (`manifest_confirm3.jsonl`) | 43 | never run | kept for the final evaluation |
+| in no set | 46 | never run | kept |
+
+- **A gate may use up to the 131 cases already used.** Which of them, and how many runs per version, is fixed in
+  each change's plan.
+- **Case-by-case reading stays on the 42.** On the other 89 used cases only the numbers are read, as CH5 §5.6b
+  already asks for held-out cases, so changes are not designed on them.
+- `[DISCLOSE]` From now on the held-out set and confirmation set 2 are not confirmation sets for changes gated on
+  them. What they confirmed before today stands.
+- **The 89 never-run cases** (confirmation set 3 and the 46) are the fresh cases for the final evaluation.
+- **Cost, a projection:** at the last session's 135 s per case, 131 cases take about 4.9 hours per version per run.
+  The run-to-run half-width on S5 projected for 130 cases is ±0.028, against ±0.050 for 42 (entry above).
+
+## 2026-11-12 — R14 planned (the user: "write the test protocol"): the real-attack test — rules written from a public report, run on the recording of the attack; nothing built, nothing run
+
+**What it is for.** Every score so far compares a rule with one expert's rule. This asks the question the scope
+decision of 2026-10-19 put first: does a rule the pipeline writes fire on the attack's own logs? The user will run
+at least 10 more attacks on the lab VM. With so few it is a demonstration and a source of failures to read, not a
+detection rate.
+
+**Who does what.**
+- The user chooses and runs the attacks in the lab, with the lab's authorisation. This protocol starts at the
+  recording. Nothing about how an attack is run goes in the repository.
+- Recordings and lab notes stay local (`EVTX Examples/`, not in git). Only counts, record numbers, process names
+  and rule titles are written, as in R12.5.
+
+**Recording 1 exists: ActiveMQ** (CVE-2023-46604, the user's VM, exported 2026-10-23; 17,691 Sysmon events, process
+events only).
+- R12.5 (2026-11-05): the experts' pack caught it with one rule at medium, on the first step; our 15 rules of then
+  caught nothing.
+- It is a design case: D1 and Change 54 came from it. Here it is a development recording, the check of the tool,
+  and a demonstration on today's pipeline.
+
+**1. The list, written by the user before any generation.** For each attack:
+- a name (the CVE or the tool);
+- the public report the pipeline will read (its URL). It is someone else's description of the attack, not the lab's
+  own steps;
+- whether the corpus has a case for it. If so, that case's expert rule is a reference, and its set is named;
+- development or test.
+  - Default: by the list's order, the first new attack development, the second test, and so on.
+  - An attack whose report is in the tuning set is development.
+  - The user may fix another split, before the first generation.
+- A report from the never-run cases counts as spent for the report measures from then on, and is listed.
+
+**2. What each recording needs** (so that a rule can be tested at all):
+- **One export per attack**, from a log cleared or marked before the attack; the start and end times noted.
+- **The channels:** Sysmon with process creation, network connection, file creation, registry, image load, DNS query
+  and process access; the Security log; PowerShell script-block logging.
+  - ActiveMQ's recording held process events only, so rules on any other log source could not fire.
+  - The channels each recording holds are listed with its result.
+- **The same Sysmon configuration** for every recording and for the baseline.
+- **A baseline:** the same VM and configuration, ordinary use, no attack; one recording, at least as long as the
+  longest attack recording.
+- **The entry process,** named by the user for each attack: the program the attack comes in through.
+
+**3. Attack events, from the recording alone, before any rule** (R12.5's definition, made general):
+- the Sysmon events of every process that descends from the entry process (`ParentProcessGuid`), inside the
+  attack's time window. The entry process itself is not one;
+- the events of the other captured kinds made by those processes (their `ProcessGuid`);
+- `conhost.exe` is listed and not counted, as before;
+- the counts go in the log before any rule runs on the recording;
+- an attack that leaves no process chain gets its attack events fixed in its own log entry first.
+
+**4. The rules.**
+- Generated through the harness as in every evaluation run: web search off, `main` at a named commit, the report's
+  pages saved.
+- **Three generations per report,** because two runs of the same code differ (entry above).
+- The final rules, each run on its own (as `rules_on_recording` does). The pipeline never sees a recording.
+
+**5. The engines.** Hayabusa with the settings R12.2 validated gives the result; Zircolite is the cross-check
+(`compare_engines`). A rule an engine cannot run, or whose log source the recording does not hold, is "not
+testable", never 0 matches.
+
+**6. Measures, fixed now.**
+- **Primary: caught.** In one generation, an attack is caught when at least one generated rule of level medium or
+  higher matches at least one counted attack event (R12.5's definition).
+  - Per attack: caught in how many of the 3 generations.
+  - Headline: the attacks caught in at least 2 of 3.
+- **How far:** the counted events matched, of those counted; the earliest one matched.
+- **References on the same recording:**
+  - the corpus case's expert rule, where there is one;
+  - Hayabusa's own pack at medium or higher, as in R12.5.
+- **Noise:** each generated rule's matches on the baseline, and the rules with at least one; the same for the expert
+  rules that caught. Matches on other events of an attack recording are listed, not called false positives.
+- **Not testable** rules are counted apart.
+
+**7. Development and test.**
+- **Development recordings:** results are read rule by rule, and the failures suggest changes, as D1 did. A change
+  is kept by its own plan's gate on the report sets, never by a development recording.
+- **Test recordings:** no generated rule runs on them until the pipeline is frozen. Then once, three generations.
+  Their attack events may be counted earlier, since that uses the recording alone.
+
+**8. What it lets the thesis say, and its limits.**
+- The sentence: "of N attacks run in the lab, the rules written from a public report alone caught X in at least 2 of
+  3 generations; the experts' pack caught Y."
+- `[DISCLOSE]` Limits:
+  - N is small;
+  - one VM and one logging configuration;
+  - each attack was run once;
+  - the attacks are those the lab could run, not a sample of the corpus;
+  - "caught" is one matched event, not the whole attack;
+  - the baseline is one VM's ordinary use.
+
+**9. To build, tests first, after the user's OK:** `eval/attack_on_recording.py`. It makes `pack_on_recording`
+general: the entry process and the window as arguments, several channels, the baseline, rows of several runs.
+- **Its check:** on the ActiveMQ recording it must reproduce R12.5: 11 attack events, 9 counted; the pack catching
+  with one rule at medium on record 17660; our 15 rules of then catching nothing.
+
+**Order:** R14.1 the list; R14.2 the tool; R14.3 ActiveMQ on today's pipeline; R14.4 the development recordings as
+they are made; R14.5 the test recordings, once, at the end.

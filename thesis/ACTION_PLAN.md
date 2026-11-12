@@ -455,6 +455,17 @@ rules, because the thesis must defend the tool (user chose it over our matcher).
       expert rule but did not bring it.
 - [ ] **Next change: the user picks** (A+B host footprint first, C field check, D retrieval query). Measures fixed
       before the run; shown on cases not used in D1 (ActiveMQ is a design case).
+- [ ] **R14 Real-attack test** (user, 2026-11-12): at least 10 more attacks run by the user on the lab VM; the rules
+      the pipeline writes from each attack's public report run on its recording. Protocol fixed in the log
+      2026-11-12 before any new attack is generated for; ActiveMQ is recording 1 (a design case).
+  - [ ] R14.1 The user's list of attacks (report, entry process, development or test), in the log before the first
+        generation.
+  - [ ] R14.2 The tool (tests first); it must reproduce R12.5's numbers on the ActiveMQ recording.
+  - [ ] R14.3 ActiveMQ through today's pipeline, three generations (demonstration, design case).
+  - [ ] R14.4 The development recordings, as they are made. R14.5 The test recordings, once, at the end.
+- **Report sets from 2026-11-12 (user):** gates may use the 131 in-scope cases already used (tuning 42, held-out 45,
+  confirmation set 2 44); confirmation set 3 (43) and the 46 in no set stay never run. Run-to-run variation: log
+  2026-11-12 "The same code twice".
 
 ---
 
@@ -806,3 +817,5 @@ so removing one is reversible; untracked and ignored files have no such safety n
 | 2026-11-03 | Run worktrees: each commit tagged `run/<name>` (22 tags), the folders moved to the macOS Trash (replaces "keep every worktree", 2026-09-29); the 9 cited result files committed | user |
 | 2026-11-05 | Leave the git history as it is (lab addresses removed from the current files only; cited commit IDs stay valid); revisit only if the lab asks | user |
 | 2026-11-08 | Ablation (R13) after the rule-generation work. Focus now: better rule generation, from understanding the attack to how it shows in the logs. R12.4 on the VM now | user |
+| 2026-11-11 | Change 62 merged against its plan's rule ("yes, merge it"): gate held, primary not met, no gain claimed | user |
+| 2026-11-12 | The best rules from the whole pipeline before the ablation. More reports for the gates, but only sets already used: the 46 in no set stay never run ("we would be using the whole data set for training, I don't like that"). At least 10 more real attacks on the VM, the rules tested on their recordings (R14) | user |
