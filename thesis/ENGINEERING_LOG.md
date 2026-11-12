@@ -9257,3 +9257,76 @@ Change 62).
 evidence items; the `[DEMO]` of Change 62. Nothing from three cases is cited.
 
 **Order:** after the lab's OK, parts 1 and 2 in one sitting.
+
+## 2026-11-12 — The probe's result (every stage on `qwen3-coder-next`): it stops at its own rule — two answers ran into repetition loops; one Notes form the parser does not read
+
+Run after the lab's OK (the user: "Lab said OK"). Code `d2f1b17` (backend unchanged since the merge `96d0537`).
+Every request was sent one at a time; nothing else was on the Spark.
+
+**Part 1, the Spark:**
+- **Swap times**, one-token requests to `/api/generate`, in turn:
+
+  | request | loaded before | load time |
+  |---|---|---|
+  | the bigger model, from cold | nothing | 8.7 s |
+  | ours | the bigger model | 6.9 s |
+  | the bigger model again | ours | 9.8 s |
+
+- **Context:** the loaded bigger model got 131,072 tokens (`/api/ps`), the same as ours. It took 55.9 GB, all in
+  the GPU's memory.
+- **The preflight** with `OLLAMA_MODEL=qwen3-coder-next:latest` passed: tunnel, model, context 131,072, tests 1,308,
+  smoke 2 rows CITABLE.
+
+**Part 2, the three cases** (`eval/results/next_probe.jsonl`, 17.5 minutes; read with `summarise`,
+`change_measures.attack_vector_answer`/`review_returned` and `compare_runs.metric_value`):
+- **Passed:**
+  - every call was recorded with `qwen3-coder-next:latest` (18 calls);
+  - CITABLE, 0 errors, no failed call;
+  - the attack-vector answer was `ok` in all 3;
+  - the analysis's indicators carry a log source (1 of 202 without one, in Turla);
+  - review's answer was read in all 3;
+  - the first rule runs in all 3.
+- **Failed: 2 answers were cut at the 12,288-token limit, in 2 of the 3 cases. Both were repetition loops.**
+  - **CVE-2024-35250 (`17ce9373`), the writer's regeneration:** the answer repeated `'C:\Windows\Tasks\'` as list
+    items until the limit (234 s). The request samples (T = 0.3), so it was asked again (Change 58), and the second
+    answer finished (1,751 tokens).
+  - **Turla (`c601f20d`), the analysis:** the answer repeated one domain indicator until the limit (234 s). The
+    salvage kept the indicators (171, against 56 from our model on the same case) and lost the answer's other
+    fields. The analysis runs at T = 0, so it is not asked again.
+  - `[UNMEASURED]` A possible cause: our model's defaults include `repeat_penalty` 1.05, while the bigger model's
+    defaults name none (the table in the plan above). Not tested.
+- **Failed as the plan states it, but a gap in our record: one case's Notes were not read.**
+  - In CVE-2024-35250 the writer wrote its reasons as "Evidence E10 (`…`) is not directly observable …",
+    "Evidence E11–E14 … are covered in Rule 2" and "Evidence E1–E9 … are kernel-internal and not logged in
+    user-mode telemetry".
+  - Read by hand, they account for all 14 items. `evidence_reasons` reads only a line that starts with the item
+    number, so it read none.
+
+**Beside the same cases on our model** (`c62pkg_B-c62.jsonl`, the same backend; descriptive, three cases, not
+cited):
+
+| case | seconds (ours) | tokens (ours) | rules (ours) | items in a final rule (ours) |
+|---|---|---|---|---|
+| `17ce9373` | 476 (170) | 109,826 (69,226) | 2 (3) | 3 of 14 (3 of 14) |
+| `c5a178bf` | 126 (102) | 34,689 (37,148) | 3 (7) | 2 of 10 (8 of 9) |
+| `c601f20d` | 448 (224) | 126,178 (63,652) | 3 (3) | 8 of 33 (2 of 49) |
+
+- Time per case: mean 350 s against 165 s, about 4.1 hours for a run of 42 cases at that rate.
+  - Each loop cost 234 s. Without those two calls the mean is 194 s.
+  - Three cases do not give a reliable rate.
+- Items in a final rule: 13 of 57 against 13 of 72.
+- Reasons read that say a string is not logged: 1 against 57 (the ad hoc patterns of 2026-11-11; the first case's
+  reasons not read).
+
+**By the plan's rule** ("a session is planned only if all three cases pass every check … the writer-only design is
+then the fallback"): **no session on every stage is planned.**
+- The writer-only fallback keeps the analysis on our model, so the analysis loop would not occur there. The
+  writer's loop could, and it is asked again because the writer samples.
+- What follows is the user's decision. Options:
+  - the writer-only design (the plan of 2026-11-11 night, part 0 first);
+  - test whether a repeat penalty on the bigger model stops the loops, then probe again. That changes a sampling
+    setting, so it would need its own plan, and the lab's OK if it means a model variant on the Spark.
+- Either way, the parser should read the "Evidence E10 …" form, tests first, as with the gaps fixed in `72c4694`
+  and `e238bf5`.
+
+The bigger model stays on the Spark until Ollama unloads it; the next request to ours loads ours (about 7 s).
