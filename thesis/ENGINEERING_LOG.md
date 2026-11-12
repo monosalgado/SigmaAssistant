@@ -9946,3 +9946,113 @@ the model question"):
 **The lab (reported by the user, 2026-11-12):** "I am working with someone at the lab we can load 2 models". With
 two models loaded at once, a vision model can read a report's images next to `qwen3-coder:30b` without swapping. The
 setting is read back the first time it is used: `/api/ps` showing both.
+
+## 2026-11-09 (EST) — Change 56 planned: read the images in the article with a vision model (reader chosen by the user); not built, not run
+
+**Why:** the page reader keeps the text, the `<pre>`/`<code>` blocks and the figure captions, and drops every image
+with its alt text (`stage_preprocess._extract_page_content`). A report that shows commands or code only as screenshots
+loses them before any model sees the page. The one image path is a file the user attaches in the chat, and in the
+all-local setup it is skipped without an error: `OllamaLLMClient.make_image_part` returns None (qwen3-coder has no
+vision). The reading prompt exists (`IMAGE_TRANSCRIPTION`, kept in the prompt audit of 2026-10-26). An ad-hoc count
+today (not cited; the committed finder below redoes it): of the 42 Windows/Linux tuning cases, 40 have images inside
+the article after the pipeline's own clean-up, 321 different images in all, 175 with at most 8 per page; in 20 cases
+the page text has no code block. Upper bound: diagrams, photos and some promo images are counted.
+
+**Reader (user, 2026-11-09):** a vision model on the Spark, not OCR on the Mac. First choice `qwen3.6` (vision; on the
+Spark at the 2026-09-13 check), run with thinking off; fallback `gemma3:4b`. The Spark keeps one model loaded
+(`OLLAMA_MAX_LOADED_MODELS=1`): in the app a report with images switches models twice (its images are read first, then
+the pipeline runs on qwen3-coder); the user asks the lab whether two models may stay loaded. The general model stays
+qwen3-coder in this change.
+
+**The change:**
+1. **Find:** the images inside the article (`<article>` or `<main>` when the page has one), after the same removals as
+   the text; page order; no SVG, icons, logos, avatars, badges, tiny images or thumbnails that link to another page;
+   at most 8 per page (a setting).
+2. **Fetch:** into memory; http(s) only, image types only, at most 5 MB, opened with Pillow's pixel limit, converted to
+   PNG with the long side at most 1,600 px; 10 s timeout; a failed image is skipped and recorded.
+3. **Read:** one image per request to the vision model, temperature 0, thinking off. `IMAGE_TRANSCRIPTION` revised:
+   copy exactly the text in the image that matters for detection (commands, code, file paths, process names, registry
+   keys, network indicators, log lines); add, complete or correct nothing; unreadable characters as `[?]`;
+   `is_technical: false` for anything else. The local client gains the image part (base64) and a separate vision model
+   name. Change 49's ceiling counts the text as now plus a fixed allowance per image, set from Ollama's own count in the
+   live check.
+4. **Place:** each technical reading goes where the image is in the page (in place, as code is since Change 61;
+   before Change 61 the code section came first) as a fenced block labelled with the figure caption or alt text and "read from an image; may
+   contain reading errors". The PoC stage already takes the code blocks from that text: no other stage changes. An
+   image attached in the chat uses the same reader.
+5. **Record** per case: images found, fetched, read, technical; characters added; which readings reached the PoC stage.
+6. **Switch:** reading on or off (a setting in the app; in the evaluation, below).
+
+**The evaluation never reads images live:**
+- A one-off tool lists the article images of the cases' saved pages with the finder of step 1 (so the list is what the
+  stage will ask for), asks each server for the file size only, and after the user's OK downloads them once into a
+  gitignored folder, like `eval/snapshots/`; its manifest (URL, file, bytes, SHA-256, status, date) is committed.
+  Images that are gone are recorded as missing, not replaced.
+- One reading pass on the Spark, one request at a time, after the three-arm rerun: every listed image is read once and
+  saved with the model, its digest and the prompt version; the time is recorded. Runs replay the saved readings, as
+  they replay the saved pages; a run with reading on stops if a reading is missing (no silent fallback: the lesson of
+  the missing tokenizer, entry above).
+
+**Measures, fixed now:**
+- **Step 1, reading check (before any A/B):** 20 images the reader marked technical and 10 it skipped, drawn at random
+  (seed 0) from the tuning cases' readings; the user compares each reading with its image. **Pass if** no reading holds
+  an invented string, at least 16 of the 20 have every detection-relevant string right (spacing ignored), and at most
+  1 of the 10 skipped shows such text. On a fail: one prompt revision or the fallback model, then a fresh sample of the
+  same size (the first one not reused); a second fail stops the change and the user decides.
+- **Step 2, live:** a 2-case check with the saved readings (`summarise` CITABLE, readings in the prompts, no refused
+  prompt); one URL of the user's choice through the app with live reading (time per report, the model switches;
+  descriptive).
+- **Step 3, two arms interleaved one case at a time** on the 42 tuning cases: A = `main` as it stands after the
+  decision on Changes 55 and 54, reading off; B = A + Change 56 with the saved readings. Neither arm sends an image
+  request. About 4.5 hours, one request at a time.
+- **Image cases**, fixed from the readings before the run: the cases with at least one technical reading.
+- **Mechanism (primary), on the image cases:** the expert rule's values that the page text lacks (at least 6
+  characters, as `eval/web_effect.py` defines them) and a reading holds, called **image-only expert values**, and
+  whether the rules have them, per arm (first rule; any rule descriptive). A new tool on `web_effect.py`'s functions,
+  tests first.
+- **Keep Change 56 if:** B has more image cases than A with at least one image-only expert value in the first rule
+  (exact McNemar reported; an effect is claimed only at p < 0.05); no gated score (S1, S1r, S3u, S5u) is lower with
+  its 95% CI entirely below 0 over the 42; and B has no more refused prompts or failed calls than A. If fewer than 5
+  image cases have any image-only expert value, the A/B cannot show the mechanism: it is reported as descriptive,
+  nothing is claimed, and the user decides on design grounds (as with Change 51).
+- **Descriptive:** characters added per case, readings that reached the PoC stage, time per case.
+
+**Not in this change:** the general model (a model change is its own test: qwen3.6 with thinking failed the no-harm
+gate on 2026-10-17; with thinking off it is untested); PDFs; SVG; the PoC stage's limits (5 snippets, 2,000
+characters each).
+
+**Order:** tonight's rerun and the decision on Changes 55 and 54 first. The offline build (tests first; its own branch
+in its own checkout, so the main checkout stays on `main` for the harness) may start before. Then the size check and,
+after the user's OK, the download (no VPN needed); the reading pass on the Spark (VPN); step 1; step 2; step 3; the
+measures; the user decides.
+
+## 2026-11-12 — Change 56's plan confirmed with updates (the user: "Yes, confirm it"); not built
+
+**The entry above** is the plan of 2026-11-09, as written then. It was kept out of the log's commits until the user
+confirmed it ("lets wait on that change 56 plan", 2026-11-11). It is committed now, unchanged, with this entry
+after it.
+
+**What changes, confirmed today** (each replaces the matching part of the plan above):
+- **Two models loaded** (the lab, reported by the user 2026-11-12): the vision model reads next to `qwen3-coder:30b`.
+  - No model switch in the app, and none in the reading pass.
+  - The first use reads the setting back: `/api/ps` showing both models.
+  - The plan's "the user asks the lab whether two models may stay loaded" is resolved.
+- **The reader** (on the Spark 2026-11-12):
+  - `qwen3.6:latest` (`07d35212591f`, 36.0B, vision, thinking), with thinking off through `reasoning_effort: "none"`
+    (measured 2026-10-16). Fallback `gemma3:4b` (`a2af6cc3eb7f`).
+  - Each keeps its own sampling defaults; `qwen3.6`'s include `presence_penalty 1.5`.
+  - After the bigger coder's loops (2026-11-12), every reading's output tokens are recorded, and a cut reading is
+    marked cut and not used.
+- **A** = `main` as it stands now (Changes 57–62 merged), reading off. B = A + Change 56 with the saved readings.
+- **The cases:** the gate set fixed on 2026-11-12: 86 = tuning 42 + confirmation set 2 44.
+  - The images of the 86 are listed, sized, downloaded once after the user's OK on the sizes, and read once.
+  - Step 1's reading check draws from the tuning cases' readings only: case-by-case reading stays on the 42.
+  - The session takes about 6.5 hours for two versions.
+- **Noise** (the noise table, 2026-11-12): **a failed gate is rerun once** (both versions, the same cases) before it
+  counts as harm, as in Change 63's plan. The primary's McNemar is reported beside the same-code spread of that
+  table (12 of 87 values flip between two runs of the same code).
+
+**The order, from today:** the offline build first (tests first; its own branch and checkout). Then the image list
+and sizes; the user's OK on the download; the reading pass; step 1 (the user's check); step 2; the session.
+- **Proposed, not decided:** if Change 63 is built by then, one session with three versions (A, A + 56, A + 63),
+  each change against the same A: about 10 hours instead of 13 for two sessions. The user decides before the session.
