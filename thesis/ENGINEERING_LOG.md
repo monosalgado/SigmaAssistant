@@ -9875,3 +9875,58 @@ a committed measure is part of the build):
 
 **Order:** after the user's OK, build on its own branch and checkout (tokenizer link); the live check; the session;
 the reading; the recording demo.
+
+## 2026-11-12 — The repeat-penalty test, part 2 (the user: "start"): no answer cut, but the rule writer's YAML does not parse in 2 of 3 cases; no session, by the plan's rule
+
+**The run.**
+- **Started 14:29:59,** with no model loaded on the Spark and nothing of ours running. The script itself checks again
+  and refuses to start while another model is loaded. Code `28e64fa`.
+- **Every stage on `qwen3-coder-next-rp:latest`:** the three cases `17ce9373`, `c5a178bf`, `c601f20d`, one request at
+  a time. 12.3 minutes (256 s, 214 s, 267 s). Rows `eval/results/rp_three.jsonl`.
+
+**The checks** (all must pass):
+
+| check | result |
+|---|---|
+| every call recorded with the copy | yes (17 calls) |
+| CITABLE, no failed call | yes |
+| no answer cut | **yes**: none, where the probe on the plain model had 2 |
+| the attack-vector answer `ok`; the analysis's indicators with a log source | yes, in all 3 |
+| review's answer read | **no, in 2 of 3** (`17ce9373`, `c601f20d`: no review record) |
+| the first rule runs | **no, in 1 of 3** (`17ce9373`; S1r 0.667) |
+| the Notes' reasons read | `17ce9373`: none of its 25 items has a reason or is in a final rule; its notes go rule by rule, not item by item |
+
+**What failed: the rule writer's YAML.**
+- Both cases have errors "mapping values are not allowed here": an unquoted colon inside a rule's `description`.
+  Examples: `… host footprint step: "user-mode application loads …` and `… dropper (MD5: d7ca…`.
+- The pipeline asked again once for invalid rules, as it does, and the second answer had the same fault. Review then
+  had no readable answer to record. In `c601f20d` no review call was made.
+- **How often, from the rows:**
+
+  | run | model | cases with this error |
+  |---|---|---|
+  | the last three sessions (126 case-runs) | ours | 0 |
+  | the probe (3 cases) | the plain bigger model | 0 |
+  | this run (3 cases) | the copy | 2 (5 errors) |
+
+  - `[UNMEASURED]` A possible cause is the penalty itself. It penalises tokens that already occurred, and YAML repeats
+    its quotes and structure. Three cases do not show it.
+
+**Descriptive, beside our model's rows on the same cases** (`c62pkg_B-c62.jsonl`; not cited):
+
+| | `17ce9373` | `c5a178bf` | `c601f20d` |
+|---|---|---|---|
+| items in a final rule | 0 of 25 (ours 3 of 14) | 3 of 10 (ours 8 of 9) | 9 of 43 (ours 2 of 49) |
+
+**By the plan's rule** ("any check fails: no session; the user chooses between the writer-only design and stopping
+the model question"):
+- **No session with every stage on the bigger model.**
+- The failure is in the rule writer, the stage the writer-only design would also put on the bigger model.
+  - Without the penalty it looped once in three cases (the probe's regeneration).
+  - With it, its YAML failed in 2 of 3.
+- So the writer-only design does not avoid this failure. Making the bigger model work with these prompts would mean
+  tuning the prompts or settings for it: a project of its own.
+- `[DISCLOSE]` For the thesis: with the prompts tuned on `qwen3-coder:30b`, the bigger model in the same family
+  either repeated itself to the output limit (no penalty: 2 of 3 cases) or broke the rule format (with our model's
+  penalty: 2 of 3 cases). Three cases each.
+- The copy `qwen3-coder-next-rp` stays on the Spark (no extra space) until the user decides.
