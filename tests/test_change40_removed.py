@@ -18,13 +18,15 @@ RULE = ("title: t\nlogsource: {category: process_creation, product: windows}\nde
 
 
 def test_the_indicators_are_back_under_the_attack_summary():
+    # Change 62: the indicators now reach the writer only as items of the evidence list.
     assert "Strings the Report Gives" not in T
-    assert T.index("### Attack Summary") < T.index("### Extracted Threat Indicators\n{indicators}")
+    assert "### Extracted Threat Indicators" not in T and "{evidence}" in T
 
 
 def test_instruction_12_is_the_earlier_one():
+    # Change 62: the same instruction, pointing at the evidence list instead of "the extracted indicators".
     line = next(l for l in T.splitlines() if l.startswith("12. "))
-    assert line == ("12. Include specific detection criteria based on the extracted indicators; "
+    assert line == ("12. Include specific detection criteria from the evidence list; "
                     "small details improve specificity.")
 
 

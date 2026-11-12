@@ -223,5 +223,6 @@ def test_each_rules_heading_says_which_step_it_detects():
 def test_the_prompt_still_formats_with_the_same_slots():
     import string
     slots = {name for _, name, _, _ in string.Formatter().parse(prompts.RULE_GENERATION) if name}
-    assert {"host_footprint", "payload_signatures", "kill_chain_requirement", "coverage_feedback",
+    # Change 62: the candidate patterns reach the writer in the evidence list (`evidence`), not `payload_signatures`.
+    assert {"host_footprint", "evidence", "kill_chain_requirement", "coverage_feedback",
             "first_rule_logsource", "attack_vector_summary"} <= slots

@@ -130,7 +130,8 @@ def test_no_footprint_says_so():
 # --- the rule writer ---------------------------------------------------------------------------------------
 
 def test_the_rule_writer_gets_the_footprint_right_after_the_candidate_patterns():
-    assert GEN.index("{payload_signatures}") < GEN.index("### Host footprint") < GEN.index("{host_footprint}") \
+    # Change 62: the candidate patterns are now items of the evidence list, which keeps their place.
+    assert GEN.index("{evidence}") < GEN.index("### Host footprint") < GEN.index("{host_footprint}") \
         < GEN.index("### Strings that must NOT drive detection")
 
 
