@@ -9754,3 +9754,124 @@ channels would make the 6 testable; the rules of these three generations can run
 - **The defect:** `RobotsCache` says it "fails open", but on a 403 it fails closed. The corpus build may have skipped
   pages as robots-blocked that were not (its `urls_robots_blocked` count). How many is not known. Not fixed; in the
   plan's Inbox.
+
+## 2026-11-12 — The repeat-penalty test, part 1 (after the lab's OK; the user: "Lab said ok"): the loop recurs without the penalty and is gone with it; part 2 started and stopped at once, another user's model on the Spark
+
+**The copy** (11:23, Ollama's create call through the tunnel: `qwen3-coder-next-rp` from `qwen3-coder-next:latest`,
+parameter `repeat_penalty 1.05`):
+- **Ollama's own report:** "using existing layer" twice, "creating new layer" once (the parameters), "writing manifest",
+  "success". So the weights are not stored twice. `/api/tags` lists 51.7 GB for both, because the listing counts the
+  layers each one uses.
+- **Read back** (`/api/show`): digest `2aa1d95823a9`; parameters `repeat_penalty 1.05`, temperature 1, top_k 40, top_p
+  0.95. The original's are the same without `repeat_penalty`. Same architecture, size and quantisation.
+- **The preflight** with `OLLAMA_MODEL=qwen3-coder-next-rp:latest` passed at 11:25 and again at 13:58: context
+  131,072; tests 1,330; smoke CITABLE.
+
+**Part 1, Turla (`c601f20d`), every stage on the bigger model, code `1bad412`, one request at a time:**
+
+| | model | analysis answer | cut | indicators (distinct) | rules | seconds |
+|---|---|---|---|---|---|---|
+| the probe (00:40) | `qwen3-coder-next:latest` | 12,288 tokens, 234 s | yes | 171 (32) | 3 | 448 |
+| the control (11:34) | `qwen3-coder-next:latest` | 12,288 tokens, 235 s | yes | 171 (32) | 2 | 432 |
+| the copy (14:08) | `qwen3-coder-next-rp:latest` | 5,333 tokens, 126 s | **no** | 44 (43) | 7 | 316 |
+
+- In both cut runs one indicator value occurs 140 times. In the copy's, one value occurs twice.
+- The copy's row is CITABLE; no call was cut.
+- Our own model listed 56 indicators on this case in the last session (`c62pkg_B-c62.jsonl`).
+- The copy's run was first stopped at 11:45, when the user left (its output empty, nothing kept), and run again at
+  14:08.
+- The control repeated the probe's analysis to the token. The bigger model at T = 0 gave the same answer twice here,
+  unlike ours (the noise table above). One case; not a measure.
+
+**Reading, as fixed in the plan:** "the control loops again and the variant does not: the penalty is the likely fix.
+Go to part 2."
+
+**Part 2 started at 14:14:40 and was stopped 14 s later.**
+- Checked just before the start, the Spark had another lab member's model loaded (`glm-4.7-flash`). My command
+  printed the check and started the run without waiting on it. That is a slip: the start should depend on the check.
+- No row was written. Afterwards no model was loaded, ours included, so most likely no request had been sent. That
+  is not certain, because the runner's output is buffered.
+- **Part 2 waits** until the Spark is free. From now on the start command itself refuses to start while another
+  model is loaded.
+
+## 2026-11-12 — Change 63 planned (the user: "I like that, the attack step should say when it's guessing a program name"): each program a footprint step names is checked in code — in the report, a program SigmaHQ's rules name, or neither — and the step is asked again once for a name in neither; not built
+
+**Why** (R14.3, entry above):
+- In all three ActiveMQ generations the host footprint said "`activemq.exe` starts `java.exe`". No such program runs:
+  the server is `java.exe`, and it starts `cmd.exe`. The report names no program.
+- The attack-vector prompt defines the actor as "the program that acts, as the text names it; for an exploited
+  service, the service's own program". With no program in the text, the model built one from the product's name.
+  Nothing marks the guess, and the rules followed it.
+
+**How often, on the last session's B rows** (`c62pkg_B-c62.jsonl`, the backend on `main`; ad hoc reading, not cited;
+a committed measure is part of the build):
+- 117 footprint steps in 42 cases name 128 programs (Windows-style names) as actor or target.
+- **In the report** (the hand-off measure's `grounded`): 72.
+- **Not in the report but a program SigmaHQ's rules name:** 42. These are SigmaHQ's 3,104 main rules, programs in
+  their process and file fields, 2,406 names.
+  - Examples: `spoolsv.exe`, `winword.exe`, `cscript.exe`, `svchost.exe`.
+  - These are guesses from knowledge, and mostly plausible ones.
+- **In neither:** 14. 12 are targets, mostly the attack's own files (DLL and driver names); 2 are actors, both one
+  DLL in one case.
+  - `activemq.exe` would be in neither: SigmaHQ's rules never name it; they name `java.exe`.
+- Of the 56 names not in the report, the step marked 1 as inferred.
+- **So:** the step seldom says when it guesses. Most guesses are programs SigmaHQ knows, and an invented actor like
+  ActiveMQ's is rare on the tuning set. The change is aimed at reports that explain a bug in code, as ActiveMQ's
+  does. On the gate set its measures may barely move; the real-attack recordings (R14) are where it shows.
+
+**The change:**
+1. **The actor's definition is rewritten.**
+   - The actor is the program as the system's process log records it (its executable).
+   - For an exploited service, it is the program the service runs as, which can be a runtime the service runs on
+     rather than a program named after the product.
+   - When the text does not name it, the step says so with `actor_named: false`.
+   - Worked examples keep placeholders only, as in Changes 27, 30 and 39. No real program names are added to the
+     prompt, and nothing from ActiveMQ.
+2. **Code checks every program name** in a step's actor and target:
+   - **in the report:** found in the report's text (the hand-off measure's `grounded`);
+   - **known:** not in the report, but a program SigmaHQ's rules name in their process or file fields (read from
+     `data/sigma/rules` at start-up, as Change 51 reads its log-source table);
+   - **neither.**
+   - Code also records where the model's `actor_named` and the check disagree. No list of programs is written in
+     code.
+3. **A name in neither, as an actor, gets one follow-up call to the attack-vector step.**
+   - The step gets its own words back with the reason ("`X` is not in the report and no SigmaHQ rule names a
+     program `X`").
+   - It is asked to name the program as the log records it, or to say it cannot.
+   - Its answer replaces the step's actor and is checked again. A second miss stays as it is, marked.
+   - Only actors are asked again: a target in neither is usually the attack's own file and is kept.
+4. **The rule writer sees the mark** beside each footprint step's program: "named in the report", "not in the report
+   — a program SigmaHQ's rules name", or "a guess: in neither". Instruction 2b gains one sentence: a rule on a step
+   whose actor is a guess must not rest on that name alone.
+5. **Recorded per case:** each program name with its mark, the model's `actor_named`, the follow-up call (asked,
+   answer, its mark), and the steps the writer was given.
+
+**Not changed:** the candidate patterns and their marks, the analysis, the evidence list, review, the coverage check.
+
+**Measures, fixed now:**
+- **Offline:** tests first; the prompt-fingerprint tests change only where the actor's definition and instruction
+  2b change.
+- **Live check:** two tuning cases plus ActiveMQ (`eval/r14/activemq_manifest.jsonl`, a design case): CITABLE; the
+  marks recorded; the follow-up call made only for an actor in neither. `[DEMO]` Does ActiveMQ's footprint now name
+  the program the server runs as?
+- **The session:** two versions interleaved on the 86 gate cases (tuning 42 + confirmation set 2 44), one run each,
+  one request at a time, about 6.5 hours. A = `main`, B = A + Change 63.
+- **Mechanism (primary):** actor program names in neither, B against A, summed over the cases. B must have fewer.
+  - Expected to be small on these cases (2 in 42 on the B rows above), so it is reported as counts, with no test.
+  - The real-attack recordings are the main evidence for this change.
+- **Mechanism (secondary, descriptive):** the share of program names in the report, known, or in neither; the
+  follow-up calls made, and their answers' marks; how often `actor_named` and the code's check agree.
+- **No harm (gate):** S1r, S3u and S5u paired, bootstrap 95% CI not entirely below 0; cases with a parent-process
+  rule not lower at exact McNemar p < 0.05.
+  - `[DISCLOSE]` The noise table (2026-11-12): two runs of the same code differ by +0.047 on S5u with a CI that
+    excludes 0, and by 21 against 15 on M2.
+  - **A failed gate is therefore rerun once** (both versions, the same 86 cases) before it counts as harm. The
+    rerun is fixed here, not decided after seeing the numbers.
+- **Watched:** rules per case; rule health (values in the report, fields SigmaHQ never uses); S5v precision.
+- **After the session `[DEMO]`:** the ActiveMQ recording (and its new recording with more channels, when the user
+  has made it), three generations, `eval/attack_on_recording.py`.
+- **Keep Change 63 if** the gate holds and the mechanism does not get worse. The plan does not ask for a score rise:
+  the change is meant for reports the gate set has few of.
+
+**Order:** after the user's OK, build on its own branch and checkout (tokenizer link); the live check; the session;
+the reading; the recording demo.
