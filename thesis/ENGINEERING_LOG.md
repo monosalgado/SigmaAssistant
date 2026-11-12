@@ -9103,3 +9103,81 @@ under `backend/` between `e238bf5` and the merge).
 
 **Not done:** the `[DEMO]` (React2Shell and Grixba through `main`, now B's backend, their rules on the recordings;
 needs the Spark).
+
+## 2026-11-11 (night) — Probe planned (the user: "yes, plan the probe"): a bigger model as the rule writer only, everything else unchanged; not built, not run
+
+**Why.** The rule writer is where most expert values are lost (the hand-off measure, 2026-11-11 evening). Its notes
+(ad hoc readings in the merge entry above, not cited) show two kinds of mistake:
+- it says a string is not recorded by a log source that records it;
+- it says an item is in a rule that no final rule holds.
+
+Its rules also use fields SigmaHQ never uses with their log source (`rule_health`: 13 of 174 judged rules in the
+last session's B). The question for the defence is whether this is the model's knowledge or the pipeline's design.
+A bigger model writing the rules, with every other stage and prompt the same, asks it with one variable. The probe
+finds out whether that test can be run on the shared Spark, and what it costs, before a session is planned.
+
+**The model** (read on the Spark 2026-11-11, `/api/tags` and `/api/show`; nothing loaded):
+
+| | ours | the probe's writer |
+|---|---|---|
+| tag, digest | `qwen3-coder:30b`, `06c1097efce0` | `qwen3-coder-next:latest`, `ca06e9e4087c` |
+| parameters, quantisation, size | 30.5B, Q4_K_M, 18.6 GB | 79.7B, Q4_K_M, 51.7 GB |
+| architecture | `qwen3moe` | `qwen3next`: 512 experts, 10 used per token, 48 blocks |
+| capabilities | completion, tools | completion, tools (no thinking, no vision) |
+| trained context | 262,144 | 262,144 |
+| sampling defaults | temperature 0.7, top_k 20, repeat_penalty 1.05 | temperature 1, top_k 40, top_p 0.95 |
+
+- Our requests set the temperature (the writer's 0.3) and the output limit only. Each model keeps its own other
+  defaults. `[DISCLOSE]` That is a difference besides size.
+- This is the only coder model on the Spark bigger than ours (memory of 2026-11-09). The qwen3.6 swap (2026-10-17,
+  not switched) was a thinking model; this one does not think.
+
+**The constraint.** The Spark keeps one model loaded at a time (`MAX_LOADED_MODELS=1`, seen 2026-10-15).
+- A writer on another model means a swap before each writer call and one back for review: at least 2 swaps per
+  case, 4 when the case is regenerated (the calls run generation, review, generation, review).
+- **Before part 1, the user checks with the lab** that loading a 52 GB model repeatedly on the shared Spark is fine.
+
+**Part 0, offline (tests first; it changes nothing unless set).**
+- A setting `OLLAMA_STAGE_MODELS` (e.g. `generation=qwen3-coder-next:latest`). The local client sends the calls of a
+  listed stage to that model and every other call to the model as now. Unset, nothing changes.
+- It follows `OLLAMA_THINK_STAGES` (`0ad393a`): the stage is the one each call already runs under
+  (`stage_scope`). The regeneration is a `generation` call too.
+- A stage name the pipeline does not have is refused at start-up, not ignored.
+- Recorded: each call's record already names its model; the row's config gains `stage_models`.
+- The preflight checks every model the setting names: it is present and answers.
+- No prompt changes. Review stays on our model, so the writer's own rules are read before review
+  (`pre_review_rules`) as well as after.
+
+**Part 1, the Spark (one request at a time, nothing else on it).**
+- Swap times: a one-token request to the bigger model from cold, then to ours, then to the bigger one again. Each
+  request's time is recorded.
+- The context Ollama gives the loaded bigger model (`ollama ps`). It must hold the writer's largest prompt of the
+  last session plus the output limit (27,620 + 12,288 = 39,908 tokens).
+
+**Part 2, three cases end to end**, the three of Change 62's live checks: `17ce9373`, `c5a178bf`, `c601f20d`
+(Turla, the longest evidence list).
+- **Checks:**
+  - CITABLE, no answer cut;
+  - every `generation` call recorded with the bigger model and every other call with ours;
+  - the first rule runs (S1r);
+  - the evidence-list record is kept and its Notes' reasons are read;
+  - time per case, with the swaps' share.
+- **Read against the same cases in the last session's B rows, descriptive, not cited:** items in a final rule;
+  reasons saying an item is in a rule that no final rule holds; reasons saying a string is not logged.
+
+**After the probe, fixed now:**
+- A session is planned only if, in all three cases, the format is followed (rules parse, the Notes are read) and
+  no answer is cut.
+- The probe reports the time per case and the session length it implies. The user decides, with the lab, whether
+  that length is acceptable.
+- If the swaps make it too long: the other way is two phases (every case's early stages on our model, then every
+  writer call on the bigger one, then review on ours). That needs a mode that resumes from a saved context, which
+  would be its own change.
+- **The session, if planned, gets its own measures in its own plan.** Because of CH7 item 66 (one run per version
+  could not see a 4-value change), it should have at least two runs per version. `handoff_compare` would then need
+  to read k runs.
+
+**Not in this probe:** splitting the writer's job into steps; the coverage check for evidence items; any other stage
+on the bigger model; the `[DEMO]` of Change 62. Nothing from three cases is cited.
+
+**Order:** after the user's OK, part 0 (offline). After the lab's OK, parts 1 and 2.
