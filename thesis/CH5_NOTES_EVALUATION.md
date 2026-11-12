@@ -723,15 +723,17 @@ asks) or more cases; a projection from these 42 puts the run-to-run half-width o
 ±0.022 for all 220 in scope.
 
 ### The report sets from 2026-11-12, and the real-attack test `[DESIGN]` (added 2026-11-12; the user's decisions)
-- **Report sets.** Gates may use the 131 in-scope cases already used (tuning 42, held-out 45, confirmation set 2
-  44). Failures are read case by case only on the 42; on the other 89 only numbers. The 89 never-run cases
-  (confirmation set 3 and 46 in no set) are kept for the final evaluation. From then on the held-out set and
-  confirmation set 2 are not confirmation sets for changes gated on them (log 2026-11-12).
+- **Report sets.** Gates use 86 in-scope cases already used: tuning 42 + confirmation set 2 44 (the user: "around
+  80"; first 131, made smaller the same day). Failures are read case by case only on the 42; on the 44 only
+  numbers. The held-out 45 stay out of the gates, so they can carry the May-vs-now comparison again with the final
+  pipeline. The 89 never-run cases (confirmation set 3 and 46 in no set) are kept for the final evaluation. From
+  then on confirmation set 2 is not a confirmation set for changes gated on it (log 2026-11-12).
 - **Real-attack test (R14).** Protocol fixed in the log 2026-11-12 before any new attack is generated for: the
   user runs the attacks; the pipeline writes rules from a public report (three generations, web search off); the
   rules run on the attack's recording and on a baseline. Attack events are fixed from the recording alone; caught =
   a rule at medium or higher matches a counted attack event (R12.5's definitions). References: the corpus case's
-  expert rule and Hayabusa's pack. Development and test recordings are kept apart. `[DISCLOSE]` Small N, one VM,
+  expert rule and Hayabusa's pack. Development and test recordings are kept apart. Tool:
+  `eval/attack_on_recording.py`, which reproduces R12.5 on the ActiveMQ recording (log 2026-11-12, R14.2). `[DISCLOSE]` Small N, one VM,
   attacks the lab could run: a demonstration, not a detection rate.
 
 ### Evaluation scope: Windows and Linux attacks `[DESIGN]` `[MEASURED]` (added 2026-10-19; the user's decision)

@@ -460,12 +460,14 @@ rules, because the thesis must defend the tool (user chose it over our matcher).
       2026-11-12 before any new attack is generated for; ActiveMQ is recording 1 (a design case).
   - [ ] R14.1 The user's list of attacks (report, entry process, development or test), in the log before the first
         generation.
-  - [ ] R14.2 The tool (tests first); it must reproduce R12.5's numbers on the ActiveMQ recording.
+  - [x] **R14.2 DONE 2026-11-12:** `eval/attack_on_recording.py` (20 tests); on the ActiveMQ recording it reproduces
+        R12.5 (11 attack events, 9 counted; the pack catches with one medium rule on record 17660; our 15 rules of
+        then: 0). New: 9 of those 15 are not testable there (they need network or file events).
   - [ ] R14.3 ActiveMQ through today's pipeline, three generations (demonstration, design case).
   - [ ] R14.4 The development recordings, as they are made. R14.5 The test recordings, once, at the end.
-- **Report sets from 2026-11-12 (user):** gates may use the 131 in-scope cases already used (tuning 42, held-out 45,
-  confirmation set 2 44); confirmation set 3 (43) and the 46 in no set stay never run. Run-to-run variation: log
-  2026-11-12 "The same code twice".
+- **Report sets from 2026-11-12 (user: "around 80"):** gates use 86 in-scope cases, tuning 42 + confirmation set 2
+  44 (numbers only on the 44); the held-out 45 stay out of the gates; confirmation set 3 (43) and the 46 in no set
+  stay never run. Run-to-run variation: log 2026-11-12 "The same code twice".
 
 ---
 

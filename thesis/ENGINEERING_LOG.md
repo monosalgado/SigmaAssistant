@@ -9624,3 +9624,69 @@ general: the entry process and the window as arguments, several channels, the ba
 
 **Order:** R14.1 the list; R14.2 the tool; R14.3 ActiveMQ on today's pipeline; R14.4 the development recordings as
 they are made; R14.5 the test recordings, once, at the end.
+
+## 2026-11-12 — The gate set made smaller (the user: "around 80"): tuning 42 + confirmation set 2 44 = 86; the held-out set stays out of the gates
+
+**The user:** "maybe 131 is too much, like around 80 I think is good." This replaces the 131 of the entry above; the
+rest of that entry stands (case-by-case reading only on the 42; the 89 never-run cases stay never run).
+
+| set | in scope | role from now |
+|---|---|---|
+| tuning (seed 0) | 42 | gates; failures read case by case |
+| confirmation set 2 (`manifest_confirm2.jsonl`) | 44 | gates, numbers only |
+| held-out (`manifest_heldout.jsonl`) | 45 | not in the gates |
+| confirmation set 3, and in no set | 43 + 46 | never run; kept for the final evaluation |
+
+- **Which used set joins the 42 was not said by the user; confirmation set 2 is proposed** because the held-out set
+  carries the May-vs-now comparison. Kept out of the gates, it can carry that comparison again with the final
+  pipeline. The user can swap the two before the first run on 86.
+- **Cost, a projection:** 86 cases at 135 s is about 3.2 hours per version per run. The projected run-to-run
+  half-width on S5 is ±0.035, against ±0.050 for 42.
+
+## 2026-11-12 — R14.2: the real-attack tool built (the user: "build the recording tool"), tests first; on the ActiveMQ recording it reproduces R12.5
+
+**The tool:** `eval/attack_on_recording.py`, tests `tests/test_attack_on_recording.py` (20, written before it; the
+engines are never run in them). It makes `pack_on_recording` general, as the protocol's step 9 asks:
+- **The entry process is an argument:** its program name and a part of its command line, or the record number of
+  its start.
+- **Attack events:** the events of the entry process's descendants (`ParentProcessGuid`), with events of other kinds
+  given to the process that made them (`ProcessGuid`, or `SourceProcessGuid`), inside a time window when one is
+  given. The entry process is not one; `conhost.exe` is listed, not counted.
+- **Rule sets:** a generation's final rules from its row (one file per generation), a folder of saved rules, the
+  corpus case's expert rule, Hayabusa's own pack. Each rule runs on its own in Hayabusa (the result) and Zircolite
+  (the cross-check), through `compare_engines.compare_rule`.
+- **Not testable, never 0:** a rule that does not parse, that an engine cannot run, or whose Sysmon copy asks for a
+  kind of event the recording does not hold. The kind is read from the converter's own copy of the rule (its
+  `Channel` and `EventID` block), not from a table in this tool.
+- **The baseline:** every rule also runs on it, and its matches there go in the rule's row.
+- **Over the generations:** caught in how many, and in most of them (2 of 3).
+- `pack_on_recording`: the step that asks Zircolite for the events' database is now a function both tools use; its
+  26 tests pass unchanged.
+- Suite: 1,330 pass.
+
+**Its limit, stated in the tool:** it reads one Sysmon export per attack. A rule with no Sysmon copy (a Security-log
+or PowerShell-log rule) is not testable in it. Other channels are added when the first recording with them exists,
+their attack events fixed in a log entry first, as the protocol says.
+
+**The check on the ActiveMQ recording** (`activemq-cve-2023-46604-sysmon.evtx`; entry process `java.exe` with
+`activemq` in its command line; no window; Zircolite 4.6.0, Hayabusa 4.3.1, rules `97b3fd90c`; local result
+`EVTX Examples/results/attack-on-recording-activemq-check-2026-11-12.jsonl`):
+
+| | R12.5 (2026-11-05) | this tool |
+|---|---|---|
+| events | 17,691 | 17,691 |
+| entry process starts | 17503, 17528 | 17503, 17528 |
+| processes; attack events; counted | 8; 11; 9 | 8; 11; 9 |
+| `conhost` events, not counted | 17661, 17666 | 17661, 17666 |
+| the pack: loaded; after the channel filter; rules that matched | 4,689; 2,307; 29 | 4,689; 2,307; 29 |
+| the pack catches | one rule at medium, record 17660 | "Shell Process Spawned by Java.EXE", medium, record 17660, no other event |
+| our 15 rules of then | 0 caught | 0 caught |
+
+- **It reproduces R12.5.** The 15 rules were run again here, each on its own in both engines; R12.5 took them from
+  R12.3's rows.
+- **New with this tool:** 9 of the 15 are not testable on this recording. Their Sysmon copies ask for network
+  events (8 rules) or file events (1), and the recording holds process events only (kinds 1, 4, 5, 16). R12.5 had
+  counted them as run with no match. The other 6 ran; both engines found the same events for each.
+- The rule of 10-23 that matches 1,470 events is here too: the 2 `conhost` events and 1,468 others.
+
+**Next:** R14.1, the user's list of attacks; R14.3, ActiveMQ through today's pipeline, three generations.

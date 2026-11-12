@@ -76,9 +76,9 @@ level: low
 """
 
 
-def read_events(zdir, evtx, workdir, runner=subprocess.run) -> list:
-    """Every event of the recording, with the fields the attack definition needs, from Zircolite's database (no event
-    filter). No database stops the tool: an empty list would read as "no attack events"."""
+def events_database(zdir, evtx, workdir, runner=subprocess.run) -> Path:
+    """Zircolite's database of the recording's events (no event filter). No database stops the tool: an empty list
+    would read as "no attack events"."""
     workdir = Path(workdir).resolve()
     workdir.mkdir(parents=True, exist_ok=True)
     stub = workdir / "stub.yml"
@@ -88,7 +88,12 @@ def read_events(zdir, evtx, workdir, runner=subprocess.run) -> list:
     databases = sorted(workdir.glob("*.db"))
     if not databases:
         raise RuntimeError("Zircolite wrote no database: the events could not be read")
-    con = sqlite3.connect(str(databases[0]))
+    return databases[0]
+
+
+def read_events(zdir, evtx, workdir, runner=subprocess.run) -> list:
+    """Every event of the recording, with the fields the attack definition needs, from Zircolite's database."""
+    con = sqlite3.connect(str(events_database(zdir, evtx, workdir, runner)))
     con.row_factory = sqlite3.Row
     try:
         rows = con.execute("SELECT EventID, EventRecordID, ProcessGuid, ParentProcessGuid, Image, CommandLine "
