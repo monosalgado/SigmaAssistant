@@ -10154,3 +10154,50 @@ tests first). The images and the manifest go to the main checkout (`--root`), so
 
 **Next:** the reading pass on the Spark, `qwen3.6:latest` with thinking off, both models loaded, one request at a
 time. Its length is not known yet: the first images read give the rate.
+
+## 2026-11-13 — Change 56: the reading pass (the user: "Yes, start it"); 134 technical readings; the user's check drawn
+
+**The pass:**
+- **Settings:** `eval/read_images.py` on the branch at `d1af05c`, 15:10–15:34, the Spark free when started (no model
+  loaded, GPU 0 %). `qwen3.6:latest` (`07d35212591f`), thinking off, one request at a time; prompt version
+  `f9058e382184`. The pass's own file: `eval/results/image_readings_gate86.jsonl` (SHA-256 `90a2b74627bc7e1b…`).
+- **Time:** 23.7 minutes for 249 images; median 3.0 s, mean 5.7 s, the longest 174.7 s (a cut reading).
+- **Size:** Ollama's own count of a request (text and image): median 843 tokens, at most 2,768. So
+  `IMAGE_TOKEN_ALLOWANCE` = 4,096 per image is above every request seen and stays.
+- **Two models loaded: not in effect.** Our model was loaded first (6.1 s); when the vision model loaded, Ollama
+  unloaded ours, and only `qwen3.6:latest` (26.2 GB) stayed. The lab's two-model setting (reported 2026-11-12) does
+  not hold yet. It does not matter for the pass, which uses the vision model only. In the app, live reading would
+  swap models for every report with images.
+
+**The pass's results** (257 entries):
+- read 243 (technical 131); missing 8 (not downloaded); unreadable answer 3; cut 2; failed 1.
+- **The 3 unreadable answers were our parser's, not the model's.**
+  - 2 had real line breaks inside the JSON text, which the prompt asks for and strict JSON rejects.
+  - 1 had a Windows path, `NT AUTHORITY\NETWORK SERVICE`, an invalid JSON escape.
+  - **Fixed on the branch, tests first:** `json.loads(strict=False)` (`93136fb`); the pipeline's own escape repair,
+    Change 37's (`247b1cd`). Unreadable answers are now kept whole, and `--reparse` reads them again without the model.
+- **The 2 cut readings** reached the 12,288-token limit: the model repeating itself. Marked cut, not used, as the plan
+  says.
+- **The 1 failure** was the server's: "CUDA error: an illegal memory access was encountered". It failed the same way
+  when read again. Ollama answered normally right after, with the next image read and the GPU idle. Not sent again;
+   a fault on the lab's GPU, the user told.
+
+**The final readings file** (`eval/results/image_readings_gate86_final.jsonl`, SHA-256 `d8df4a82caab08d3…`, kept local
+like the saved pages; the runs record its hash):
+- The pass's 253 entries that were read, missing or cut, unchanged.
+- The 4 others read again (15:3x): 2 read; the GPU fault again; and 1 unreadable answer, read by `--reparse` from its
+  kept answer.
+- **In all:** 257 entries — read 246 (**134 technical**), missing 8, cut 2, failed 1.
+- The technical readings cover 45 of the 86 cases (24 tuning).
+
+**Step 1, the user's check, drawn:** `eval/reading_check.py` (on `main`; tests `tests/test_reading_check.py`, 5,
+written before the tool's code, in the same step and not run against missing code first).
+- **The pools:** read images of the 42 tuning cases: 72 technical, 79 skipped. Drawn with seed 0: 20 and 10.
+- **The sample** (addresses only): `eval/results/image_reading_check_sample.json`, committed.
+- **The sheet** (local; it holds copied text): `thesis/image_reading_check_2026-11-13.md`. Each item has its image's
+  link, case, report page, caption, reading and the plan's questions.
+- **The rule, as fixed:** no invented string; at least 16 of 20 all right; at most 1 of 10 skipped with detection
+  text. `reading_check.py score` reads the user's answers.
+- Suite on `main`: 1,335 pass.
+
+**Next:** the user fills in the sheet; `score` reads it; on a pass, step 2 (the live check), then the session.

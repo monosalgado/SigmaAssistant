@@ -1,0 +1,41 @@
+{
+ "seed": 0,
+ "technical": [
+  "https://research.checkpoint.com/wp-content/uploads/2025/04/falcon_infection_chain.png",
+  "https://storage.ghost.io/c/a0/dc/a0dcbbe4-0ae7-4d7e-90f7-ebbc3a0f5a84/content/images/2025/08/image-18.png",
+  "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2F185be1e60db14e668b9da12240e18e95?width=4000&height=10000&format=webp&quality=85",
+  "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2020/12/21140450/Lazarus_Covet_03.png",
+  "https://user-images.githubusercontent.com/6265911/131630570-857df5dd-525d-43ec-9466-5c92ac9c1322.png",
+  "https://unit42.paloaltonetworks.com/wp-content/uploads/2020/04/word-image-4.png",
+  "https://storage.ghost.io/c/a0/dc/a0dcbbe4-0ae7-4d7e-90f7-ebbc3a0f5a84/content/images/2025/08/image-14.png",
+  "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2021/04/08151146/Operation_TunnelSnake_03.png",
+  "https://unit42.paloaltonetworks.com/wp-content/uploads/2020/04/word-image-3.png",
+  "https://devco.re/assets/img/blog/20240823/cover.png",
+  "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2021/04/08151121/Operation_TunnelSnake_02.png",
+  "https://unit42.paloaltonetworks.com/wp-content/uploads/2020/04/Figure-2.-Malspam-from-August-2019-with-both-a-link-and-an-attachment-for-a-Word-document-to-kick-off-a-NetWire-RAT-infection..png",
+  "https://unit42.paloaltonetworks.com/wp-content/uploads/2020/04/Figure-3.-Downloading-a-malicious-Word-document-from-the-link-in-the-malspam..png",
+  "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2Fcbf699c355834097af37993ec2058e01?width=4000&height=10000&format=webp&quality=85",
+  "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2019/05/07144536/sas-fin-7-4.png",
+  "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2F29f2826bb2f441df87a20af781eed261?width=4000&height=10000&format=webp&quality=85",
+  "https://devco.re/assets/img/blog/20240823/1.png",
+  "https://symantec-enterprise-blogs.security.com/_next/image?url=https%3A%2F%2Fwww.security.com%2Fsites%2Fdefault%2Ffiles%2Fstyles%2Fblogs_inline_medium%2Fpublic%2F2022-02%2FRansomnote_0.png.webp%3Fitok%3D3G2tdtbw%201x%2C%20https%3A%2F%2Fwww.security.com%2Fsites%2Fdefault%2Ffiles%2Fstyles%2Fblogs_inline_medium_2x%2Fpublic%2F2022-02%2FRansomnote_0.png.webp%3Fitok%3DKrYEr6LV%202x&w=1920&q=75",
+  "https://research.checkpoint.com/wp-content/uploads/2025/04/RADQV5CVF5-image7.png",
+  "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2F1c4dab561ffa4b4d80799cf3fcececbb?width=4000&height=10000&format=webp&quality=85"
+ ],
+ "skipped": [
+  "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2019/05/07144612/sas-fin-7-6.png",
+  "https://www.proofpoint.com/sites/default/files/inline-images/Screen%20Shot%202022-11-21%20at%2011.07.54%20AM_0.png",
+  "https://github.security.telekom.com/assets/images/darkgate/DarkGateVBSChain.png",
+  "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2021/04/08151011/Operation_TunnelSnake_01.png",
+  "https://citizenlab.ca/wp-content/uploads/2021/07/Test.png",
+  "https://citizenlab.ca/wp-content/uploads/2021/07/Fig-3b.png",
+  "https://storage.ghost.io/c/a0/dc/a0dcbbe4-0ae7-4d7e-90f7-ebbc3a0f5a84/content/images/2025/08/image-10.png",
+  "https://www.gstatic.com/bricks/image/58777d3f-ec3a-4151-984c-ec37ae1a3f8f.png",
+  "https://www.withsecure.com/wp-content/smush-webp/2026/05/ws_labs_insights.jpg.webp",
+  "https://thedfirreport.com/wp-content/uploads/DFIR-Featured-Image@2x.png"
+ ],
+ "pool_technical": 72,
+ "pool_skipped": 79,
+ "readings_file": "image_readings_gate86_final.jsonl",
+ "tuning_cases": 42
+}
