@@ -10207,3 +10207,34 @@ written before the tool's code, in the same step and not run against missing cod
 - The line on the GPU fault lost its tag in writing: it is `[DISCLOSE]`. It reads "`[DISCLOSE]` a fault on the lab's
   GPU", and the user is told in the reply of 2026-11-13.
 - "The 4 others read again (15:3x)": the times, from the entries' own dates, are 15:35–15:36.
+
+## 2026-11-13 — Change 56, step 1: the user's check of 30 readings passes (20 of 20 right, none invented, 1 of 10 skipped shows text)
+
+**The sheet, before it was filled in:** rewritten from the committed sample (`--sample-in
+eval/results/image_reading_check_sample.json`, unchanged), so the 30 items are the ones drawn before. The only change
+is in `eval/reading_check.py` (`af27cc0`, tests first: 1 new, 1 extended; 6 in `tests/test_reading_check.py`): each
+item shows its image above its reading, and still links it.
+
+**Filled in by the user:** `thesis/image_reading_check_2026-11-13.md`, kept local (it holds copied text), SHA-256
+`3cd16fc5643f4cd6…`. Scored with `.venv/bin/python eval/reading_check.py score` (`af27cc0`):
+- answered 30, unanswered 0;
+- **invented strings: 0** (rule: 0);
+- **technical readings with every detection-relevant string right: 20 of 20** (rule: at least 16);
+- **skipped images that show detection text: 1 of 10** (rule: at most 1); `passes: true`.
+- The user's note on each of T1–T20: "very good". No notes on S1–S10.
+
+**The one skipped image with detection text** (S3): case `f8e9aa1c` (DarkGate - Autoit3.EXE Execution Parameters),
+`DarkGateVBSChain.png` from the Telekom report, 618 × 536, no caption. The reader answered "not technical" in 15
+tokens. `[DISCLOSE]` For this case the image's text does not reach the pipeline. The rule allows 1 in 10; the check
+gives no rate for the whole set (10 drawn of 79).
+
+**What the check covers, and what it does not:** `[DISCLOSE]`
+- One person's judgement, on 30 of the 151 read images of the tuning cases. No second reader.
+- The confirmation set 2 cases' readings are not in the draw (the check stays on the 42, as the plan says).
+- It checks copying, not whether a reading helps the rules: that is the session's measure.
+
+**Next, as the plan orders them:**
+- The harness side, on `main`, tests first: the saved readings reach the `--code` worker (`eval/old_code.py`).
+- Step 2, the live check: 2 cases with the saved readings (`summarise` CITABLE, readings in the prompts, no refused
+  prompt); one URL of the user's choice through the app with live reading (descriptive).
+- Then the session.
