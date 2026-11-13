@@ -10338,3 +10338,17 @@ make them one; the conflict is expected and is resolved then, tests first.
   - the two weak spots.
 
 **Before each part:** the tunnel answers a real request, and the Spark has no other model loaded or request running.
+
+## 2026-11-13 — Change 56, step 2, part 1: the offline half of criterion 4 holds (16 of 16 readings in the page text); the run waits for the Spark
+
+**Check, offline, no model:**
+- The branch's page reader (`247b1cd`, imported alone, `main` not on the path) ran on the two cases' saved pages,
+  with the replay reader on the final readings file; a stand-in client fails on any model call, and none was made.
+- **Placed** (each row's own record): ScreenConnect 8 found, 8 technical, 8 placed, 7,139 characters added; NetWire
+  0 on its Fortinet page, 8/8/8 on its Unit 42 page, 6,103 added. Placed = technical on every page.
+- **In the page text:** the opening 80 characters of each placed reading are in the stage's output, 8 of 8 in each
+  case. The combined texts, 26,632 and 31,963 characters, are under the page reader's cap, so nothing was dropped.
+- Script (local): `scratchpad/c56_placement_check.py`.
+
+**The run:** not started. The tunnel answers, but the Spark has another lab user's model loaded, so it is not free
+(the rule: nothing starts while someone else is on it).
