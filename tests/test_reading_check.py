@@ -23,6 +23,13 @@ def test_the_pools_hold_only_read_images_of_tuning_cases_split_technical_and_ski
     assert [r["url"] for r in tech] == ["u1"] and [r["url"] for r in skipped] == ["u2"]
 
 
+def test_a_sheet_drawn_again_from_the_saved_sample_has_the_same_items():
+    from eval.reading_check import draw
+    readings = [_reading(f"u{n}", technical=n % 3 != 0) for n in range(50)]
+    saved = draw(readings, MANIFEST, {"tuning-1"})
+    assert sheet(saved, readings, MANIFEST, {}) == sheet(draw(readings, MANIFEST, {"tuning-1"}), readings, MANIFEST, {})
+
+
 def test_the_draw_is_fixed_by_the_seed_and_capped_by_the_pool():
     readings = [_reading(f"u{n}", technical=n % 3 != 0) for n in range(50)]
     first = draw(readings, MANIFEST, {"tuning-1"})
@@ -38,6 +45,7 @@ def test_the_sheet_links_each_image_and_asks_the_plans_questions():
     text = sheet({"technical": ["u1"], "skipped": ["u2"]}, readings, MANIFEST, {"tuning-1": "A report"},
                  image_prefix="../")
     assert "[eval/image_snapshots/1.png](../eval/image_snapshots/1.png)" in text and "cmd.exe /c whoami" in text
+    assert "![T1](../eval/image_snapshots/1.png)" in text and "![S1](../eval/image_snapshots/2.png)" in text
     assert "- Invented string (yes/no):" in text and "- Every detection string right (yes/no):" in text
     assert "- Shows detection text (yes/no):" in text and "A report" in text
 

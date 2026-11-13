@@ -58,7 +58,8 @@ def _item(label: str, url: str, readings: dict, manifest: dict, titles: dict, im
     entry = manifest.get(url) or {}
     reading = readings.get(url) or {}
     cases = ", ".join(f"`{c[:8]}` {titles.get(c, '')}".strip() for c in entry.get("cases") or [])
-    lines = [f"### {label}", f"- Image: [{entry.get('file')}]({image_prefix}{entry.get('file')})",
+    lines = [f"### {label}", "", f"![{label}]({image_prefix}{entry.get('file')})", "",
+             f"- Image: [{entry.get('file')}]({image_prefix}{entry.get('file')})",
              f"- Case: {cases}", f"- Report page: {', '.join(entry.get('pages') or [])}",
              f"- Caption or alt: {entry.get('caption') or entry.get('alt') or '(none)'}"]
     if reading.get("technical"):
@@ -125,7 +126,8 @@ def main(argv: list = None) -> int:
     d.add_argument("--manifest", type=Path, default=REPO / "eval" / "image_manifest.jsonl")
     d.add_argument("--tuning-rows", type=Path, required=True, help="a run's rows: its cases are the tuning set")
     d.add_argument("--out", type=Path, required=True)
-    d.add_argument("--sample-out", type=Path, required=True)
+    d.add_argument("--sample-out", type=Path, default=None)
+    d.add_argument("--sample-in", type=Path, default=None, help="write the sheet from a sample drawn before")
     s = sub.add_parser("score")
     s.add_argument("sheet", type=Path)
     args = parser.parse_args(argv)
@@ -136,13 +138,16 @@ def main(argv: list = None) -> int:
     manifest = {m["url"]: m for m in _jsonl(args.manifest)}
     tuning = {r["rule_id"] for r in _jsonl(args.tuning_rows)}
     titles = {e["rule_id"]: e.get("title", "") for e in _jsonl(REPO / "eval" / "manifest.jsonl")}
-    drawn = draw(readings, manifest, tuning)
-    drawn.update(readings_file=str(args.readings.name), tuning_cases=len(tuning))
-    args.sample_out.write_text(json.dumps(drawn, indent=1) + "\n", encoding="utf-8")
+    if args.sample_in:
+        drawn = json.loads(args.sample_in.read_text(encoding="utf-8"))
+    else:
+        drawn = draw(readings, manifest, tuning)
+        drawn.update(readings_file=str(args.readings.name), tuning_cases=len(tuning))
+        args.sample_out.write_text(json.dumps(drawn, indent=1) + "\n", encoding="utf-8")
     prefix = "../" * len(args.out.resolve().parent.relative_to(REPO).parts)
     args.out.write_text(sheet(drawn, readings, manifest, titles, prefix), encoding="utf-8")
     print(f"pools: technical {drawn['pool_technical']}, skipped {drawn['pool_skipped']}; drawn "
-          f"{len(drawn['technical'])} + {len(drawn['skipped'])}; sheet {args.out}; sample {args.sample_out}")
+          f"{len(drawn['technical'])} + {len(drawn['skipped'])}; sheet {args.out}; sample {args.sample_in or args.sample_out}")
     return 0
 
 
