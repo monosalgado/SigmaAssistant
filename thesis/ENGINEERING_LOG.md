@@ -10201,3 +10201,9 @@ written before the tool's code, in the same step and not run against missing cod
 - Suite on `main`: 1,335 pass.
 
 **Next:** the user fills in the sheet; `score` reads it; on a pass, step 2 (the live check), then the session.
+
+## 2026-11-13 — Correction to the reading-pass entry above
+
+- The line on the GPU fault lost its tag in writing: it is `[DISCLOSE]`. It reads "`[DISCLOSE]` a fault on the lab's
+  GPU", and the user is told in the reply of 2026-11-13.
+- "The 4 others read again (15:3x)": the times, from the entries' own dates, are 15:35–15:36.
