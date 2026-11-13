@@ -10291,3 +10291,50 @@ make them one; the conflict is expected and is resolved then, tests first.
 
 - "CH5 §5 (the evaluation's replaced inputs): item 4 added" names the section wrongly: item 4 is in **CH5 §5.5, The
   runner**, under "Core principle", in the list of the sources of non-determinism it replaces.
+
+## 2026-11-13 — Change 56, step 2 (the live check): cases and URL chosen, plan fixed before the run (the user: "You pick one")
+
+**Part 1, two cases with the saved readings** (main's harness at HEAD; B's code = `change56-image-reading` at
+`247b1cd`, through `--code`):
+- **The cases:** the two tuning cases with the most technical readings. They were ranked by technical readings, then
+  by the readings' characters, from `eval/results/image_readings_gate86_final.jsonl`. They carry the most reading
+  text, so the 30,000-token ceiling is tested where it is most at risk.
+  - `05164d17`, ScreenConnect - SlashAndGrab Exploitation Indicators (Huntress): 8 images, 8 technical, 6,134
+    characters.
+  - `1d218616`, Potential NetWire RAT Activity - Registry (Unit 42): 8 images, 8 technical, 4,877 characters.
+- **Command:**
+  `eval/run_resilient.py -- --code ../SigmaAssistant-c56 --manifest <the two cases' manifest lines> --image-readings
+  eval/results/image_readings_gate86_final.jsonl --no-web-enrich --arm c56_livecheck --out
+  eval/results/c56_livecheck.jsonl`.
+  The manifest is two lines copied from `eval/manifest.jsonl`, kept outside `eval/` (the frozen-corpus glob).
+  Only qwen3-coder is asked: a replay sends no image request.
+- **Pass if all four hold:**
+  1. `summarise` CITABLE;
+  2. no refused prompt;
+  3. each row's `image_reading` places the case's technical readings (placed = technical, per page);
+  4. the readings reach the prompts. Offline, each placed reading's text is in the page text the stages get (the
+     branch's page reader on the saved page, with the same replay reader). In the run, the attack-vector and
+     analysis prompts are larger than in the same case's text-only reference row (`c62pkg_B-c62.jsonl`, the closest
+     version without images); this part is descriptive.
+- What the PoC stage analysed (`reached_poc`) is reported, not judged.
+- On a fail: diagnose, fix on the branch tests first, run the check again. The session waits.
+
+**Part 2, one report through the app with live reading** (descriptive, used in no comparison):
+- **The URL:** the DarkGate report, case `f8e9aa1c`: `https://github.security.telekom.com/2023/08/darkgate-loader.html`.
+  - Its 8 images are on its own host, whose robots rules allow everything with no crawl delay. The Check Point report
+    next in the ranking asks for 10 s between requests; the app's image fetches come faster.
+  - It holds the check's one miss (`DarkGateVBSChain.png`: saved "not technical", the user saw detection text) and
+    one of the pass's 2 cut readings (`DarkGateAU3.png`). The live run shows whether they repeat.
+- **How:** the web app on the branch's code from the main checkout (its vector store and tokenizer), one request:
+  - `IMAGE_READING=on`, `OLLAMA_VISION_MODEL` = qwen3.6:latest;
+  - web search off (`OLLAMA_API_KEY` empty; the start-up line is read back);
+  - the page and its images fetched live.
+  - The app saves the run to the user's sessions file, as any app run does.
+- **Recorded:**
+  - total time, and time spent reading images;
+  - image requests made;
+  - the model switches (the Spark's loaded model before and after; the first text call's time after reading);
+  - per image, the live reading against the saved one: the same verdict, the same text (`key`);
+  - the two weak spots.
+
+**Before each part:** the tunnel answers a real request, and the Spark has no other model loaded or request running.
