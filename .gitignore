@@ -58,3 +58,6 @@ eval/results/preflight/
 
 # Defence preparation: kept local on purpose (the repository is public)
 thesis/DEFENSE_NOTES.md
+
+# Change 56: the evaluation images, downloaded once (rebuild with eval/list_images.py --download)
+eval/image_snapshots/
