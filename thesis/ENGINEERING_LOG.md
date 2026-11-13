@@ -10286,3 +10286,8 @@ make them one; the conflict is expected and is resolved then, tests first.
 - 2 cases with the saved readings on the branch through `--code` (`summarise` CITABLE, readings in the prompts, no
   refused prompt);
 - one report URL of the user's choice through the app with live reading (descriptive).
+
+## 2026-11-13 — Correction to the harness-side entry above
+
+- "CH5 §5 (the evaluation's replaced inputs): item 4 added" names the section wrongly: item 4 is in **CH5 §5.5, The
+  runner**, under "Core principle", in the list of the sources of non-determinism it replaces.
