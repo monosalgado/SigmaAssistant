@@ -10112,3 +10112,21 @@ and sizes; the user's OK on the download; the reading pass; step 1 (the user's c
 4. step 1, the user's check of 30 readings;
 5. step 2, the live check;
 6. the session.
+
+## 2026-11-13 — Change 56: the gate set's images listed and sized (the user: "lets continue"); nothing downloaded
+
+**Listed** with the stage's own finder (`eval/list_images.py` on `change56-image-reading` at `4c035a3`, from the
+saved pages; no network): the 86 gate cases (tuning 42 + confirmation set 2 44, Windows/Linux scope).
+- **257 different images.** 75 of the 86 cases have at least one; per case median 4, at most 13 over a case's
+  pages; 39 sites; 57 images belong to more than one case.
+
+**Sized** (headers only, one request at a time, no body read; `--sizes`; `eval/results/image_list_gate86.json`):
+- **Usable** (HTTP 200 and an image type): 245 — PNG 149, WebP 57, JPEG 38, GIF 1.
+  - Size known for 220: 45,582,944 bytes in all (45.5 MB); median 99 KB; the largest 2.04 MB; none over 5 MB.
+  - Size not given by the server: 25. The download stops any image at 5 MB.
+- **Not usable:** 12, in 11 cases. 10 answer with a web page, not an image (a repository page for an image, a
+  documentation site's image links, one site's resized-image addresses); 2 are gone (HTTP 404). As the plan says,
+  they are recorded as missing at the download, not replaced.
+
+**Next:** the user's OK on the download (245 images, about 45.5 MB plus at most 25 of unknown size, from 39 sites,
+into the gitignored `eval/image_snapshots/`; the manifest `eval/image_manifest.jsonl` committed).

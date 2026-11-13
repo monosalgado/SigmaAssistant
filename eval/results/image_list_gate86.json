@@ -1,0 +1,4242 @@
+{
+ "images": [
+  {
+   "url": "https://devco.re/assets/img/blog/20240823/cover.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "17ce9373-2163-4a2c-90ba-f91e9ef7a8c1"
+   ],
+   "pages": [
+    "https://devco.re/blog/2024/08/23/streaming-vulnerabilities-from-windows-kernel-proxying-to-kernel-part1-en/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 1140050
+   }
+  },
+  {
+   "url": "https://devco.re/assets/img/blog/20240823/1.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "17ce9373-2163-4a2c-90ba-f91e9ef7a8c1"
+   ],
+   "pages": [
+    "https://devco.re/blog/2024/08/23/streaming-vulnerabilities-from-windows-kernel-proxying-to-kernel-part1-en/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 163013
+   }
+  },
+  {
+   "url": "https://devco.re/assets/img/blog/20240823/2.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "17ce9373-2163-4a2c-90ba-f91e9ef7a8c1"
+   ],
+   "pages": [
+    "https://devco.re/blog/2024/08/23/streaming-vulnerabilities-from-windows-kernel-proxying-to-kernel-part1-en/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 969835
+   }
+  },
+  {
+   "url": "https://devco.re/assets/img/blog/20240823/4.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "17ce9373-2163-4a2c-90ba-f91e9ef7a8c1"
+   ],
+   "pages": [
+    "https://devco.re/blog/2024/08/23/streaming-vulnerabilities-from-windows-kernel-proxying-to-kernel-part1-en/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 615292
+   }
+  },
+  {
+   "url": "https://devco.re/assets/img/blog/20240823/5.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "17ce9373-2163-4a2c-90ba-f91e9ef7a8c1"
+   ],
+   "pages": [
+    "https://devco.re/blog/2024/08/23/streaming-vulnerabilities-from-windows-kernel-proxying-to-kernel-part1-en/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 86255
+   }
+  },
+  {
+   "url": "https://devco.re/assets/img/blog/20240823/6.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "17ce9373-2163-4a2c-90ba-f91e9ef7a8c1"
+   ],
+   "pages": [
+    "https://devco.re/blog/2024/08/23/streaming-vulnerabilities-from-windows-kernel-proxying-to-kernel-part1-en/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 67602
+   }
+  },
+  {
+   "url": "https://devco.re/assets/img/blog/20240823/7.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "17ce9373-2163-4a2c-90ba-f91e9ef7a8c1"
+   ],
+   "pages": [
+    "https://devco.re/blog/2024/08/23/streaming-vulnerabilities-from-windows-kernel-proxying-to-kernel-part1-en/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 73173
+   }
+  },
+  {
+   "url": "https://devco.re/assets/img/blog/20240823/8.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "17ce9373-2163-4a2c-90ba-f91e9ef7a8c1"
+   ],
+   "pages": [
+    "https://devco.re/blog/2024/08/23/streaming-vulnerabilities-from-windows-kernel-proxying-to-kernel-part1-en/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 127287
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2018/03/09133522/abstract-digital-bit.jpeg",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "c5a178bf-9cfb-4340-b584-e4df39b6a3e7",
+    "958d81aa-8566-4cea-a565-59ccd4df27b0"
+   ],
+   "pages": [
+    "https://securelist.com/apt-slingshot/84312/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 187897
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2018/03/09110246/180309-slingshot-faq-1.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "c5a178bf-9cfb-4340-b584-e4df39b6a3e7",
+    "958d81aa-8566-4cea-a565-59ccd4df27b0"
+   ],
+   "pages": [
+    "https://securelist.com/apt-slingshot/84312/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 78862
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2018/03/09110226/180309-slingshot-faq-2.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "c5a178bf-9cfb-4340-b584-e4df39b6a3e7",
+    "958d81aa-8566-4cea-a565-59ccd4df27b0"
+   ],
+   "pages": [
+    "https://securelist.com/apt-slingshot/84312/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 90952
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2018/03/09110235/180309-slingshot-faq-3.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "c5a178bf-9cfb-4340-b584-e4df39b6a3e7",
+    "958d81aa-8566-4cea-a565-59ccd4df27b0"
+   ],
+   "pages": [
+    "https://securelist.com/apt-slingshot/84312/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 86640
+   }
+  },
+  {
+   "url": "https://unit42.paloaltonetworks.com/wp-content/uploads/2020/04/word-image.png",
+   "caption": "Figure 1. Chain of events for this NetWire RAT infection.",
+   "alt": "",
+   "cases": [
+    "1d218616-71b0-4c40-855b-9dbe75510f7f"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/guloader-installing-netwire-rat/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 164704
+   }
+  },
+  {
+   "url": "https://unit42.paloaltonetworks.com/wp-content/uploads/2020/04/Figure-2.-Malspam-from-August-2019-with-both-a-link-and-an-attachment-for-a-Word-document-to-kick-off-a-NetWire-RAT-infection..png",
+   "caption": "Figure 2. Malspam from August 2019 with both a link and an attachment for a Word document to kick off a NetWire RAT infection.",
+   "alt": "",
+   "cases": [
+    "1d218616-71b0-4c40-855b-9dbe75510f7f"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/guloader-installing-netwire-rat/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 103889
+   }
+  },
+  {
+   "url": "https://unit42.paloaltonetworks.com/wp-content/uploads/2020/04/Figure-3.-Downloading-a-malicious-Word-document-from-the-link-in-the-malspam..png",
+   "caption": "Figure 3. Downloading a malicious Word document from the link in the malspam",
+   "alt": "",
+   "cases": [
+    "1d218616-71b0-4c40-855b-9dbe75510f7f"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/guloader-installing-netwire-rat/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 74407
+   }
+  },
+  {
+   "url": "https://unit42.paloaltonetworks.com/wp-content/uploads/2020/04/word-image-3.png",
+   "caption": "Figure 4. Document from one of the links to start NetWire RAT infection",
+   "alt": "",
+   "cases": [
+    "1d218616-71b0-4c40-855b-9dbe75510f7f"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/guloader-installing-netwire-rat/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 159153
+   }
+  },
+  {
+   "url": "https://unit42.paloaltonetworks.com/wp-content/uploads/2020/04/word-image-4.png",
+   "caption": "Figure 5. Document from another one of the links to start a NetWire RAT infection",
+   "alt": "",
+   "cases": [
+    "1d218616-71b0-4c40-855b-9dbe75510f7f"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/guloader-installing-netwire-rat/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 225350
+   }
+  },
+  {
+   "url": "https://unit42.paloaltonetworks.com/wp-content/uploads/2020/04/word-image-5.png",
+   "caption": "Figure 7. Binary for GuLoader after enabling macros on Andys_18US_Tax.doc",
+   "alt": "",
+   "cases": [
+    "1d218616-71b0-4c40-855b-9dbe75510f7f"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/guloader-installing-netwire-rat/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 118805
+   }
+  },
+  {
+   "url": "https://unit42.paloaltonetworks.com/wp-content/uploads/2020/04/Figure-8.-Binary-for-GuLoader-after-enabling-macros-on-PM_2019_Screen_18_Tax_File.doc..png",
+   "caption": "Figure 8. Binary for GuLoader after enabling macros on PM_2019_Screen_18_Tax_File.doc",
+   "alt": "",
+   "cases": [
+    "1d218616-71b0-4c40-855b-9dbe75510f7f"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/guloader-installing-netwire-rat/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 117144
+   }
+  },
+  {
+   "url": "https://unit42.paloaltonetworks.com/wp-content/uploads/2020/04/Figure-9.-NetWire-RAT-infection-traffic-associated-with-PM_2019_Screen_18_Tax_File.doc-and-GuLoader-filtered-in-Wireshark..png",
+   "caption": "Figure 9. NetWire RAT infection traffic associated with PM_2019_Screen_18_Tax_File.doc and GuLoader filtered in Wireshark",
+   "alt": "",
+   "cases": [
+    "1d218616-71b0-4c40-855b-9dbe75510f7f"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/guloader-installing-netwire-rat/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 219831
+   }
+  },
+  {
+   "url": "https://www.crowdstrike.com/content/dam/crowdstrike/www/en-us/wp/2024/12/Blog_1060x698-10-us.jpeg",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "92389a99-5215-43b0-a09f-e334453b2ed3",
+    "ad0960eb-0015-4d16-be13-b3d9f18f1342"
+   ],
+   "pages": [
+    "https://www.crowdstrike.com/blog/falcon-complete-zero-day-exploit-cve-2023-36874/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 1108311
+   }
+  },
+  {
+   "url": "https://www.crowdstrike.com/content/dam/crowdstrike/www/en-us/wp/2023/08/wermgr.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "92389a99-5215-43b0-a09f-e334453b2ed3",
+    "ad0960eb-0015-4d16-be13-b3d9f18f1342"
+   ],
+   "pages": [
+    "https://www.crowdstrike.com/blog/falcon-complete-zero-day-exploit-cve-2023-36874/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 167567
+   }
+  },
+  {
+   "url": "https://symantec-enterprise-blogs.security.com/_next/image?url=https%3A%2F%2Fwww.security.com%2Fsites%2Fdefault%2Ffiles%2Fstyles%2Fblogs_inline_medium%2Fpublic%2F2022-02%2FRansomnote_0.png.webp%3Fitok%3D3G2tdtbw%201x%2C%20https%3A%2F%2Fwww.security.com%2Fsites%2Fdefault%2Ffiles%2Fstyles%2Fblogs_inline_medium_2x%2Fpublic%2F2022-02%2FRansomnote_0.png.webp%3Fitok%3DKrYEr6LV%202x&w=1920&q=75",
+   "caption": "Figure 1. Ransom note used in decoy ransomware",
+   "alt": "Figure 1. Ransom note used in decoy ransomware",
+   "cases": [
+    "2f974656-6d83-4059-bbdf-68ac5403422f"
+   ],
+   "pages": [
+    "https://symantec-enterprise-blogs.security.com/blogs/threat-intelligence/ukraine-wiper-malware-russia"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 43907
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2019/05/08094429/fintech_abstract-1200x600.jpg",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "bcc6f179-11cd-4111-a9a6-0fab68515cf7"
+   ],
+   "pages": [
+    "https://securelist.com/fin7-5-the-infamous-cybercrime-rig-fin7-continues-its-activities/90703/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 159518
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2019/05/07144433/sas-fin-7-1.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "bcc6f179-11cd-4111-a9a6-0fab68515cf7"
+   ],
+   "pages": [
+    "https://securelist.com/fin7-5-the-infamous-cybercrime-rig-fin7-continues-its-activities/90703/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 43906
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2019/05/07150038/sas-fin-7-2.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "bcc6f179-11cd-4111-a9a6-0fab68515cf7"
+   ],
+   "pages": [
+    "https://securelist.com/fin7-5-the-infamous-cybercrime-rig-fin7-continues-its-activities/90703/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 24410
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2019/05/07144536/sas-fin-7-4.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "bcc6f179-11cd-4111-a9a6-0fab68515cf7"
+   ],
+   "pages": [
+    "https://securelist.com/fin7-5-the-infamous-cybercrime-rig-fin7-continues-its-activities/90703/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 77614
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2019/05/07144550/sas-fin-7-5.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "bcc6f179-11cd-4111-a9a6-0fab68515cf7"
+   ],
+   "pages": [
+    "https://securelist.com/fin7-5-the-infamous-cybercrime-rig-fin7-continues-its-activities/90703/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 5124
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2019/05/07144612/sas-fin-7-6.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "bcc6f179-11cd-4111-a9a6-0fab68515cf7"
+   ],
+   "pages": [
+    "https://securelist.com/fin7-5-the-infamous-cybercrime-rig-fin7-continues-its-activities/90703/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 44624
+   }
+  },
+  {
+   "url": "https://unit42.paloaltonetworks.com/wp-content/uploads/2025/09/11_Myth-Busting_Overview_1920x900.jpg",
+   "caption": "Pictorial representation of a group of people interacting with a dynamic 3D holographic display of colorful, undulating data waves on a table.",
+   "alt": "Pictorial representation of a group of people interacting with a dynamic 3D holographic display of colorful, undulating data waves on a table.",
+   "cases": [
+    "43259cc4-1b80-4931-bd98-baea01afc196"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/microsoft-cve-2025-59287/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 1427421
+   }
+  },
+  {
+   "url": "https://unit42.paloaltonetworks.com/wp-content/uploads/2026/07/AdobeStock_992950050-3-2048x1152.jpeg",
+   "caption": "Pictorial representation of AI-enabled autonomous cyberattacks. A digital illustration depicting abstract, interconnected data streams in vibrant colors on a dark blue background",
+   "alt": "Pictorial representation of AI-enabled autonomous cyberattacks. A digital illustration depicting abstract, interconnected data streams in vibrant colors on a dark blue background",
+   "cases": [
+    "43259cc4-1b80-4931-bd98-baea01afc196"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/microsoft-cve-2025-59287/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 165990
+   }
+  },
+  {
+   "url": "https://unit42.paloaltonetworks.com/wp-content/uploads/2026/07/03_Vulnerabilities_1920x900.jpg",
+   "caption": "Pictorial representation of three zero-day vulnerabilities in Siemens ROX II OT switches. Digital illustration of a global network featuring interconnected lines and nodes over a map of the world, highlighted with neon lights and digital elements.",
+   "alt": "Pictorial representation of three zero-day vulnerabilities in Siemens ROX II OT switches. Digital illustration of a global network featuring interconnected lines and nodes over a map of the world, highlighted with neon lights and digital elements.",
+   "cases": [
+    "43259cc4-1b80-4931-bd98-baea01afc196"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/microsoft-cve-2025-59287/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 1556434
+   }
+  },
+  {
+   "url": "https://unit42.paloaltonetworks.com/wp-content/uploads/2026/06/07_Vulnerabilities_1920x900.jpg",
+   "caption": "Pictorial representation of PAN-OS CVE-2026-0257. A vibrant city skyline at night, with tall skyscrapers and glowing digital beams extending into the sky, suggesting advanced technology and connectivity.",
+   "alt": "Pictorial representation of PAN-OS CVE-2026-0257. A vibrant city skyline at night, with tall skyscrapers and glowing digital beams extending into the sky, suggesting advanced technology and connectivity.",
+   "cases": [
+    "43259cc4-1b80-4931-bd98-baea01afc196"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/microsoft-cve-2025-59287/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 1486607
+   }
+  },
+  {
+   "url": "https://unit42.paloaltonetworks.com/wp-content/uploads/2026/05/06_Vulnerabilities_1920x900-3-1.jpg",
+   "caption": "Pictorial representation of CVE-2026-30300. Digital illustration of a map of North America with interconnected glowing lines and dots symbolizing network connections across the continent.",
+   "alt": "Pictorial representation of CVE-2026-30300. Digital illustration of a map of North America with interconnected glowing lines and dots symbolizing network connections across the continent.",
+   "cases": [
+    "43259cc4-1b80-4931-bd98-baea01afc196"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/microsoft-cve-2025-59287/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 1645038
+   }
+  },
+  {
+   "url": "https://unit42.paloaltonetworks.com/wp-content/uploads/2026/05/05_Vulnerabilities_1920x900-2-1.jpg",
+   "caption": "Pictorial representation of a severe Linux vulnerability. Close-up of a woman wearing glasses and focusing intently on a computer screen.",
+   "alt": "Pictorial representation of a severe Linux vulnerability. Close-up of a woman wearing glasses and focusing intently on a computer screen.",
+   "cases": [
+    "43259cc4-1b80-4931-bd98-baea01afc196"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/microsoft-cve-2025-59287/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 1480017
+   }
+  },
+  {
+   "url": "https://unit42.paloaltonetworks.com/wp-content/uploads/2026/04/04_Vulnerabilities_1920x900.jpg",
+   "caption": "Pictorial representation of CVE-2023-33538. Abstract image of a glowing red Wi-Fi symbol on a circuit board, with intricate patterns and a futuristic appearance.",
+   "alt": "Pictorial representation of CVE-2023-33538. Abstract image of a glowing red Wi-Fi symbol on a circuit board, with intricate patterns and a futuristic appearance.",
+   "cases": [
+    "43259cc4-1b80-4931-bd98-baea01afc196"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/microsoft-cve-2025-59287/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 1023414
+   }
+  },
+  {
+   "url": "https://unit42.paloaltonetworks.com/wp-content/uploads/2026/02/14_Overview_1920x900.jpg",
+   "caption": "Pictorial representation of BeyondTrust vulnerability CVE-2026-1731. Digital art depicting a stylized mountain range with vibrant blue and red hues. The peaks are accentuated by glowing particles and an abstract, starry backdrop, creating a futuristic landscape.",
+   "alt": "Pictorial representation of BeyondTrust vulnerability CVE-2026-1731. Digital art depicting a stylized mountain range with vibrant blue and red hues. The peaks are accentuated by glowing particles and an abstract, starry backdrop, creating a futuristic landscape.",
+   "cases": [
+    "43259cc4-1b80-4931-bd98-baea01afc196"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/microsoft-cve-2025-59287/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 600783
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2F1c4dab561ffa4b4d80799cf3fcececbb?width=4000&height=10000&format=webp&quality=85",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "43259cc4-1b80-4931-bd98-baea01afc196"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/exploitation-of-windows-server-update-services-remote-code-execution-vulnerability"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2Fcbf699c355834097af37993ec2058e01?width=4000&height=10000&format=webp&quality=85",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "43259cc4-1b80-4931-bd98-baea01afc196"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/exploitation-of-windows-server-update-services-remote-code-execution-vulnerability"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2F23683eff9e7147368099bd8fe4997c37?width=4000&height=10000&format=webp&quality=85",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "43259cc4-1b80-4931-bd98-baea01afc196"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/exploitation-of-windows-server-update-services-remote-code-execution-vulnerability"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2F29f2826bb2f441df87a20af781eed261?width=4000&height=10000&format=webp&quality=85",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "43259cc4-1b80-4931-bd98-baea01afc196"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/exploitation-of-windows-server-update-services-remote-code-execution-vulnerability"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://www.proofpoint.com/sites/default/files/styles/image_768_300/public/blog-banners/pfpt-blog-alert.jpg.webp?itok=9icCHRSr",
+   "caption": "alert",
+   "alt": "alert",
+   "cases": [
+    "70761fe8-6aa2-4f80-98c1-a57049c08e66"
+   ],
+   "pages": [
+    "https://www.proofpoint.com/us/blog/threat-insight/part-1-socgholish-very-real-threat-very-fake-update"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 14770
+   }
+  },
+  {
+   "url": "https://www.proofpoint.com/sites/default/files/inline-images/Screen%20Shot%202022-11-21%20at%2011.07.54%20AM_0.png",
+   "caption": "SocGholish Overview",
+   "alt": "SocGholish Overview",
+   "cases": [
+    "70761fe8-6aa2-4f80-98c1-a57049c08e66"
+   ],
+   "pages": [
+    "https://www.proofpoint.com/us/blog/threat-insight/part-1-socgholish-very-real-threat-very-fake-update"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 88678
+   }
+  },
+  {
+   "url": "https://www.proofpoint.com/sites/default/files/inline-images/Screen%20Shot%202022-11-21%20at%2011.08.07%20AM.png",
+   "caption": "Fake Update Served",
+   "alt": "Fake Update Served",
+   "cases": [
+    "70761fe8-6aa2-4f80-98c1-a57049c08e66"
+   ],
+   "pages": [
+    "https://www.proofpoint.com/us/blog/threat-insight/part-1-socgholish-very-real-threat-very-fake-update"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 180517
+   }
+  },
+  {
+   "url": "https://www.proofpoint.com/sites/default/files/inline-images/Screen%20Shot%202022-11-21%20at%2011.08.34%20AM.png",
+   "caption": "SocGholish delivered via Google Alert",
+   "alt": "SocGholish delivered via Google Alert",
+   "cases": [
+    "70761fe8-6aa2-4f80-98c1-a57049c08e66"
+   ],
+   "pages": [
+    "https://www.proofpoint.com/us/blog/threat-insight/part-1-socgholish-very-real-threat-very-fake-update"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 116574
+   }
+  },
+  {
+   "url": "https://www.proofpoint.com/sites/default/files/inline-images/Screen%20Shot%202022-11-21%20at%2011.08.59%20AM.png",
+   "caption": "SocGholish as part of a kill chain",
+   "alt": "SocGholish as part of a kill chain",
+   "cases": [
+    "70761fe8-6aa2-4f80-98c1-a57049c08e66"
+   ],
+   "pages": [
+    "https://www.proofpoint.com/us/blog/threat-insight/part-1-socgholish-very-real-threat-very-fake-update"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 70236
+   }
+  },
+  {
+   "url": "https://github.com/cube0x0/CVE-2021-1675/blob/main/Images/poc2.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "5b2bbc47-dead-4ef7-8908-0cf73fcbecbf"
+   ],
+   "pages": [
+    "https://github.com/cube0x0/CVE-2021-1675"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://lh7-us.googleusercontent.com/hVZRop4gw82lSPJmtP90_6zHSpkGwEyrL9OpI60R3fkpTVsl3UyV-r4_Jl3Tosr3wsxgrjiVNyY9tIJqqL9Otclrcf-2LWYDLnpoeUCycZVpBSUNdTJywNQgSh5yMkTe2_GJe7zibASkqSS7yzAW97U",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "e94486ea-2650-4548-bf25-88cbd0bb32d7"
+   ],
+   "pages": [
+    "https://www.sysaid.com/blog/service-desk/on-premise-software-security-vulnerability-notification"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 124093
+   }
+  },
+  {
+   "url": "https://cdn.sysaid.com/wp-content/uploads/manufacturing-blog-2-cover-image.png",
+   "caption": "Manufacturing: Incident management",
+   "alt": "Manufacturing: Incident management",
+   "cases": [
+    "e94486ea-2650-4548-bf25-88cbd0bb32d7"
+   ],
+   "pages": [
+    "https://www.sysaid.com/blog/service-desk/on-premise-software-security-vulnerability-notification"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 385554
+   }
+  },
+  {
+   "url": "https://cdn.sysaid.com/wp-content/uploads/SOSM-blog-4-cover-image-1.png",
+   "caption": "AI in ITSM",
+   "alt": "AI in ITSM",
+   "cases": [
+    "e94486ea-2650-4548-bf25-88cbd0bb32d7"
+   ],
+   "pages": [
+    "https://www.sysaid.com/blog/service-desk/on-premise-software-security-vulnerability-notification"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 236609
+   }
+  },
+  {
+   "url": "https://cdn.sysaid.com/wp-content/uploads/manufacturing-blog-cover-image.png",
+   "caption": "SysAid ITSM for manufacturing",
+   "alt": "SysAid ITSM for manufacturing",
+   "cases": [
+    "e94486ea-2650-4548-bf25-88cbd0bb32d7"
+   ],
+   "pages": [
+    "https://www.sysaid.com/blog/service-desk/on-premise-software-security-vulnerability-notification"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 479582
+   }
+  },
+  {
+   "url": "https://cdn.sysaid.com/wp-content/uploads/Browser-extension-blog-cover-image-option-2.png",
+   "caption": "Browser Extension for application detection",
+   "alt": "Browser Extension for application detection",
+   "cases": [
+    "e94486ea-2650-4548-bf25-88cbd0bb32d7"
+   ],
+   "pages": [
+    "https://www.sysaid.com/blog/service-desk/on-premise-software-security-vulnerability-notification"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 449474
+   }
+  },
+  {
+   "url": "https://cdn.sysaid.com/wp-content/uploads/SOSM-2026-blogs.jpg",
+   "caption": "Efficiency gap",
+   "alt": "Efficiency gap",
+   "cases": [
+    "e94486ea-2650-4548-bf25-88cbd0bb32d7"
+   ],
+   "pages": [
+    "https://www.sysaid.com/blog/service-desk/on-premise-software-security-vulnerability-notification"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 147075
+   }
+  },
+  {
+   "url": "https://cdn.sysaid.com/wp-content/uploads/ITSM-blog-image.png",
+   "caption": "IT Service Management",
+   "alt": "IT Service Management",
+   "cases": [
+    "e94486ea-2650-4548-bf25-88cbd0bb32d7"
+   ],
+   "pages": [
+    "https://www.sysaid.com/blog/service-desk/on-premise-software-security-vulnerability-notification"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 267472
+   }
+  },
+  {
+   "url": "https://cdn.sysaid.com/wp-content/uploads/Group-21840.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "e94486ea-2650-4548-bf25-88cbd0bb32d7"
+   ],
+   "pages": [
+    "https://www.sysaid.com/blog/service-desk/on-premise-software-security-vulnerability-notification"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 26744
+   }
+  },
+  {
+   "url": "https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/images/event-4698.png",
+   "caption": "Event 4698 illustration",
+   "alt": "Event 4698 illustration",
+   "cases": [
+    "6c130acd-0adb-4545-bcc4-2e85d0883c9a"
+   ],
+   "pages": [
+    "https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4698"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 0
+   }
+  },
+  {
+   "url": "https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/images/computer-management.png",
+   "caption": "Task Scheduler Library illustration",
+   "alt": "Task Scheduler Library illustration",
+   "cases": [
+    "6c130acd-0adb-4545-bcc4-2e85d0883c9a"
+   ],
+   "pages": [
+    "https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4698"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 0
+   }
+  },
+  {
+   "url": "https://www.withsecure.com/wp-content/smush-webp/2026/05/ws_labs_research.jpg.webp",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "6c130acd-0adb-4545-bcc4-2e85d0883c9a",
+    "64a871dd-83f6-4e5f-80fc-5a7ca3a8a819",
+    "911389c7-5ae3-43ea-bab3-a947ebdeb85e",
+    "c0c67b21-eb8a-4c84-a395-40473ec3b482"
+   ],
+   "pages": [
+    "https://labs.withsecure.com/publications/kapeka",
+    "https://labs.withsecure.com/publications/fin7-target-veeam-servers/jcr:content/root/responsivegrid/responsivegrid/responsivegrid/image_253944286.img.png/1682500394900.png"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 66202
+   }
+  },
+  {
+   "url": "https://www.withsecure.com/wp-content/smush-webp/2026/05/Mohammad-Kazem-Hassan-Nejad_WithSecure_2.jpg.webp",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "6c130acd-0adb-4545-bcc4-2e85d0883c9a",
+    "64a871dd-83f6-4e5f-80fc-5a7ca3a8a819",
+    "911389c7-5ae3-43ea-bab3-a947ebdeb85e",
+    "71c432c4-e4da-4eab-ba49-e60ea9a81bca",
+    "a88d9f45-ec8a-4b0e-85ee-c9f6a65e9128",
+    "4e19528a-f081-40dd-be09-90c39352bd64",
+    "c0c67b21-eb8a-4c84-a395-40473ec3b482"
+   ],
+   "pages": [
+    "https://labs.withsecure.com/publications/kapeka",
+    "https://labs.withsecure.com/publications/fin7-target-veeam-servers"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 59418
+   }
+  },
+  {
+   "url": "https://www.withsecure.com/wp-content/smush-webp/2026/05/placeholder.jpg.webp",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "6c130acd-0adb-4545-bcc4-2e85d0883c9a",
+    "64a871dd-83f6-4e5f-80fc-5a7ca3a8a819",
+    "911389c7-5ae3-43ea-bab3-a947ebdeb85e",
+    "c0c67b21-eb8a-4c84-a395-40473ec3b482"
+   ],
+   "pages": [
+    "https://labs.withsecure.com/publications/kapeka",
+    "https://labs.withsecure.com/publications/fin7-target-veeam-servers/jcr:content/root/responsivegrid/responsivegrid/responsivegrid/image_253944286.img.png/1682500394900.png"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 3048
+   }
+  },
+  {
+   "url": "https://symantec-enterprise-blogs.security.com/_next/image?url=https%3A%2F%2Fwww.security.com%2Fsites%2Fdefault%2Ffiles%2Fstyles%2Fblogs_inline_medium%2Fpublic%2F2021-01%2F1.jpg.webp%3Fitok%3D2CHvlaNG%201x%2C%20https%3A%2F%2Fwww.security.com%2Fsites%2Fdefault%2Ffiles%2Fstyles%2Fblogs_inline_medium_2x%2Fpublic%2F2021-01%2F1.jpg.webp%3Fitok%3DGMgq1a5D%202x&w=1920&q=75",
+   "caption": "Figure 1. Example of Raindrop victim timeline",
+   "alt": "Figure 1. Example of Raindrop victim timeline",
+   "cases": [
+    "b7155193-8a81-4d8f-805d-88de864ca50c"
+   ],
+   "pages": [
+    "https://symantec-enterprise-blogs.security.com/blogs/threat-intelligence/solarwinds-raindrop-malware"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 26499
+   }
+  },
+  {
+   "url": "https://www.microsoft.com/en-us/security/blog/wp-content/uploads/2026/08/DeadLock-featured-image.webp",
+   "caption": "Woman standing in front of two monitors and a laptop",
+   "alt": "Woman standing in front of two monitors and a laptop",
+   "cases": [
+    "b7155193-8a81-4d8f-805d-88de864ca50c",
+    "47a1658b-67a4-48e2-8ab1-c10437fc0148",
+    "a62298a3-1fe0-422f-9a68-ffbcbc5a123d",
+    "640dc51c-7713-4faa-8a0e-e7c0d9d4654c",
+    "e1212b32-55ff-4dfb-a595-62b572248056",
+    "b5495d8d-24ad-4a44-8caf-ceae9a07a5c2",
+    "6c76b3d0-afe4-4870-9443-ffe6773c5fef"
+   ],
+   "pages": [
+    "https://www.microsoft.com/security/blog/2020/12/18/analyzing-solorigate-the-compromised-dll-file-that-started-a-sophisticated-cyberattack-and-how-microsoft-defender-helps-protect/",
+    "https://www.microsoft.com/en-us/security/blog/2024/07/29/ransomware-operators-exploit-esxi-hypervisor-vulnerability-for-mass-encryption/",
+    "https://www.microsoft.com/security/blog/2022/08/25/mercury-leveraging-log4j-2-vulnerabilities-in-unpatched-systems-to-target-israeli-organizations/",
+    "https://www.microsoft.com/security/blog/2021/09/27/foggyweb-targeted-nobelium-malware-leads-to-persistent-backdoor/",
+    "https://www.microsoft.com/en-us/security/blog/2023/10/18/multiple-north-korean-threat-actors-exploiting-the-teamcity-cve-2023-42793-vulnerability/",
+    "https://www.microsoft.com/en-us/security/blog/2025/10/06/investigating-active-exploitation-of-cve-2025-10035-goanywhere-managed-file-transfer-vulnerability/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 151306
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2020/12/23092029/abstract_blue_medicine-1200x600.jpg",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "24c4d154-05a4-4b99-b57d-9b977472443a"
+   ],
+   "pages": [
+    "https://securelist.com/lazarus-covets-covid-19-related-intelligence/99906/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 106186
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2020/12/21140253/Lazarus_Covet_01.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "24c4d154-05a4-4b99-b57d-9b977472443a"
+   ],
+   "pages": [
+    "https://securelist.com/lazarus-covets-covid-19-related-intelligence/99906/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 50010
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2020/12/21140347/Lazarus_Covet_02.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "24c4d154-05a4-4b99-b57d-9b977472443a"
+   ],
+   "pages": [
+    "https://securelist.com/lazarus-covets-covid-19-related-intelligence/99906/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 91185
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2020/12/21140450/Lazarus_Covet_03.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "24c4d154-05a4-4b99-b57d-9b977472443a"
+   ],
+   "pages": [
+    "https://securelist.com/lazarus-covets-covid-19-related-intelligence/99906/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 176490
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2020/12/21140958/Lazarus_Covet_04.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "24c4d154-05a4-4b99-b57d-9b977472443a"
+   ],
+   "pages": [
+    "https://securelist.com/lazarus-covets-covid-19-related-intelligence/99906/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 37009
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2020/12/21141258/Lazarus_Covet_05.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "24c4d154-05a4-4b99-b57d-9b977472443a"
+   ],
+   "pages": [
+    "https://securelist.com/lazarus-covets-covid-19-related-intelligence/99906/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 22273
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2020/12/21141334/Lazarus_Covet_06.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "24c4d154-05a4-4b99-b57d-9b977472443a"
+   ],
+   "pages": [
+    "https://securelist.com/lazarus-covets-covid-19-related-intelligence/99906/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 115126
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2020/12/21141445/Lazarus_Covet_07.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "24c4d154-05a4-4b99-b57d-9b977472443a"
+   ],
+   "pages": [
+    "https://securelist.com/lazarus-covets-covid-19-related-intelligence/99906/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 162753
+   }
+  },
+  {
+   "url": "https://www.hvs-consulting.de/sites/hvs/files/styles/original_4k/public/2025-03/hvs-security_adobestock_202310052_hvs-blau.webp?itok=ww9hxpok",
+   "caption": "HvS Security Schild, shild",
+   "alt": "HvS Security Schild, shild",
+   "cases": [
+    "24c4d154-05a4-4b99-b57d-9b977472443a"
+   ],
+   "pages": [
+    "https://www.hvs-consulting.de/lazarus-report/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 949840
+   }
+  },
+  {
+   "url": "https://github.security.telekom.com/assets/images/darkgate/DarkGateMSIChain.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "f8e9aa1c-14f2-4dbd-aa59-b98968ed650d"
+   ],
+   "pages": [
+    "https://github.security.telekom.com/2023/08/darkgate-loader.html"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 58752
+   }
+  },
+  {
+   "url": "https://github.security.telekom.com/assets/images/darkgate/DarkGateVBSChain.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "f8e9aa1c-14f2-4dbd-aa59-b98968ed650d"
+   ],
+   "pages": [
+    "https://github.security.telekom.com/2023/08/darkgate-loader.html"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 55334
+   }
+  },
+  {
+   "url": "https://github.security.telekom.com/assets/images/darkgate/DarkGateVBS.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "f8e9aa1c-14f2-4dbd-aa59-b98968ed650d"
+   ],
+   "pages": [
+    "https://github.security.telekom.com/2023/08/darkgate-loader.html"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 173571
+   }
+  },
+  {
+   "url": "https://github.security.telekom.com/assets/images/darkgate/DarkGateAU3.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "f8e9aa1c-14f2-4dbd-aa59-b98968ed650d"
+   ],
+   "pages": [
+    "https://github.security.telekom.com/2023/08/darkgate-loader.html"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 182014
+   }
+  },
+  {
+   "url": "https://github.security.telekom.com/assets/images/darkgate/DarkGateAU3EmbeddedShellcode.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "f8e9aa1c-14f2-4dbd-aa59-b98968ed650d"
+   ],
+   "pages": [
+    "https://github.security.telekom.com/2023/08/darkgate-loader.html"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 251233
+   }
+  },
+  {
+   "url": "https://github.security.telekom.com/assets/images/darkgate/DarkGateStub2.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "f8e9aa1c-14f2-4dbd-aa59-b98968ed650d"
+   ],
+   "pages": [
+    "https://github.security.telekom.com/2023/08/darkgate-loader.html"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 80446
+   }
+  },
+  {
+   "url": "https://github.security.telekom.com/assets/images/darkgate/DarkGateStubBin404.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "f8e9aa1c-14f2-4dbd-aa59-b98968ed650d"
+   ],
+   "pages": [
+    "https://github.security.telekom.com/2023/08/darkgate-loader.html"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 7776
+   }
+  },
+  {
+   "url": "https://github.security.telekom.com/assets/images/darkgate/DarkGateC2Loop.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "f8e9aa1c-14f2-4dbd-aa59-b98968ed650d"
+   ],
+   "pages": [
+    "https://github.security.telekom.com/2023/08/darkgate-loader.html"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 82231
+   }
+  },
+  {
+   "url": "https://www.gstatic.com/bricks/image/58777d3f-ec3a-4151-984c-ec37ae1a3f8f.png",
+   "caption": "Mandiant Logo",
+   "alt": "Mandiant Logo",
+   "cases": [
+    "f6a711f3-d032-4f9e-890b-bbe776236c84",
+    "29fd07fc-9cfd-4331-b7fd-cc18dfa21052",
+    "36222790-0d43-4fe8-86e4-674b27809543",
+    "846b866e-2a57-46ee-8e16-85fa92759be7",
+    "23835beb-ec38-4e74-a5d4-b99af6684e91"
+   ],
+   "pages": [
+    "https://www.mandiant.com/resources/blog/barracuda-esg-exploited-globally",
+    "https://www.fireeye.com/blog/threat-research/2020/05/tactics-techniques-procedures-associated-with-maze-ransomware-incidents.html",
+    "https://www.mandiant.com/resources/blog/iranian-threat-group-updates-ttps-in-spear-phishing-campaign",
+    "https://www.fireeye.com/blog/threat-research/2020/03/apt41-initiates-global-intrusion-campaign-using-multiple-exploits.html"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 3763
+   }
+  },
+  {
+   "url": "https://www.gstatic.com/bricks/image/9abe6d21-25d4-4abb-860c-e7cf77460960.png",
+   "caption": "Forrester",
+   "alt": "Forrester",
+   "cases": [
+    "f6a711f3-d032-4f9e-890b-bbe776236c84",
+    "29fd07fc-9cfd-4331-b7fd-cc18dfa21052",
+    "36222790-0d43-4fe8-86e4-674b27809543",
+    "846b866e-2a57-46ee-8e16-85fa92759be7",
+    "23835beb-ec38-4e74-a5d4-b99af6684e91"
+   ],
+   "pages": [
+    "https://www.mandiant.com/resources/blog/barracuda-esg-exploited-globally",
+    "https://www.fireeye.com/blog/threat-research/2020/05/tactics-techniques-procedures-associated-with-maze-ransomware-incidents.html",
+    "https://www.mandiant.com/resources/blog/iranian-threat-group-updates-ttps-in-spear-phishing-campaign",
+    "https://www.fireeye.com/blog/threat-research/2020/03/apt41-initiates-global-intrusion-campaign-using-multiple-exploits.html"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 9940
+   }
+  },
+  {
+   "url": "https://www.gstatic.com/bricks/image/992564c5-a33c-432a-9699-b2a7774ae4cb.png",
+   "caption": "IDC",
+   "alt": "IDC",
+   "cases": [
+    "f6a711f3-d032-4f9e-890b-bbe776236c84",
+    "29fd07fc-9cfd-4331-b7fd-cc18dfa21052",
+    "36222790-0d43-4fe8-86e4-674b27809543",
+    "846b866e-2a57-46ee-8e16-85fa92759be7",
+    "23835beb-ec38-4e74-a5d4-b99af6684e91"
+   ],
+   "pages": [
+    "https://www.mandiant.com/resources/blog/barracuda-esg-exploited-globally",
+    "https://www.fireeye.com/blog/threat-research/2020/05/tactics-techniques-procedures-associated-with-maze-ransomware-incidents.html",
+    "https://www.mandiant.com/resources/blog/iranian-threat-group-updates-ttps-in-spear-phishing-campaign",
+    "https://www.fireeye.com/blog/threat-research/2020/03/apt41-initiates-global-intrusion-campaign-using-multiple-exploits.html"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 4566
+   }
+  },
+  {
+   "url": "https://www.gstatic.com/cgc/renaissance/image/MultiPath_Bottom_2X_Centered_static.png",
+   "caption": "Cloud logo",
+   "alt": "Cloud logo",
+   "cases": [
+    "f6a711f3-d032-4f9e-890b-bbe776236c84",
+    "29fd07fc-9cfd-4331-b7fd-cc18dfa21052",
+    "36222790-0d43-4fe8-86e4-674b27809543",
+    "846b866e-2a57-46ee-8e16-85fa92759be7",
+    "23835beb-ec38-4e74-a5d4-b99af6684e91"
+   ],
+   "pages": [
+    "https://www.mandiant.com/resources/blog/barracuda-esg-exploited-globally",
+    "https://www.fireeye.com/blog/threat-research/2020/05/tactics-techniques-procedures-associated-with-maze-ransomware-incidents.html",
+    "https://www.mandiant.com/resources/blog/iranian-threat-group-updates-ttps-in-spear-phishing-campaign",
+    "https://www.fireeye.com/blog/threat-research/2020/03/apt41-initiates-global-intrusion-campaign-using-multiple-exploits.html"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 94614
+   }
+  },
+  {
+   "url": "https://thedfirreport.com/wp-content/uploads/DFIR-Featured-Image@2x.png",
+   "caption": "DFIR-Featured-Image@2x",
+   "alt": "",
+   "cases": [
+    "994cac2b-92c2-44bf-8853-14f6ca39fbda",
+    "7b501acf-fa98-4272-aa39-194f82edc8a3",
+    "dcc6a01e-9471-44a0-a699-71ea96f8ed8b",
+    "6f6afac3-8e7a-4e4b-9588-2608ffe08f82"
+   ],
+   "pages": [
+    "https://thedfirreport.com/2022/09/26/bumblebee-round-two/",
+    "https://thedfirreport.com/2022/06/06/will-the-real-msiexec-please-stand-up-exploit-leads-to-data-exfiltration/",
+    "https://thedfirreport.com/2021/11/01/from-zero-to-domain-admin/",
+    "https://thedfirreport.com/2022/02/21/qbot-and-zerologon-lead-to-full-domain-compromise/",
+    "https://thedfirreport.com/2024/06/10/icedid-brings-screenconnect-and-csharp-streamer-to-alphv-ransomware-deployment/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 37232
+   }
+  },
+  {
+   "url": "https://wikileaks.org/vault7/img/document.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "47e0852a-cf81-4494-a8e6-31864f8c86ed"
+   ],
+   "pages": [
+    "https://wikileaks.org/vault7/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 13452
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2014/08/08075718/Uroburos_pr.jpg",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "c601f20d-570a-4cde-a7d6-e17f99cb8e7f"
+   ],
+   "pages": [
+    "https://securelist.com/the-epic-turla-operation/65545/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 80515
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2014/08/08075649/Uroburos_Epic.jpg",
+   "caption": "turla",
+   "alt": "turla",
+   "cases": [
+    "c601f20d-570a-4cde-a7d6-e17f99cb8e7f"
+   ],
+   "pages": [
+    "https://securelist.com/the-epic-turla-operation/65545/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 323343
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2014/08/08080259/Uroburos_1.jpg",
+   "caption": "turla",
+   "alt": "turla",
+   "cases": [
+    "c601f20d-570a-4cde-a7d6-e17f99cb8e7f"
+   ],
+   "pages": [
+    "https://securelist.com/the-epic-turla-operation/65545/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 35460
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2014/08/08080100/Uroburos_2.jpg",
+   "caption": "turla",
+   "alt": "turla",
+   "cases": [
+    "c601f20d-570a-4cde-a7d6-e17f99cb8e7f"
+   ],
+   "pages": [
+    "https://securelist.com/the-epic-turla-operation/65545/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 290934
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2014/08/08080051/Uroburos_3.jpg",
+   "caption": "turla",
+   "alt": "turla",
+   "cases": [
+    "c601f20d-570a-4cde-a7d6-e17f99cb8e7f"
+   ],
+   "pages": [
+    "https://securelist.com/the-epic-turla-operation/65545/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 411272
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2014/08/08080042/Uroburos_4.jpg",
+   "caption": "turla",
+   "alt": "turla",
+   "cases": [
+    "c601f20d-570a-4cde-a7d6-e17f99cb8e7f"
+   ],
+   "pages": [
+    "https://securelist.com/the-epic-turla-operation/65545/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 404056
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2014/08/08075736/Uroburos_26.jpg",
+   "caption": "turla",
+   "alt": "turla",
+   "cases": [
+    "c601f20d-570a-4cde-a7d6-e17f99cb8e7f"
+   ],
+   "pages": [
+    "https://securelist.com/the-epic-turla-operation/65545/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 80019
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2014/08/08080021/Uroburos_6.jpg",
+   "caption": "turla",
+   "alt": "turla",
+   "cases": [
+    "c601f20d-570a-4cde-a7d6-e17f99cb8e7f"
+   ],
+   "pages": [
+    "https://securelist.com/the-epic-turla-operation/65545/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 161006
+   }
+  },
+  {
+   "url": "https://www.microsoft.com/en-us/security/blog/wp-content/uploads/2026/05/Gentlemen-ransomware-featured.webp",
+   "caption": "Two men looking at multiple monitors",
+   "alt": "Two men looking at multiple monitors",
+   "cases": [
+    "ad7085ac-92e4-4b76-8ce2-276d2c0e68ef",
+    "32b5db62-cb5f-4266-9639-0fa48376ac00",
+    "7ba05b43-adad-4c02-b5e9-c8c35cdf9fa8"
+   ],
+   "pages": [
+    "https://www.microsoft.com/security/blog/2021/07/15/protecting-customers-from-a-private-sector-offensive-actor-using-0-day-exploits-and-devilstongue-malware/",
+    "https://www.microsoft.com/security/blog/2022/04/26/microsoft-finds-new-elevation-of-privilege-linux-vulnerability-nimbuspwn/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 45072
+   }
+  },
+  {
+   "url": "https://citizenlab.ca/wp-content/uploads/2021/07/Fig-1.jpg",
+   "caption": "A distinctive mural of five men with empty heads wearing suits and bowler hats is displayed in this \u201cHappy Hour\u201d photo a previous Candiru office posted on Facebook by a catering company. 1",
+   "alt": "",
+   "cases": [
+    "ad7085ac-92e4-4b76-8ce2-276d2c0e68ef",
+    "32b5db62-cb5f-4266-9639-0fa48376ac00"
+   ],
+   "pages": [
+    "https://citizenlab.ca/2021/07/hooking-candiru-another-mercenary-spyware-vendor-comes-into-focus/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 119793
+   }
+  },
+  {
+   "url": "https://citizenlab.ca/wp-content/uploads/2021/07/Fig-2.png",
+   "caption": "Infection vectors offered by Candiru.",
+   "alt": "",
+   "cases": [
+    "ad7085ac-92e4-4b76-8ce2-276d2c0e68ef",
+    "32b5db62-cb5f-4266-9639-0fa48376ac00"
+   ],
+   "pages": [
+    "https://citizenlab.ca/2021/07/hooking-candiru-another-mercenary-spyware-vendor-comes-into-focus/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 162228
+   }
+  },
+  {
+   "url": "https://citizenlab.ca/wp-content/uploads/2021/07/Test.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "ad7085ac-92e4-4b76-8ce2-276d2c0e68ef",
+    "32b5db62-cb5f-4266-9639-0fa48376ac00"
+   ],
+   "pages": [
+    "https://citizenlab.ca/2021/07/hooking-candiru-another-mercenary-spyware-vendor-comes-into-focus/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 78725
+   }
+  },
+  {
+   "url": "https://citizenlab.ca/wp-content/uploads/2021/07/Fig-3b.png",
+   "caption": "Proposal for a Candiru Customer indicating number of concurrent infections under a given contract.",
+   "alt": "",
+   "cases": [
+    "ad7085ac-92e4-4b76-8ce2-276d2c0e68ef",
+    "32b5db62-cb5f-4266-9639-0fa48376ac00"
+   ],
+   "pages": [
+    "https://citizenlab.ca/2021/07/hooking-candiru-another-mercenary-spyware-vendor-comes-into-focus/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 128174
+   }
+  },
+  {
+   "url": "https://citizenlab.ca/wp-content/uploads/2021/07/Fig-4.png",
+   "caption": "Customers can pay additional money to capture data from Signal.",
+   "alt": "",
+   "cases": [
+    "ad7085ac-92e4-4b76-8ce2-276d2c0e68ef",
+    "32b5db62-cb5f-4266-9639-0fa48376ac00"
+   ],
+   "pages": [
+    "https://citizenlab.ca/2021/07/hooking-candiru-another-mercenary-spyware-vendor-comes-into-focus/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 83321
+   }
+  },
+  {
+   "url": "https://citizenlab.ca/wp-content/uploads/2021/07/Fig-5.png",
+   "caption": "The obfuscated spyware\u2019s C&C configuration in JSON format.",
+   "alt": "",
+   "cases": [
+    "ad7085ac-92e4-4b76-8ce2-276d2c0e68ef",
+    "32b5db62-cb5f-4266-9639-0fa48376ac00"
+   ],
+   "pages": [
+    "https://citizenlab.ca/2021/07/hooking-candiru-another-mercenary-spyware-vendor-comes-into-focus/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 45079
+   }
+  },
+  {
+   "url": "https://citizenlab.ca/wp-content/uploads/2021/07/Fig-6.png",
+   "caption": "This Candiru certificate we found on Censys was the starting point of our analysis.",
+   "alt": "",
+   "cases": [
+    "ad7085ac-92e4-4b76-8ce2-276d2c0e68ef",
+    "32b5db62-cb5f-4266-9639-0fa48376ac00"
+   ],
+   "pages": [
+    "https://citizenlab.ca/2021/07/hooking-candiru-another-mercenary-spyware-vendor-comes-into-focus/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 145026
+   }
+  },
+  {
+   "url": "https://citizenlab.ca/wp-content/uploads/2021/07/Fig-7.png",
+   "caption": "A document that loads a Candiru URL was uploaded to VirusTotal from Iran, and includes a header image referencing the Minister of Foreign Affairs.",
+   "alt": "",
+   "cases": [
+    "ad7085ac-92e4-4b76-8ce2-276d2c0e68ef",
+    "32b5db62-cb5f-4266-9639-0fa48376ac00"
+   ],
+   "pages": [
+    "https://citizenlab.ca/2021/07/hooking-candiru-another-mercenary-spyware-vendor-comes-into-focus/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 14241
+   }
+  },
+  {
+   "url": "https://research.checkpoint.com/wp-content/uploads/2025/04/falcon_url.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "9a2d8b3e-f5a1-4c68-9e21-7d9e1cf8a123",
+    "abe06362-a5b9-4371-8724-ebd00cd48a04"
+   ],
+   "pages": [
+    "https://research.checkpoint.com/2025/stealth-falcon-zero-day/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 2042724
+   }
+  },
+  {
+   "url": "https://research.checkpoint.com/wp-content/uploads/2025/04/RADQV5CVF5-image1.png",
+   "caption": "Figure 1 \u2013 Legitimate iediagcmd.exe spawns auxiliary processes. LaunchProcess function uses under the hood the standard .NET Process.Start() method.",
+   "alt": "",
+   "cases": [
+    "9a2d8b3e-f5a1-4c68-9e21-7d9e1cf8a123",
+    "abe06362-a5b9-4371-8724-ebd00cd48a04"
+   ],
+   "pages": [
+    "https://research.checkpoint.com/2025/stealth-falcon-zero-day/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 12261
+   }
+  },
+  {
+   "url": "https://research.checkpoint.com/wp-content/uploads/2025/04/falcon_infection_chain.png",
+   "caption": "Figure 2 \u2013 The infection chain.",
+   "alt": "",
+   "cases": [
+    "9a2d8b3e-f5a1-4c68-9e21-7d9e1cf8a123",
+    "abe06362-a5b9-4371-8724-ebd00cd48a04"
+   ],
+   "pages": [
+    "https://research.checkpoint.com/2025/stealth-falcon-zero-day/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 133011
+   }
+  },
+  {
+   "url": "https://research.checkpoint.com/wp-content/uploads/2025/04/RADQV5CVF5-image3.png",
+   "caption": "Figure 3 \u2013 Digital certificate of the Horus loader.",
+   "alt": "Figure 3 - Digital certificate of the Horus loader.",
+   "cases": [
+    "9a2d8b3e-f5a1-4c68-9e21-7d9e1cf8a123",
+    "abe06362-a5b9-4371-8724-ebd00cd48a04"
+   ],
+   "pages": [
+    "https://research.checkpoint.com/2025/stealth-falcon-zero-day/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 46082
+   }
+  },
+  {
+   "url": "https://research.checkpoint.com/wp-content/uploads/2025/04/RADQV5CVF5-image4.png",
+   "caption": "Figure 4 \u2013 A default string ( KILKIL ) can be modified by the operators at compile time to terminate specific processes from earlier stages. For example, changing KILKIL to IEGIEG would allow them to kill iediagcmd.exe.",
+   "alt": "",
+   "cases": [
+    "9a2d8b3e-f5a1-4c68-9e21-7d9e1cf8a123",
+    "abe06362-a5b9-4371-8724-ebd00cd48a04"
+   ],
+   "pages": [
+    "https://research.checkpoint.com/2025/stealth-falcon-zero-day/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 3968
+   }
+  },
+  {
+   "url": "https://research.checkpoint.com/wp-content/uploads/2025/04/RADQV5CVF5-image5.png",
+   "caption": "Figure 5 \u2013 Code killing specified processes using dynamically creating constants.",
+   "alt": "Figure 5 - Code killing specified processes using dynamically creating constants.",
+   "cases": [
+    "9a2d8b3e-f5a1-4c68-9e21-7d9e1cf8a123",
+    "abe06362-a5b9-4371-8724-ebd00cd48a04"
+   ],
+   "pages": [
+    "https://research.checkpoint.com/2025/stealth-falcon-zero-day/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 8620
+   }
+  },
+  {
+   "url": "https://research.checkpoint.com/wp-content/uploads/2025/04/RADQV5CVF5-image6.png",
+   "caption": "Figure 6 \u2013 A part of code enumerating processes in search of security solutions.",
+   "alt": "Figure 6 - A part of code enumerating processes in search of security solutions.",
+   "cases": [
+    "9a2d8b3e-f5a1-4c68-9e21-7d9e1cf8a123",
+    "abe06362-a5b9-4371-8724-ebd00cd48a04"
+   ],
+   "pages": [
+    "https://research.checkpoint.com/2025/stealth-falcon-zero-day/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 10510
+   }
+  },
+  {
+   "url": "https://research.checkpoint.com/wp-content/uploads/2025/04/RADQV5CVF5-image7.png",
+   "caption": "Figure 7 \u2013 Code deciding to stop execution based on the security vendor.",
+   "alt": "Figure 7 - Code deciding to stop execution based on the security vendor.",
+   "cases": [
+    "9a2d8b3e-f5a1-4c68-9e21-7d9e1cf8a123",
+    "abe06362-a5b9-4371-8724-ebd00cd48a04"
+   ],
+   "pages": [
+    "https://research.checkpoint.com/2025/stealth-falcon-zero-day/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 3322
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2F01ec432638a24fa3965e2813aca5ba85?width=4000&height=10000&format=webp&quality=85",
+   "caption": "Figure 1: Example of LockBit ransomware executed through ScreenConnect",
+   "alt": "",
+   "cases": [
+    "05164d17-8e11-4d7d-973e-9e4962436b87"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/slashandgrab-screen-connect-post-exploitation-in-the-wild-cve-2024-1709-cve-2024-1708"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2F4ec36e563af74483b19064fd86d30e3b?width=4000&height=10000&format=webp&quality=85",
+   "caption": "Figure 2: Ransomware note",
+   "alt": "",
+   "cases": [
+    "05164d17-8e11-4d7d-973e-9e4962436b87"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/slashandgrab-screen-connect-post-exploitation-in-the-wild-cve-2024-1709-cve-2024-1708"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2F185be1e60db14e668b9da12240e18e95?width=4000&height=10000&format=webp&quality=85",
+   "caption": "Figure 3: Example of ransomware added as a persistence mechanism",
+   "alt": "",
+   "cases": [
+    "05164d17-8e11-4d7d-973e-9e4962436b87"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/slashandgrab-screen-connect-post-exploitation-in-the-wild-cve-2024-1709-cve-2024-1708"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2Ff592709976d84b7d82b80cce0dd5550b?width=4000&height=10000&format=webp&quality=85",
+   "caption": "Figure 4: Example ransomware note",
+   "alt": "",
+   "cases": [
+    "05164d17-8e11-4d7d-973e-9e4962436b87"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/slashandgrab-screen-connect-post-exploitation-in-the-wild-cve-2024-1709-cve-2024-1708"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2F3b32daa875e34e61975dd5fa1fcc8aed?width=4000&height=10000&format=webp&quality=85",
+   "caption": "Figure 5: Example execution of wevtutil.exe log clearing via ScreenConnect",
+   "alt": "",
+   "cases": [
+    "05164d17-8e11-4d7d-973e-9e4962436b87"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/slashandgrab-screen-connect-post-exploitation-in-the-wild-cve-2024-1709-cve-2024-1708"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2F5489f69d51bc4a27beed6ab105bf2931?width=4000&height=10000&format=webp&quality=85",
+   "caption": "Figure 6: Adversary enumerating the user they control via ScreenConnect",
+   "alt": "",
+   "cases": [
+    "05164d17-8e11-4d7d-973e-9e4962436b87"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/slashandgrab-screen-connect-post-exploitation-in-the-wild-cve-2024-1709-cve-2024-1708"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2Ff7f1639140744705910b3010efaf1998?width=4000&height=10000&format=webp&quality=85",
+   "caption": "Figure 7: Adversary enumerating the user they control via ScreenConnect",
+   "alt": "",
+   "cases": [
+    "05164d17-8e11-4d7d-973e-9e4962436b87"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/slashandgrab-screen-connect-post-exploitation-in-the-wild-cve-2024-1709-cve-2024-1708"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2F8ef280232e2643f3b333e64223bcd8df?width=4000&height=10000&format=webp&quality=85",
+   "caption": "Figure 8: Creation of a coinminer masquerading as SentinelOne",
+   "alt": "",
+   "cases": [
+    "05164d17-8e11-4d7d-973e-9e4962436b87"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/slashandgrab-screen-connect-post-exploitation-in-the-wild-cve-2024-1709-cve-2024-1708"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://i.ytimg.com/vi/e5uZnHhF_ZY/maxresdefault.jpg",
+   "caption": "Safety overview video",
+   "alt": "Safety overview video",
+   "cases": [
+    "efd2eb09-b72e-4a61-8dc7-b1382a1e8983",
+    "0aba5685-6db6-486f-88ef-29a99c545cfd"
+   ],
+   "pages": [
+    "https://www.getsafety.com/blog-posts/shai-hulud-npm-attack",
+    "https://www.safetycli.com/blog/shai-hulud-npm-attack-runs-malicious-github-action"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 88807
+   }
+  },
+  {
+   "url": "https://private-user-images.githubusercontent.com/60843949/263749993-65bc8de4-d592-4f5f-be5e-d4af86628cce.PNG?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3ODY4MzcyMjMsIm5iZiI6MTc4NjgzNjkyMywicGF0aCI6Ii82MDg0Mzk0OS8yNjM3NDk5OTMtNjViYzhkZTQtZDU5Mi00ZjVmLWJlNWUtZDRhZjg2NjI4Y2NlLlBORz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjA4MTUlMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYwODE1VDIzMzUyM1omWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTFiOWQ0YjI1NWYyODAwZGQyZDc4OTc1NjQ2NDFmNzgxNTQ5NjlmYjZlODdkYzM3YjRlYzkzMTJkMzA1NDE2ZGYmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.nmmN8_-4l5hypXfDtK4DTRkXBPIjZksaqQbKmVj08Kk",
+   "caption": "1",
+   "alt": "1",
+   "cases": [
+    "ec3a3c2f-9bb0-4a9b-8f4b-5ec386544343",
+    "e4556676-fc5c-4e95-8c39-5ef27791541f"
+   ],
+   "pages": [
+    "https://github.com/knight0x07/WinRAR-Code-Execution-Vulnerability-CVE-2023-38831/blob/26ab6c40b6d2c09bb4fc60feaa4a3a90cfd20c23/Part-1-Overview.md"
+   ],
+   "size": {
+    "status": 404,
+    "content_type": "",
+    "bytes": 0
+   }
+  },
+  {
+   "url": "https://private-user-images.githubusercontent.com/60843949/263750163-eeca2c38-1c16-400e-a636-59ddf3c2954f.PNG?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3ODY4MzcyMjMsIm5iZiI6MTc4NjgzNjkyMywicGF0aCI6Ii82MDg0Mzk0OS8yNjM3NTAxNjMtZWVjYTJjMzgtMWMxNi00MDBlLWE2MzYtNTlkZGYzYzI5NTRmLlBORz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNjA4MTUlMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjYwODE1VDIzMzUyM1omWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTIyNTIxMGY2NjM5M2Y5ODYyYzA3YzUyNDJmN2NmYzhhODJlNzRjYzc1YjM3YTA4ZmFhNGYyYmNhMGVmZTQ2NjEmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0JnJlc3BvbnNlLWNvbnRlbnQtdHlwZT1pbWFnZSUyRnBuZyJ9.NjaAisa-vQ5ano7f8a15H5BPB6RMZdAe91i-WnnID6g",
+   "caption": "2",
+   "alt": "2",
+   "cases": [
+    "ec3a3c2f-9bb0-4a9b-8f4b-5ec386544343",
+    "e4556676-fc5c-4e95-8c39-5ef27791541f"
+   ],
+   "pages": [
+    "https://github.com/knight0x07/WinRAR-Code-Execution-Vulnerability-CVE-2023-38831/blob/26ab6c40b6d2c09bb4fc60feaa4a3a90cfd20c23/Part-1-Overview.md"
+   ],
+   "size": {
+    "status": 404,
+    "content_type": "",
+    "bytes": 0
+   }
+  },
+  {
+   "url": "https://www.withsecure.com/wp-content/smush-webp/2026/05/ws_labs_research-1.jpg.webp",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "911389c7-5ae3-43ea-bab3-a947ebdeb85e",
+    "71c432c4-e4da-4eab-ba49-e60ea9a81bca",
+    "a88d9f45-ec8a-4b0e-85ee-c9f6a65e9128",
+    "4e19528a-f081-40dd-be09-90c39352bd64"
+   ],
+   "pages": [
+    "https://labs.withsecure.com/publications/fin7-target-veeam-servers"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 66202
+   }
+  },
+  {
+   "url": "https://www.withsecure.com/wp-content/smush-webp/2026/05/veeam.png.webp",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "911389c7-5ae3-43ea-bab3-a947ebdeb85e",
+    "71c432c4-e4da-4eab-ba49-e60ea9a81bca",
+    "a88d9f45-ec8a-4b0e-85ee-c9f6a65e9128",
+    "4e19528a-f081-40dd-be09-90c39352bd64"
+   ],
+   "pages": [
+    "https://labs.withsecure.com/publications/fin7-target-veeam-servers"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 16526
+   }
+  },
+  {
+   "url": "https://labs.withsecure.com/publications/fin7-target-veeam-servers/_jcr_content/root/responsivegrid/responsivegrid/responsivegrid/image.coreimg.82.1920.png/1701089578846/veeam.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "911389c7-5ae3-43ea-bab3-a947ebdeb85e",
+    "71c432c4-e4da-4eab-ba49-e60ea9a81bca",
+    "a88d9f45-ec8a-4b0e-85ee-c9f6a65e9128",
+    "4e19528a-f081-40dd-be09-90c39352bd64"
+   ],
+   "pages": [
+    "https://labs.withsecure.com/publications/fin7-target-veeam-servers"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 0
+   }
+  },
+  {
+   "url": "https://www.withsecure.com/wp-content/smush-webp/2026/05/example-of-powershell-snippet.png.webp",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "911389c7-5ae3-43ea-bab3-a947ebdeb85e",
+    "71c432c4-e4da-4eab-ba49-e60ea9a81bca",
+    "a88d9f45-ec8a-4b0e-85ee-c9f6a65e9128",
+    "4e19528a-f081-40dd-be09-90c39352bd64"
+   ],
+   "pages": [
+    "https://labs.withsecure.com/publications/fin7-target-veeam-servers"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 223256
+   }
+  },
+  {
+   "url": "https://labs.withsecure.com/publications/fin7-target-veeam-servers/_jcr_content/root/responsivegrid/responsivegrid/responsivegrid/image_1374597733.coreimg.82.1920.png/1701089586538/example-of-powershell-snippet.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "911389c7-5ae3-43ea-bab3-a947ebdeb85e",
+    "71c432c4-e4da-4eab-ba49-e60ea9a81bca",
+    "a88d9f45-ec8a-4b0e-85ee-c9f6a65e9128",
+    "4e19528a-f081-40dd-be09-90c39352bd64"
+   ],
+   "pages": [
+    "https://labs.withsecure.com/publications/fin7-target-veeam-servers"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 0
+   }
+  },
+  {
+   "url": "https://www.withsecure.com/wp-content/smush-webp/2026/05/webconfig2.png.webp",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "911389c7-5ae3-43ea-bab3-a947ebdeb85e",
+    "71c432c4-e4da-4eab-ba49-e60ea9a81bca",
+    "a88d9f45-ec8a-4b0e-85ee-c9f6a65e9128",
+    "4e19528a-f081-40dd-be09-90c39352bd64"
+   ],
+   "pages": [
+    "https://labs.withsecure.com/publications/fin7-target-veeam-servers"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 16158
+   }
+  },
+  {
+   "url": "https://labs.withsecure.com/publications/fin7-target-veeam-servers/_jcr_content/root/responsivegrid/responsivegrid/responsivegrid/image_131635165.coreimg.82.1920.png/1682500249963/webconfig2.png",
+   "caption": "Figure 3:Additional suspicious activity",
+   "alt": "",
+   "cases": [
+    "911389c7-5ae3-43ea-bab3-a947ebdeb85e",
+    "71c432c4-e4da-4eab-ba49-e60ea9a81bca",
+    "a88d9f45-ec8a-4b0e-85ee-c9f6a65e9128",
+    "4e19528a-f081-40dd-be09-90c39352bd64"
+   ],
+   "pages": [
+    "https://labs.withsecure.com/publications/fin7-target-veeam-servers"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 0
+   }
+  },
+  {
+   "url": "https://www.withsecure.com/wp-content/smush-webp/2026/05/ws_labs_insights.jpg.webp",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "911389c7-5ae3-43ea-bab3-a947ebdeb85e"
+   ],
+   "pages": [
+    "https://labs.withsecure.com/publications/fin7-target-veeam-servers/jcr:content/root/responsivegrid/responsivegrid/responsivegrid/image_253944286.img.png/1682500394900.png"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 32070
+   }
+  },
+  {
+   "url": "https://www.withsecure.com/wp-content/smush-webp/2026/05/ws_labs_news.jpg.webp",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "911389c7-5ae3-43ea-bab3-a947ebdeb85e"
+   ],
+   "pages": [
+    "https://labs.withsecure.com/publications/fin7-target-veeam-servers/jcr:content/root/responsivegrid/responsivegrid/responsivegrid/image_253944286.img.png/1682500394900.png"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 71328
+   }
+  },
+  {
+   "url": "https://www.withsecure.com/wp-content/smush-webp/2026/05/ws_labs_research2.jpg.webp",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "911389c7-5ae3-43ea-bab3-a947ebdeb85e"
+   ],
+   "pages": [
+    "https://labs.withsecure.com/publications/fin7-target-veeam-servers/jcr:content/root/responsivegrid/responsivegrid/responsivegrid/image_253944286.img.png/1682500394900.png"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 68680
+   }
+  },
+  {
+   "url": "https://storage.ghost.io/c/a0/dc/a0dcbbe4-0ae7-4d7e-90f7-ebbc3a0f5a84/content/images/2025/08/image-8.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "bd3b3fff-a018-4994-9876-68af5809160f"
+   ],
+   "pages": [
+    "https://labs.watchtowr.com/guess-who-would-be-stupid-enough-to-rob-the-same-vault-twice-pre-auth-rce-chains-in-commvault/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 275837
+   }
+  },
+  {
+   "url": "https://storage.ghost.io/c/a0/dc/a0dcbbe4-0ae7-4d7e-90f7-ebbc3a0f5a84/content/images/2025/08/image-9.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "bd3b3fff-a018-4994-9876-68af5809160f"
+   ],
+   "pages": [
+    "https://labs.watchtowr.com/guess-who-would-be-stupid-enough-to-rob-the-same-vault-twice-pre-auth-rce-chains-in-commvault/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 288588
+   }
+  },
+  {
+   "url": "https://storage.ghost.io/c/a0/dc/a0dcbbe4-0ae7-4d7e-90f7-ebbc3a0f5a84/content/images/2025/08/image-10.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "bd3b3fff-a018-4994-9876-68af5809160f"
+   ],
+   "pages": [
+    "https://labs.watchtowr.com/guess-who-would-be-stupid-enough-to-rob-the-same-vault-twice-pre-auth-rce-chains-in-commvault/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 308789
+   }
+  },
+  {
+   "url": "https://storage.ghost.io/c/a0/dc/a0dcbbe4-0ae7-4d7e-90f7-ebbc3a0f5a84/content/images/2025/08/image-11.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "bd3b3fff-a018-4994-9876-68af5809160f"
+   ],
+   "pages": [
+    "https://labs.watchtowr.com/guess-who-would-be-stupid-enough-to-rob-the-same-vault-twice-pre-auth-rce-chains-in-commvault/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 235072
+   }
+  },
+  {
+   "url": "https://storage.ghost.io/c/a0/dc/a0dcbbe4-0ae7-4d7e-90f7-ebbc3a0f5a84/content/images/2025/08/image-14.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "bd3b3fff-a018-4994-9876-68af5809160f"
+   ],
+   "pages": [
+    "https://labs.watchtowr.com/guess-who-would-be-stupid-enough-to-rob-the-same-vault-twice-pre-auth-rce-chains-in-commvault/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 118185
+   }
+  },
+  {
+   "url": "https://storage.ghost.io/c/a0/dc/a0dcbbe4-0ae7-4d7e-90f7-ebbc3a0f5a84/content/images/2025/08/image-16.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "bd3b3fff-a018-4994-9876-68af5809160f"
+   ],
+   "pages": [
+    "https://labs.watchtowr.com/guess-who-would-be-stupid-enough-to-rob-the-same-vault-twice-pre-auth-rce-chains-in-commvault/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 45856
+   }
+  },
+  {
+   "url": "https://storage.ghost.io/c/a0/dc/a0dcbbe4-0ae7-4d7e-90f7-ebbc3a0f5a84/content/images/2025/08/image-17.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "bd3b3fff-a018-4994-9876-68af5809160f"
+   ],
+   "pages": [
+    "https://labs.watchtowr.com/guess-who-would-be-stupid-enough-to-rob-the-same-vault-twice-pre-auth-rce-chains-in-commvault/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 68338
+   }
+  },
+  {
+   "url": "https://storage.ghost.io/c/a0/dc/a0dcbbe4-0ae7-4d7e-90f7-ebbc3a0f5a84/content/images/2025/08/image-18.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "bd3b3fff-a018-4994-9876-68af5809160f"
+   ],
+   "pages": [
+    "https://labs.watchtowr.com/guess-who-would-be-stupid-enough-to-rob-the-same-vault-twice-pre-auth-rce-chains-in-commvault/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 32717
+   }
+  },
+  {
+   "url": "https://blog.paloaltonetworks.com/wp-content/uploads/2016/05/ke3-fig-2.png",
+   "caption": "ke3 fig 2",
+   "alt": "ke3 fig 2",
+   "cases": [
+    "7b544661-69fc-419f-9a59-82ccc328f205"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/operation-ke3chang-resurfaces-with-new-tidepool-malware/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 275886
+   }
+  },
+  {
+   "url": "https://blog.paloaltonetworks.com/wp-content/uploads/2016/05/ke3-fig-3.png",
+   "caption": "ke3 fig 3",
+   "alt": "ke3 fig 3",
+   "cases": [
+    "7b544661-69fc-419f-9a59-82ccc328f205"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/operation-ke3chang-resurfaces-with-new-tidepool-malware/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 126320
+   }
+  },
+  {
+   "url": "https://blog.paloaltonetworks.com/wp-content/uploads/2016/05/ke3-fig-4.png",
+   "caption": "ke3 fig 4",
+   "alt": "ke3 fig 4",
+   "cases": [
+    "7b544661-69fc-419f-9a59-82ccc328f205"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/operation-ke3chang-resurfaces-with-new-tidepool-malware/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 143596
+   }
+  },
+  {
+   "url": "https://blog.paloaltonetworks.com/wp-content/uploads/2016/05/ke3-fig-5.png",
+   "caption": "ke3 fig 5",
+   "alt": "ke3 fig 5",
+   "cases": [
+    "7b544661-69fc-419f-9a59-82ccc328f205"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/operation-ke3chang-resurfaces-with-new-tidepool-malware/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 157400
+   }
+  },
+  {
+   "url": "https://unit42.paloaltonetworks.com/wp-content/uploads/2026/08/07_Malware_Category_1920x900-3.jpg",
+   "caption": "Pictorial representation of Kimwolf botnet malware family. Digital screen with a warning sign reading \"Malware.\" The background features lines of computer code and graphics, creating a sense of cybersecurity threat.",
+   "alt": "Pictorial representation of Kimwolf botnet malware family. Digital screen with a warning sign reading \"Malware.\" The background features lines of computer code and graphics, creating a sense of cybersecurity threat.",
+   "cases": [
+    "7b544661-69fc-419f-9a59-82ccc328f205"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/operation-ke3chang-resurfaces-with-new-tidepool-malware/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 919617
+   }
+  },
+  {
+   "url": "https://unit42.paloaltonetworks.com/wp-content/uploads/2026/08/04_Malware_Category_1920x900-4.jpg",
+   "caption": "Pictorial representatiom pf Aeternum's blockchain C2. A close-up of a computer circuit board with a central microchip is depicted. Red digital data streams in the form of glowing binary numbers and arrows appear to flow in and out of the chip. The scene is illuminated with a futuristic blue and red glow.",
+   "alt": "Pictorial representatiom pf Aeternum's blockchain C2. A close-up of a computer circuit board with a central microchip is depicted. Red digital data streams in the form of glowing binary numbers and arrows appear to flow in and out of the chip. The scene is illuminated with a futuristic blue and red glow.",
+   "cases": [
+    "7b544661-69fc-419f-9a59-82ccc328f205"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/operation-ke3chang-resurfaces-with-new-tidepool-malware/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 1400619
+   }
+  },
+  {
+   "url": "https://unit42.paloaltonetworks.com/wp-content/uploads/2026/08/03_Malware_Category_1920x900-7.jpg",
+   "caption": "Pictorial representation of ChainDrop, a self-propagating npm worm. An artistic depiction of a digital workspace featuring an open laptop with a red virus on the screen.",
+   "alt": "Pictorial representation of ChainDrop, a self-propagating npm worm. An artistic depiction of a digital workspace featuring an open laptop with a red virus on the screen.",
+   "cases": [
+    "7b544661-69fc-419f-9a59-82ccc328f205"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/operation-ke3chang-resurfaces-with-new-tidepool-malware/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 874605
+   }
+  },
+  {
+   "url": "https://unit42.paloaltonetworks.com/wp-content/uploads/2026/08/AdobeStock_1246251272-2.jpg",
+   "caption": "Pictorial representation of Token-jacking. A person types on a laptop with multiple digital interface elements projected, including an \"AI\" icon",
+   "alt": "Pictorial representation of Token-jacking. A person types on a laptop with multiple digital interface elements projected, including an \"AI\" icon",
+   "cases": [
+    "7b544661-69fc-419f-9a59-82ccc328f205"
+   ],
+   "pages": [
+    "https://unit42.paloaltonetworks.com/operation-ke3chang-resurfaces-with-new-tidepool-malware/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 1342349
+   }
+  },
+  {
+   "url": "https://www.microsoft.com/en-us/security/blog/wp-content/uploads/2025/03/Featured-image.webp",
+   "caption": "A man wearing glasses and headphones looking at a computer screen",
+   "alt": "A man wearing glasses and headphones looking at a computer screen",
+   "cases": [
+    "a35c97c8-d9c4-4c89-a3e7-533dc0bcb73a"
+   ],
+   "pages": [
+    "https://www.microsoft.com/en-us/security/blog/2022/10/27/raspberry-robin-worm-part-of-larger-ecosystem-facilitating-pre-ransomware-activity/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 563572
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2021/04/09161647/shutterstock_1450854554-1200x600.jpeg",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "a1507d71-0b60-44f6-b17c-bf53220fdd88"
+   ],
+   "pages": [
+    "https://securelist.com/operation-tunnelsnake-and-moriya-rootkit/101831"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 104625
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2021/04/08151011/Operation_TunnelSnake_01.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "a1507d71-0b60-44f6-b17c-bf53220fdd88"
+   ],
+   "pages": [
+    "https://securelist.com/operation-tunnelsnake-and-moriya-rootkit/101831"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 14841
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2021/04/08151121/Operation_TunnelSnake_02.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "a1507d71-0b60-44f6-b17c-bf53220fdd88"
+   ],
+   "pages": [
+    "https://securelist.com/operation-tunnelsnake-and-moriya-rootkit/101831"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 16435
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2021/04/08151146/Operation_TunnelSnake_03.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "a1507d71-0b60-44f6-b17c-bf53220fdd88"
+   ],
+   "pages": [
+    "https://securelist.com/operation-tunnelsnake-and-moriya-rootkit/101831"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 8987
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2021/04/08151216/Operation_TunnelSnake_04.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "a1507d71-0b60-44f6-b17c-bf53220fdd88"
+   ],
+   "pages": [
+    "https://securelist.com/operation-tunnelsnake-and-moriya-rootkit/101831"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 24778
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2021/04/08151244/Operation_TunnelSnake_05.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "a1507d71-0b60-44f6-b17c-bf53220fdd88"
+   ],
+   "pages": [
+    "https://securelist.com/operation-tunnelsnake-and-moriya-rootkit/101831"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 34666
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2021/04/08151310/Operation_TunnelSnake_06.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "a1507d71-0b60-44f6-b17c-bf53220fdd88"
+   ],
+   "pages": [
+    "https://securelist.com/operation-tunnelsnake-and-moriya-rootkit/101831"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 16474
+   }
+  },
+  {
+   "url": "https://media.kasperskycontenthub.com/wp-content/uploads/sites/43/2021/04/09112201/Operation_TunnelSnake_07.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "a1507d71-0b60-44f6-b17c-bf53220fdd88"
+   ],
+   "pages": [
+    "https://securelist.com/operation-tunnelsnake-and-moriya-rootkit/101831"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 16862
+   }
+  },
+  {
+   "url": "https://github.com/amlweems/xzbot/blob/main/assets/demo.png",
+   "caption": "xzbot demo",
+   "alt": "xzbot demo",
+   "cases": [
+    "9aa27839-e8ba-4d7a-ac1a-746c22c3d1e5"
+   ],
+   "pages": [
+    "https://github.com/amlweems/xzbot?tab=readme-ov-file"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://user-images.githubusercontent.com/6265911/131630570-857df5dd-525d-43ec-9466-5c92ac9c1322.png",
+   "caption": "BurpRequest",
+   "alt": "BurpRequest",
+   "cases": [
+    "245f92e3-c4da-45f1-9070-bc552e06db11"
+   ],
+   "pages": [
+    "https://github.com/h3v0x/CVE-2021-26084_Confluence"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 150141
+   }
+  },
+  {
+   "url": "https://user-images.githubusercontent.com/6265911/131630805-147628fc-7772-47be-943e-12d24b052adb.png",
+   "caption": "Exploit",
+   "alt": "Exploit",
+   "cases": [
+    "245f92e3-c4da-45f1-9070-bc552e06db11"
+   ],
+   "pages": [
+    "https://github.com/h3v0x/CVE-2021-26084_Confluence"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 146737
+   }
+  },
+  {
+   "url": "https://countuponsecurity.com/wp-content/uploads/2017/06/acp-search.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "aeab5ec5-be14-471a-80e8-e344418305c2"
+   ],
+   "pages": [
+    "https://countuponsecurity.com/2017/06/07/threat-hunting-in-the-enterprise-with-appcompatprocessor/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 36732
+   }
+  },
+  {
+   "url": "https://countuponsecurity.com/wp-content/uploads/2017/06/acp-hits.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "aeab5ec5-be14-471a-80e8-e344418305c2"
+   ],
+   "pages": [
+    "https://countuponsecurity.com/2017/06/07/threat-hunting-in-the-enterprise-with-appcompatprocessor/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 23421
+   }
+  },
+  {
+   "url": "https://countuponsecurity.com/wp-content/uploads/2017/06/acp-dump1.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "aeab5ec5-be14-471a-80e8-e344418305c2"
+   ],
+   "pages": [
+    "https://countuponsecurity.com/2017/06/07/threat-hunting-in-the-enterprise-with-appcompatprocessor/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 37852
+   }
+  },
+  {
+   "url": "https://web-assets.esetstatic.com/wls/2017/03/Screen-Shot-2017-03-29-at-11.39.53.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "1df8b3da-b0ac-4d8a-b7c7-6cb7c24160e4"
+   ],
+   "pages": [
+    "https://www.welivesecurity.com/2017/03/30/carbon-paper-peering-turlas-second-stage-backdoor/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 44562
+   }
+  },
+  {
+   "url": "https://web-assets.esetstatic.com/wls/2017/03/uro.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "1df8b3da-b0ac-4d8a-b7c7-6cb7c24160e4"
+   ],
+   "pages": [
+    "https://www.welivesecurity.com/2017/03/30/carbon-paper-peering-turlas-second-stage-backdoor/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 20860
+   }
+  },
+  {
+   "url": "https://web-assets.esetstatic.com/wls/2017/03/carbon.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "1df8b3da-b0ac-4d8a-b7c7-6cb7c24160e4"
+   ],
+   "pages": [
+    "https://www.welivesecurity.com/2017/03/30/carbon-paper-peering-turlas-second-stage-backdoor/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 6509
+   }
+  },
+  {
+   "url": "https://web-assets.esetstatic.com/wls/2017/03/post_data.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "1df8b3da-b0ac-4d8a-b7c7-6cb7c24160e4"
+   ],
+   "pages": [
+    "https://www.welivesecurity.com/2017/03/30/carbon-paper-peering-turlas-second-stage-backdoor/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 45218
+   }
+  },
+  {
+   "url": "https://web-assets.esetstatic.com/wls/2017/03/get_new_tasks.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "1df8b3da-b0ac-4d8a-b7c7-6cb7c24160e4"
+   ],
+   "pages": [
+    "https://www.welivesecurity.com/2017/03/30/carbon-paper-peering-turlas-second-stage-backdoor/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 33054
+   }
+  },
+  {
+   "url": "https://web.archive.org/web/20200530031708im_/https://www.embercybersecurity.com/uploads/1/2/5/6/125606245/figure-1_orig.png",
+   "caption": "Picture",
+   "alt": "Picture",
+   "cases": [
+    "1c373b6d-76ce-4553-997d-8c1da9a6b5f5"
+   ],
+   "pages": [
+    "https://web.archive.org/web/20200530031708/https://www.embercybersecurity.com/blog/cve-2019-1378-exploiting-an-access-control-privilege-escalation-vulnerability-in-windows-10-update-assistant-wua"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 166472
+   }
+  },
+  {
+   "url": "https://web.archive.org/web/20200530031708im_/https://www.embercybersecurity.com/uploads/1/2/5/6/125606245/figure-2_orig.png",
+   "caption": "Picture",
+   "alt": "Picture",
+   "cases": [
+    "1c373b6d-76ce-4553-997d-8c1da9a6b5f5"
+   ],
+   "pages": [
+    "https://web.archive.org/web/20200530031708/https://www.embercybersecurity.com/blog/cve-2019-1378-exploiting-an-access-control-privilege-escalation-vulnerability-in-windows-10-update-assistant-wua"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 111661
+   }
+  },
+  {
+   "url": "https://web.archive.org/web/20200530031708im_/https://www.embercybersecurity.com/uploads/1/2/5/6/125606245/figure-3_orig.png",
+   "caption": "Picture",
+   "alt": "Picture",
+   "cases": [
+    "1c373b6d-76ce-4553-997d-8c1da9a6b5f5"
+   ],
+   "pages": [
+    "https://web.archive.org/web/20200530031708/https://www.embercybersecurity.com/blog/cve-2019-1378-exploiting-an-access-control-privilege-escalation-vulnerability-in-windows-10-update-assistant-wua"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 120388
+   }
+  },
+  {
+   "url": "https://web.archive.org/web/20200530031708im_/https://www.embercybersecurity.com/uploads/1/2/5/6/125606245/figure-4_orig.png",
+   "caption": "Picture",
+   "alt": "Picture",
+   "cases": [
+    "1c373b6d-76ce-4553-997d-8c1da9a6b5f5"
+   ],
+   "pages": [
+    "https://web.archive.org/web/20200530031708/https://www.embercybersecurity.com/blog/cve-2019-1378-exploiting-an-access-control-privilege-escalation-vulnerability-in-windows-10-update-assistant-wua"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 153185
+   }
+  },
+  {
+   "url": "https://web.archive.org/web/20200530031708im_/https://www.embercybersecurity.com/uploads/1/2/5/6/125606245/figure-5_orig.png",
+   "caption": "Picture",
+   "alt": "Picture",
+   "cases": [
+    "1c373b6d-76ce-4553-997d-8c1da9a6b5f5"
+   ],
+   "pages": [
+    "https://web.archive.org/web/20200530031708/https://www.embercybersecurity.com/blog/cve-2019-1378-exploiting-an-access-control-privilege-escalation-vulnerability-in-windows-10-update-assistant-wua"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 117035
+   }
+  },
+  {
+   "url": "https://web.archive.org/web/20200530031708im_/https://www.embercybersecurity.com/uploads/1/2/5/6/125606245/figure-6_orig.png",
+   "caption": "Picture",
+   "alt": "Picture",
+   "cases": [
+    "1c373b6d-76ce-4553-997d-8c1da9a6b5f5"
+   ],
+   "pages": [
+    "https://web.archive.org/web/20200530031708/https://www.embercybersecurity.com/blog/cve-2019-1378-exploiting-an-access-control-privilege-escalation-vulnerability-in-windows-10-update-assistant-wua"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 39399
+   }
+  },
+  {
+   "url": "https://web.archive.org/web/20200530031708im_/https://www.embercybersecurity.com/uploads/1/2/5/6/125606245/figure-7_orig.png",
+   "caption": "Picture",
+   "alt": "Picture",
+   "cases": [
+    "1c373b6d-76ce-4553-997d-8c1da9a6b5f5"
+   ],
+   "pages": [
+    "https://web.archive.org/web/20200530031708/https://www.embercybersecurity.com/blog/cve-2019-1378-exploiting-an-access-control-privilege-escalation-vulnerability-in-windows-10-update-assistant-wua"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 23398
+   }
+  },
+  {
+   "url": "https://web.archive.org/web/20200530031708im_/https://www.embercybersecurity.com/uploads/1/2/5/6/125606245/figure-8_orig.png",
+   "caption": "Picture",
+   "alt": "Picture",
+   "cases": [
+    "1c373b6d-76ce-4553-997d-8c1da9a6b5f5"
+   ],
+   "pages": [
+    "https://web.archive.org/web/20200530031708/https://www.embercybersecurity.com/blog/cve-2019-1378-exploiting-an-access-control-privilege-escalation-vulnerability-in-windows-10-update-assistant-wua"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 18951
+   }
+  },
+  {
+   "url": "https://static.opswat.com/uploads/images/metadefender-ndr-overview-1.webp",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "032f5fb3-d959-41a5-9263-4173c802dc2b"
+   ],
+   "pages": [
+    "https://inquest.net/blog/2018/06/22/a-look-at-formbook-stealer"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 34092
+   }
+  },
+  {
+   "url": "https://static.opswat.com/uploads/images/metadefender-ndr-overview-2.webp",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "032f5fb3-d959-41a5-9263-4173c802dc2b"
+   ],
+   "pages": [
+    "https://inquest.net/blog/2018/06/22/a-look-at-formbook-stealer"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 31530
+   }
+  },
+  {
+   "url": "https://static.opswat.com/uploads/images/metadefender-ndr-overview-3.webp",
+   "caption": "incident counter, threat level, and threat overview",
+   "alt": "incident counter, threat level, and threat overview",
+   "cases": [
+    "032f5fb3-d959-41a5-9263-4173c802dc2b"
+   ],
+   "pages": [
+    "https://inquest.net/blog/2018/06/22/a-look-at-formbook-stealer"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 53438
+   }
+  },
+  {
+   "url": "https://static.opswat.com/uploads/images/metadefender-ndr-challenges-1.webp",
+   "caption": "graph of threat indicator",
+   "alt": "graph of threat indicator",
+   "cases": [
+    "032f5fb3-d959-41a5-9263-4173c802dc2b"
+   ],
+   "pages": [
+    "https://inquest.net/blog/2018/06/22/a-look-at-formbook-stealer"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 25344
+   }
+  },
+  {
+   "url": "https://static.opswat.com/uploads/images/metadefender-ndr-challenges-2.webp",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "032f5fb3-d959-41a5-9263-4173c802dc2b"
+   ],
+   "pages": [
+    "https://inquest.net/blog/2018/06/22/a-look-at-formbook-stealer"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 19878
+   }
+  },
+  {
+   "url": "https://static.opswat.com/uploads/images/metadefender-ndr-challenges-3.webp",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "032f5fb3-d959-41a5-9263-4173c802dc2b"
+   ],
+   "pages": [
+    "https://inquest.net/blog/2018/06/22/a-look-at-formbook-stealer"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 58346
+   }
+  },
+  {
+   "url": "https://static.opswat.com/uploads/images/metadefender-ndr-benefits-1.webp",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "032f5fb3-d959-41a5-9263-4173c802dc2b"
+   ],
+   "pages": [
+    "https://inquest.net/blog/2018/06/22/a-look-at-formbook-stealer"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 87824
+   }
+  },
+  {
+   "url": "https://static.opswat.com/uploads/images/metadefender-ndr-benefits-2.webp",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "032f5fb3-d959-41a5-9263-4173c802dc2b"
+   ],
+   "pages": [
+    "https://inquest.net/blog/2018/06/22/a-look-at-formbook-stealer"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 47606
+   }
+  },
+  {
+   "url": "https://web-assets.esetstatic.com/tn/-x700/wls/2020/07/Evilnum-APT-malware-analysis.jpg",
+   "caption": "More evil: A deep look at Evilnum and its toolset",
+   "alt": "More evil: A deep look at Evilnum and its toolset",
+   "cases": [
+    "8acf3cfa-1e8c-4099-83de-a0c4038e18f0"
+   ],
+   "pages": [
+    "https://www.welivesecurity.com/2020/07/09/more-evil-deep-look-evilnum-toolset/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 314132
+   }
+  },
+  {
+   "url": "https://web-assets.esetstatic.com/wls/2020/07/01_file_extension.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "8acf3cfa-1e8c-4099-83de-a0c4038e18f0"
+   ],
+   "pages": [
+    "https://www.welivesecurity.com/2020/07/09/more-evil-deep-look-evilnum-toolset/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 30352
+   }
+  },
+  {
+   "url": "https://web-assets.esetstatic.com/wls/2020/07/02_decoy_photo.jpg",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "8acf3cfa-1e8c-4099-83de-a0c4038e18f0"
+   ],
+   "pages": [
+    "https://www.welivesecurity.com/2020/07/09/more-evil-deep-look-evilnum-toolset/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 163112
+   }
+  },
+  {
+   "url": "https://web-assets.esetstatic.com/wls/2020/07/03_attack_overview.jpg",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "8acf3cfa-1e8c-4099-83de-a0c4038e18f0"
+   ],
+   "pages": [
+    "https://www.welivesecurity.com/2020/07/09/more-evil-deep-look-evilnum-toolset/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 192565
+   }
+  },
+  {
+   "url": "https://web-assets.esetstatic.com/wls/2020/07/04_js_timeline.jpg",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "8acf3cfa-1e8c-4099-83de-a0c4038e18f0"
+   ],
+   "pages": [
+    "https://www.welivesecurity.com/2020/07/09/more-evil-deep-look-evilnum-toolset/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 248137
+   }
+  },
+  {
+   "url": "https://web-assets.esetstatic.com/wls/2020/07/05_reddit_page.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "8acf3cfa-1e8c-4099-83de-a0c4038e18f0"
+   ],
+   "pages": [
+    "https://www.welivesecurity.com/2020/07/09/more-evil-deep-look-evilnum-toolset/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 57402
+   }
+  },
+  {
+   "url": "https://web-assets.esetstatic.com/wls/2020/07/06_c_sharp_components.jpg",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "8acf3cfa-1e8c-4099-83de-a0c4038e18f0"
+   ],
+   "pages": [
+    "https://www.welivesecurity.com/2020/07/09/more-evil-deep-look-evilnum-toolset/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 142738
+   }
+  },
+  {
+   "url": "https://web-assets.esetstatic.com/wls/2020/07/07_code_activex.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "8acf3cfa-1e8c-4099-83de-a0c4038e18f0"
+   ],
+   "pages": [
+    "https://www.welivesecurity.com/2020/07/09/more-evil-deep-look-evilnum-toolset/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 74471
+   }
+  },
+  {
+   "url": "https://www.levelblue.com/hs-fs/hubfs/Imported_Blog_Media/6a0133f264aa62970b0282e1265fc9200b-800wi.png?width=2400&height=2283&name=6a0133f264aa62970b0282e1265fc9200b-800wi.png",
+   "caption": "Blackbyte_auction",
+   "alt": "Blackbyte_auction",
+   "cases": [
+    "83314318-052a-4c90-a1ad-660ece38d276"
+   ],
+   "pages": [
+    "https://www.trustwave.com/en-us/resources/blogs/spiderlabs-blog/blackbyte-ransomware-pt-1-in-depth-analysis/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 324883
+   }
+  },
+  {
+   "url": "https://www.levelblue.com/hs-fs/hubfs/Imported_Blog_Media/6a01676411d5a7970b0278804e1d06200d-800wi.png?width=1368&height=966&name=6a01676411d5a7970b0278804e1d06200d-800wi.png",
+   "caption": "image from npercoco.typepad.com",
+   "alt": "image from npercoco.typepad.com",
+   "cases": [
+    "83314318-052a-4c90-a1ad-660ece38d276"
+   ],
+   "pages": [
+    "https://www.trustwave.com/en-us/resources/blogs/spiderlabs-blog/blackbyte-ransomware-pt-1-in-depth-analysis/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 32060
+   }
+  },
+  {
+   "url": "https://www.levelblue.com/hs-fs/hubfs/Imported_Blog_Media/6a01676411d5a7970b026bdef63ed1200c-800wi.png?width=2400&height=1713&name=6a01676411d5a7970b026bdef63ed1200c-800wi.png",
+   "caption": "image from npercoco.typepad.com",
+   "alt": "image from npercoco.typepad.com",
+   "cases": [
+    "83314318-052a-4c90-a1ad-660ece38d276"
+   ],
+   "pages": [
+    "https://www.trustwave.com/en-us/resources/blogs/spiderlabs-blog/blackbyte-ransomware-pt-1-in-depth-analysis/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 217342
+   }
+  },
+  {
+   "url": "https://www.levelblue.com/hs-fs/hubfs/Imported_Blog_Media/6a0133f264aa62970b026bdef611a7200c-800wi.png?width=858&height=417&name=6a0133f264aa62970b026bdef611a7200c-800wi.png",
+   "caption": "Untitled 2",
+   "alt": "Untitled 2",
+   "cases": [
+    "83314318-052a-4c90-a1ad-660ece38d276"
+   ],
+   "pages": [
+    "https://www.trustwave.com/en-us/resources/blogs/spiderlabs-blog/blackbyte-ransomware-pt-1-in-depth-analysis/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 12417
+   }
+  },
+  {
+   "url": "https://www.levelblue.com/hs-fs/hubfs/Imported_Blog_Media/6a0133f264aa62970b0282e1265d12200b-800wi.png?width=2400&height=1323&name=6a0133f264aa62970b0282e1265d12200b-800wi.png",
+   "caption": "Figure 7 - dnspy",
+   "alt": "Figure 7 - dnspy",
+   "cases": [
+    "83314318-052a-4c90-a1ad-660ece38d276"
+   ],
+   "pages": [
+    "https://www.trustwave.com/en-us/resources/blogs/spiderlabs-blog/blackbyte-ransomware-pt-1-in-depth-analysis/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 170883
+   }
+  },
+  {
+   "url": "https://www.levelblue.com/hs-fs/hubfs/Imported_Blog_Media/6a0133f264aa62970b0282e1265d1d200b-800wi.png?width=2400&height=1293&name=6a0133f264aa62970b0282e1265d1d200b-800wi.png",
+   "caption": "Megadump",
+   "alt": "Megadump",
+   "cases": [
+    "83314318-052a-4c90-a1ad-660ece38d276"
+   ],
+   "pages": [
+    "https://www.trustwave.com/en-us/resources/blogs/spiderlabs-blog/blackbyte-ransomware-pt-1-in-depth-analysis/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 114139
+   }
+  },
+  {
+   "url": "https://www.levelblue.com/hs-fs/hubfs/Imported_Blog_Media/6a0133f264aa62970b0278804df0d4200d-800wi.png?width=2400&height=1362&name=6a0133f264aa62970b0278804df0d4200d-800wi.png",
+   "caption": "Megadump",
+   "alt": "Megadump",
+   "cases": [
+    "83314318-052a-4c90-a1ad-660ece38d276"
+   ],
+   "pages": [
+    "https://www.trustwave.com/en-us/resources/blogs/spiderlabs-blog/blackbyte-ransomware-pt-1-in-depth-analysis/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 123217
+   }
+  },
+  {
+   "url": "https://www.levelblue.com/hs-fs/hubfs/Imported_Blog_Media/6a0133f264aa62970b0278804df13b200d-800wi.png?width=2400&height=924&name=6a0133f264aa62970b0278804df13b200d-800wi.png",
+   "caption": "Blackbyte_init",
+   "alt": "Blackbyte_init",
+   "cases": [
+    "83314318-052a-4c90-a1ad-660ece38d276"
+   ],
+   "pages": [
+    "https://www.trustwave.com/en-us/resources/blogs/spiderlabs-blog/blackbyte-ransomware-pt-1-in-depth-analysis/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 128580
+   }
+  },
+  {
+   "url": "https://www.microsoft.com/en-us/security/blog/wp-content/uploads/2025/03/Salt-Typhoon-featured.webp",
+   "caption": "Photo of coworkers discussing in an office, with the threat actor icon for Typhoon actors superimposed",
+   "alt": "Photo of coworkers discussing in an office, with the threat actor icon for Typhoon actors superimposed",
+   "cases": [
+    "bbb2dedd-a0e3-46ab-ba6c-6c82ae7a9aa7"
+   ],
+   "pages": [
+    "https://www.microsoft.com/security/blog/2021/03/02/hafnium-targeting-exchange-servers/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 216848
+   }
+  },
+  {
+   "url": "https://user-images.githubusercontent.com/33525376/163989986-8f222b00-0080-49fc-b65c-ac93e5877525.png",
+   "caption": "7-zip-1",
+   "alt": "7-zip-1",
+   "cases": [
+    "9a4ccd1a-3526-4d99-b980-9f9c5d3a6ee3"
+   ],
+   "pages": [
+    "https://github.com/kagancapar/CVE-2022-29072"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 5581
+   }
+  },
+  {
+   "url": "https://user-images.githubusercontent.com/33525376/163990001-5af6890a-78c0-402a-8f35-23622e798893.png",
+   "caption": "api",
+   "alt": "api",
+   "cases": [
+    "9a4ccd1a-3526-4d99-b980-9f9c5d3a6ee3"
+   ],
+   "pages": [
+    "https://github.com/kagancapar/CVE-2022-29072"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 59020
+   }
+  },
+  {
+   "url": "https://user-images.githubusercontent.com/33525376/163995536-b16db2f8-9493-4962-b4af-c4dfd4ca3f96.png",
+   "caption": "7-zip-2",
+   "alt": "7-zip-2",
+   "cases": [
+    "9a4ccd1a-3526-4d99-b980-9f9c5d3a6ee3"
+   ],
+   "pages": [
+    "https://github.com/kagancapar/CVE-2022-29072"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 17544
+   }
+  },
+  {
+   "url": "https://github.com/j00sean/SecBugs/blob/ff72d553f75d93e1a0652830c0f74a71b3f19c46/CVEs/CVE-2023-27363/poc.gif",
+   "caption": "alt text",
+   "alt": "alt text",
+   "cases": [
+    "9cae055f-e1d2-4f81-b8a5-1986a68cdd84"
+   ],
+   "pages": [
+    "https://github.com/j00sean/SecBugs/tree/ff72d553f75d93e1a0652830c0f74a71b3f19c46/CVEs/CVE-2023-27363"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://www.tarlogic.com/wp-content/uploads/2023/05/foxit-reader-CVE-2023-27363-.webp",
+   "caption": "The vulnerability CVE-2023-27363 was initially reported by the researcher Andrea Micalizzi",
+   "alt": "The vulnerability CVE-2023-27363 was initially reported by the researcher Andrea Micalizzi",
+   "cases": [
+    "9cae055f-e1d2-4f81-b8a5-1986a68cdd84"
+   ],
+   "pages": [
+    "https://www.tarlogic.com/blog/cve-2023-27363-foxit-reader/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 58668
+   }
+  },
+  {
+   "url": "https://raw.githubusercontent.com/j00sean/SecBugs/main/CVEs/CVE-2023-27363/poc.gif",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "9cae055f-e1d2-4f81-b8a5-1986a68cdd84"
+   ],
+   "pages": [
+    "https://www.tarlogic.com/blog/cve-2023-27363-foxit-reader/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/gif",
+    "bytes": 1264704
+   }
+  },
+  {
+   "url": "https://research.checkpoint.com/wp-content/uploads/2023/04/Rorschach-1059x529-1.jpg",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "0e9e6c63-1350-48c4-9fa1-7ccb235edc68"
+   ],
+   "pages": [
+    "https://research.checkpoint.com/2023/rorschach-a-new-sophisticated-and-fast-ransomware/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 159709
+   }
+  },
+  {
+   "url": "https://research.checkpoint.com/wp-content/uploads/2023/04/Picture3.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "0e9e6c63-1350-48c4-9fa1-7ccb235edc68"
+   ],
+   "pages": [
+    "https://research.checkpoint.com/2023/rorschach-a-new-sophisticated-and-fast-ransomware/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 80066
+   }
+  },
+  {
+   "url": "https://research.checkpoint.com/wp-content/uploads/2023/04/Picture4.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "0e9e6c63-1350-48c4-9fa1-7ccb235edc68"
+   ],
+   "pages": [
+    "https://research.checkpoint.com/2023/rorschach-a-new-sophisticated-and-fast-ransomware/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 208576
+   }
+  },
+  {
+   "url": "https://research.checkpoint.com/wp-content/uploads/2023/04/Picture5.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "0e9e6c63-1350-48c4-9fa1-7ccb235edc68"
+   ],
+   "pages": [
+    "https://research.checkpoint.com/2023/rorschach-a-new-sophisticated-and-fast-ransomware/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 138507
+   }
+  },
+  {
+   "url": "https://research.checkpoint.com/wp-content/uploads/2023/04/Picture6.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "0e9e6c63-1350-48c4-9fa1-7ccb235edc68"
+   ],
+   "pages": [
+    "https://research.checkpoint.com/2023/rorschach-a-new-sophisticated-and-fast-ransomware/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 140941
+   }
+  },
+  {
+   "url": "https://research.checkpoint.com/wp-content/uploads/2023/04/image5.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "0e9e6c63-1350-48c4-9fa1-7ccb235edc68"
+   ],
+   "pages": [
+    "https://research.checkpoint.com/2023/rorschach-a-new-sophisticated-and-fast-ransomware/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 466400
+   }
+  },
+  {
+   "url": "https://research.checkpoint.com/wp-content/uploads/2023/04/Picture8.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "0e9e6c63-1350-48c4-9fa1-7ccb235edc68"
+   ],
+   "pages": [
+    "https://research.checkpoint.com/2023/rorschach-a-new-sophisticated-and-fast-ransomware/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 180434
+   }
+  },
+  {
+   "url": "https://research.checkpoint.com/wp-content/uploads/2023/04/image7.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "0e9e6c63-1350-48c4-9fa1-7ccb235edc68"
+   ],
+   "pages": [
+    "https://research.checkpoint.com/2023/rorschach-a-new-sophisticated-and-fast-ransomware/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 535022
+   }
+  },
+  {
+   "url": "https://www.crowdstrike.com/content/dam/crowdstrike/www/en-us/wp/2023/03/Generic_Blogs_Intel_Alert_Adversary_1.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "63f3605b-979f-48c2-b7cc-7f90523fed88"
+   ],
+   "pages": [
+    "https://www.crowdstrike.com/blog/crowdstrike-detects-and-prevents-active-intrusion-campaign-targeting-3cxdesktopapp-customers/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 286215
+   }
+  },
+  {
+   "url": "https://play.vidyard.com/uTjAZGHEuZnPioHJ1HZQJU.jpg",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "63f3605b-979f-48c2-b7cc-7f90523fed88"
+   ],
+   "pages": [
+    "https://www.crowdstrike.com/blog/crowdstrike-detects-and-prevents-active-intrusion-campaign-targeting-3cxdesktopapp-customers/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 33683
+   }
+  },
+  {
+   "url": "https://www.crowdstrike.com/content/dam/crowdstrike/www/en-us/wp/2023/03/image1-1.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "63f3605b-979f-48c2-b7cc-7f90523fed88"
+   ],
+   "pages": [
+    "https://www.crowdstrike.com/blog/crowdstrike-detects-and-prevents-active-intrusion-campaign-targeting-3cxdesktopapp-customers/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 110269
+   }
+  },
+  {
+   "url": "https://www.crowdstrike.com/content/dam/crowdstrike/www/en-us/wp/2023/03/Screenshot-2023-03-29-at-1.41.47-PM.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "63f3605b-979f-48c2-b7cc-7f90523fed88"
+   ],
+   "pages": [
+    "https://www.crowdstrike.com/blog/crowdstrike-detects-and-prevents-active-intrusion-campaign-targeting-3cxdesktopapp-customers/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 128922
+   }
+  },
+  {
+   "url": "https://www.microsoft.com/en-us/security/blog/wp-content/uploads/2025/05/Identity-attacks-featured.webp",
+   "caption": "A man and two women standing in front of a wall",
+   "alt": "A man and two women standing in front of a wall",
+   "cases": [
+    "58d8341a-5849-44cd-8ac8-8b020413a31b"
+   ],
+   "pages": [
+    "https://www.microsoft.com/en-us/security/blog/2023/04/18/nation-state-threat-actor-mint-sandstorm-refines-tradecraft-to-attack-high-value-targets/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 113496
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2F8002b6ea72794ba599979703df5cd63e?width=4000&height=10000&format=webp&quality=85",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "de1bd0b6-6d59-417c-86d9-a44114aede3b"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/critical-vulnerabilities-in-papercut-print-management-software"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2F19beca88f59343baaca001cd2d9b731e?width=4000&height=10000&format=webp&quality=85",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "de1bd0b6-6d59-417c-86d9-a44114aede3b"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/critical-vulnerabilities-in-papercut-print-management-software"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2F0c938687e610455db758c4a65f1de7d4?width=4000&height=10000&format=webp&quality=85",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "de1bd0b6-6d59-417c-86d9-a44114aede3b"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/critical-vulnerabilities-in-papercut-print-management-software"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2F62fa18a7ce534983b38885be280b54d4?width=4000&height=10000&format=webp&quality=85",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "de1bd0b6-6d59-417c-86d9-a44114aede3b"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/critical-vulnerabilities-in-papercut-print-management-software"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2F0dab5c35c48a4e1abf884974bbea8354?width=4000&height=10000&format=webp&quality=85",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "de1bd0b6-6d59-417c-86d9-a44114aede3b"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/critical-vulnerabilities-in-papercut-print-management-software"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2F8b899048902e4510aaa1664578d1aae7?width=4000&height=10000&format=webp&quality=85",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "de1bd0b6-6d59-417c-86d9-a44114aede3b"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/critical-vulnerabilities-in-papercut-print-management-software"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2F39c2580f5be7442187f18446a3cad1eb?width=4000&height=10000&format=webp&quality=85",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "de1bd0b6-6d59-417c-86d9-a44114aede3b"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/critical-vulnerabilities-in-papercut-print-management-software"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2Fff3fd22153f74c39977a2656043205ff?width=4000&height=10000&format=webp&quality=85",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "de1bd0b6-6d59-417c-86d9-a44114aede3b"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/critical-vulnerabilities-in-papercut-print-management-software"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://www.connectwise.com/link/b76ca7b3b1324faa9a7173caef1ab5e0.aspx",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "44d7af7e-88e6-4490-be11-55f7ff4d9fc1",
+    "4c198a60-7d05-4daf-8bf7-4136fb6f5c62"
+   ],
+   "pages": [
+    "https://www.connectwise.com/company/trust/security-bulletins/connectwise-screenconnect-23.9.8"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 52965
+   }
+  },
+  {
+   "url": "https://www.connectwise.com/link/65c9438c035e42919ac09f3c22fd4064.aspx",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "44d7af7e-88e6-4490-be11-55f7ff4d9fc1",
+    "4c198a60-7d05-4daf-8bf7-4136fb6f5c62"
+   ],
+   "pages": [
+    "https://www.connectwise.com/company/trust/security-bulletins/connectwise-screenconnect-23.9.8"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 47512
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2Fcf4a84860e8743a69e339a2f31461a58?width=4000&height=10000&format=webp&quality=85",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "44d7af7e-88e6-4490-be11-55f7ff4d9fc1",
+    "4c198a60-7d05-4daf-8bf7-4136fb6f5c62"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/a-catastrophe-for-control-understanding-the-screenconnect-authentication-bypass"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2Fef5d43d635634915ad8d9a91b07bfb95?width=4000&height=10000&format=webp&quality=85",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "44d7af7e-88e6-4490-be11-55f7ff4d9fc1",
+    "4c198a60-7d05-4daf-8bf7-4136fb6f5c62"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/a-catastrophe-for-control-understanding-the-screenconnect-authentication-bypass"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2F9ad1fb776c2643028054b24941888e5a?width=4000&height=10000&format=webp&quality=85",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "44d7af7e-88e6-4490-be11-55f7ff4d9fc1",
+    "4c198a60-7d05-4daf-8bf7-4136fb6f5c62"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/a-catastrophe-for-control-understanding-the-screenconnect-authentication-bypass"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2F93a8742ee9274dc5be3afc50d326b4ed?width=4000&height=10000&format=webp&quality=85",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "44d7af7e-88e6-4490-be11-55f7ff4d9fc1",
+    "4c198a60-7d05-4daf-8bf7-4136fb6f5c62"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/a-catastrophe-for-control-understanding-the-screenconnect-authentication-bypass"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://cdn.builder.io/api/v1/image/assets%2F3eb6f92aedf74f109c7b4b0897ec39a8%2F8f9f525a8697412ea5c010df25c8b32f?width=4000&height=10000&format=webp&quality=85",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "44d7af7e-88e6-4490-be11-55f7ff4d9fc1",
+    "4c198a60-7d05-4daf-8bf7-4136fb6f5c62"
+   ],
+   "pages": [
+    "https://www.huntress.com/blog/a-catastrophe-for-control-understanding-the-screenconnect-authentication-bypass"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": null
+   }
+  },
+  {
+   "url": "https://cyber.wtf/images/posts/2023/12/ps_obfuscated.png",
+   "caption": "Figure 1: Eek. An obfuscated mess that goes on like this for a couple thousand lines",
+   "alt": "obfuscated mess",
+   "cases": [
+    "6f6afac3-8e7a-4e4b-9588-2608ffe08f82"
+   ],
+   "pages": [
+    "https://cyber.wtf/2023/12/06/the-csharp-streamer-rat/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 159036
+   }
+  },
+  {
+   "url": "https://www.nextron-systems.com/wp-content/uploads/2024/03/k1-1.png",
+   "caption": "k1",
+   "alt": "",
+   "cases": [
+    "fe9e8ba9-4419-41e6-a574-bd9f7b3af961",
+    "c9b86500-1ec2-4de6-9120-d744c8fb5caf"
+   ],
+   "pages": [
+    "https://www.nextron-systems.com/2024/03/22/unveiling-kamikakabot-malware-analysis/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 117806
+   }
+  },
+  {
+   "url": "https://www.nextron-systems.com/wp-content/uploads/2024/03/k2-1.png",
+   "caption": "ka2",
+   "alt": "",
+   "cases": [
+    "fe9e8ba9-4419-41e6-a574-bd9f7b3af961",
+    "c9b86500-1ec2-4de6-9120-d744c8fb5caf"
+   ],
+   "pages": [
+    "https://www.nextron-systems.com/2024/03/22/unveiling-kamikakabot-malware-analysis/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 99029
+   }
+  },
+  {
+   "url": "https://www.nextron-systems.com/wp-content/uploads/2024/03/k3.png",
+   "caption": "k3",
+   "alt": "",
+   "cases": [
+    "fe9e8ba9-4419-41e6-a574-bd9f7b3af961",
+    "c9b86500-1ec2-4de6-9120-d744c8fb5caf"
+   ],
+   "pages": [
+    "https://www.nextron-systems.com/2024/03/22/unveiling-kamikakabot-malware-analysis/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 237803
+   }
+  },
+  {
+   "url": "https://www.nextron-systems.com/wp-content/uploads/2024/03/k4-1.png",
+   "caption": "kk4",
+   "alt": "",
+   "cases": [
+    "fe9e8ba9-4419-41e6-a574-bd9f7b3af961",
+    "c9b86500-1ec2-4de6-9120-d744c8fb5caf"
+   ],
+   "pages": [
+    "https://www.nextron-systems.com/2024/03/22/unveiling-kamikakabot-malware-analysis/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 190213
+   }
+  },
+  {
+   "url": "https://www.nextron-systems.com/wp-content/uploads/2024/03/k5-1.png",
+   "caption": "kk5",
+   "alt": "",
+   "cases": [
+    "fe9e8ba9-4419-41e6-a574-bd9f7b3af961",
+    "c9b86500-1ec2-4de6-9120-d744c8fb5caf"
+   ],
+   "pages": [
+    "https://www.nextron-systems.com/2024/03/22/unveiling-kamikakabot-malware-analysis/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 178475
+   }
+  },
+  {
+   "url": "https://www.nextron-systems.com/wp-content/uploads/2024/03/k6-1.png",
+   "caption": "kk6",
+   "alt": "",
+   "cases": [
+    "fe9e8ba9-4419-41e6-a574-bd9f7b3af961",
+    "c9b86500-1ec2-4de6-9120-d744c8fb5caf"
+   ],
+   "pages": [
+    "https://www.nextron-systems.com/2024/03/22/unveiling-kamikakabot-malware-analysis/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 108684
+   }
+  },
+  {
+   "url": "https://www.nextron-systems.com/wp-content/uploads/2024/03/k7-1.png",
+   "caption": "kk7",
+   "alt": "",
+   "cases": [
+    "fe9e8ba9-4419-41e6-a574-bd9f7b3af961",
+    "c9b86500-1ec2-4de6-9120-d744c8fb5caf"
+   ],
+   "pages": [
+    "https://www.nextron-systems.com/2024/03/22/unveiling-kamikakabot-malware-analysis/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 92113
+   }
+  },
+  {
+   "url": "https://www.nextron-systems.com/wp-content/uploads/2024/03/k8-1.png",
+   "caption": "kk8",
+   "alt": "",
+   "cases": [
+    "fe9e8ba9-4419-41e6-a574-bd9f7b3af961",
+    "c9b86500-1ec2-4de6-9120-d744c8fb5caf"
+   ],
+   "pages": [
+    "https://www.nextron-systems.com/2024/03/22/unveiling-kamikakabot-malware-analysis/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 445328
+   }
+  },
+  {
+   "url": "https://research.checkpoint.com/wp-content/uploads/2025/04/pixelcut-export-2-1.jpg",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "5a7132c0-86db-4e6b-95c0-f0e9d7f461aa"
+   ],
+   "pages": [
+    "https://research.checkpoint.com/2025/cve-2025-24054-ntlm-exploit-in-the-wild/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 647672
+   }
+  },
+  {
+   "url": "https://research.checkpoint.com/wp-content/uploads/2025/04/img_pcapv2.png",
+   "caption": "Figure 1 \u2014 CVE-2025-24054, Exploit PCAP.",
+   "alt": "",
+   "cases": [
+    "5a7132c0-86db-4e6b-95c0-f0e9d7f461aa"
+   ],
+   "pages": [
+    "https://research.checkpoint.com/2025/cve-2025-24054-ntlm-exploit-in-the-wild/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 26044
+   }
+  },
+  {
+   "url": "https://research.checkpoint.com/wp-content/uploads/2025/04/img_pcapv21-Copy.png",
+   "caption": "Figure 2 \u2014 PCAP NTLMv2-SSP Hash.",
+   "alt": "",
+   "cases": [
+    "5a7132c0-86db-4e6b-95c0-f0e9d7f461aa"
+   ],
+   "pages": [
+    "https://research.checkpoint.com/2025/cve-2025-24054-ntlm-exploit-in-the-wild/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 9420
+   }
+  },
+  {
+   "url": "https://research.checkpoint.com/wp-content/uploads/2025/04/img_email.png",
+   "caption": "Figure 3 \u2014 Email campaign.",
+   "alt": "",
+   "cases": [
+    "5a7132c0-86db-4e6b-95c0-f0e9d7f461aa"
+   ],
+   "pages": [
+    "https://research.checkpoint.com/2025/cve-2025-24054-ntlm-exploit-in-the-wild/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 5444
+   }
+  },
+  {
+   "url": "https://research.checkpoint.com/wp-content/uploads/2025/04/img_cmp2_eml.png",
+   "caption": "Figure 4 \u2014 Unzipped Exploit file.",
+   "alt": "",
+   "cases": [
+    "5a7132c0-86db-4e6b-95c0-f0e9d7f461aa"
+   ],
+   "pages": [
+    "https://research.checkpoint.com/2025/cve-2025-24054-ntlm-exploit-in-the-wild/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 36790
+   }
+  },
+  {
+   "url": "https://research.checkpoint.com/wp-content/uploads/2022/10/popup-side-image.jpg",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "5a7132c0-86db-4e6b-95c0-f0e9d7f461aa"
+   ],
+   "pages": [
+    "https://research.checkpoint.com/2025/cve-2025-24054-ntlm-exploit-in-the-wild/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 298884
+   }
+  },
+  {
+   "url": "https://www.crushftp.com/crush11wiki/images/out.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "459628e3-1b00-4e9b-9e5b-7da8961aea35"
+   ],
+   "pages": [
+    "https://www.crushftp.com/crush11wiki/Wiki.jsp?page=Update"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 23898
+   }
+  },
+  {
+   "url": "https://www.crushftp.com/crush11wiki/attach/Update/minor_update.jpg",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "459628e3-1b00-4e9b-9e5b-7da8961aea35"
+   ],
+   "pages": [
+    "https://www.crushftp.com/crush11wiki/Wiki.jsp?page=Update"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 23898
+   }
+  },
+  {
+   "url": "https://resources.reliaquest.com/image/upload/c_limit,w_1000,h_1000,f_webp,q_auto/v1745422746/sap-netweaver-vulnerability-figure1_cujsdi.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "69dea60b-2deb-4c9e-a685-ad542f4367f9"
+   ],
+   "pages": [
+    "https://reliaquest.com/blog/threat-spotlight-reliaquest-uncovers-vulnerability-behind-sap-netweaver-compromise/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 16456
+   }
+  },
+  {
+   "url": "https://resources.reliaquest.com/image/upload/c_limit,w_1000,h_1000,f_webp,q_auto/v1745355137/sap-exploit-figure2_nzkgpz.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "69dea60b-2deb-4c9e-a685-ad542f4367f9"
+   ],
+   "pages": [
+    "https://reliaquest.com/blog/threat-spotlight-reliaquest-uncovers-vulnerability-behind-sap-netweaver-compromise/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 28816
+   }
+  },
+  {
+   "url": "https://resources.reliaquest.com/image/upload/c_limit,w_1000,h_1000,f_webp,q_auto/v1745355137/sap-exploit-figure3_pxzkhg.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "69dea60b-2deb-4c9e-a685-ad542f4367f9"
+   ],
+   "pages": [
+    "https://reliaquest.com/blog/threat-spotlight-reliaquest-uncovers-vulnerability-behind-sap-netweaver-compromise/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 12538
+   }
+  },
+  {
+   "url": "https://resources.reliaquest.com/image/upload/c_limit,w_1000,h_1000,f_webp,q_auto/v1745355137/sap-exploit-figure4_ppfydy.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "69dea60b-2deb-4c9e-a685-ad542f4367f9"
+   ],
+   "pages": [
+    "https://reliaquest.com/blog/threat-spotlight-reliaquest-uncovers-vulnerability-behind-sap-netweaver-compromise/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 11354
+   }
+  },
+  {
+   "url": "https://resources.reliaquest.com/image/upload/c_limit,w_1000,h_1000,f_webp,q_auto/v1745355137/sap-exploit-figure5_nojydt.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "69dea60b-2deb-4c9e-a685-ad542f4367f9"
+   ],
+   "pages": [
+    "https://reliaquest.com/blog/threat-spotlight-reliaquest-uncovers-vulnerability-behind-sap-netweaver-compromise/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 23942
+   }
+  },
+  {
+   "url": "https://resources.reliaquest.com/image/upload/c_limit,w_1000,h_1000,f_webp,q_auto/v1745356374/sap-exploit-figure6-higherquality_zxixd3.png",
+   "caption": "",
+   "alt": "",
+   "cases": [
+    "69dea60b-2deb-4c9e-a685-ad542f4367f9"
+   ],
+   "pages": [
+    "https://reliaquest.com/blog/threat-spotlight-reliaquest-uncovers-vulnerability-behind-sap-netweaver-compromise/"
+   ],
+   "size": {
+    "status": 200,
+    "content_type": "image/webp",
+    "bytes": 26880
+   }
+  }
+ ]
+}
