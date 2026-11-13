@@ -10352,3 +10352,36 @@ make them one; the conflict is expected and is resolved then, tests first.
 
 **The run:** not started. The tunnel answers, but the Spark has another lab user's model loaded, so it is not free
 (the rule: nothing starts while someone else is on it).
+
+## 2026-11-13 (evening) — Change 56, step 2, part 1 passes: two cases with the saved readings, CITABLE, nothing refused, every technical reading placed and in the prompts
+
+**Run:** 18:39–18:46 EST (6.5 min), started after the Spark was free on two checks 60 s apart.
+- Harness `main` at `5cb1a88`; B's code `change56-image-reading` at `247b1cd` through `--code`.
+- The readings file is recorded in the config: `image_readings_gate86_final.jsonl`, SHA-256 `d8df4a82caab08d3…`.
+- Rows: `eval/results/c56_livecheck.jsonl`. Only qwen3-coder was asked.
+
+**The plan's four criteria (fixed in `dbcd06a`):**
+1. `summarise`: **CITABLE**. Every gate passes: 0 failed calls, 0 errors, nothing cut at the limit.
+2. **No refused prompt.** The largest prompt is 16,374 tokens, the NetWire attack-vector step; the ceiling is 30,000.
+3. **Placed = technical on every page:** NetWire 8 of 8 on its Unit 42 page (its Fortinet page has none);
+   ScreenConnect 8 of 8.
+4. **In the prompts.** Offline: 16 of 16 (entry above). In the run, descriptive, against the same cases' text-only
+   reference rows (`c62pkg_B-c62.jsonl`):
+
+| Case | attack vector (tokens) | analysis (tokens) | characters added |
+|---|---|---|---|
+| NetWire `1d218616` | 13,198 → 16,374 | 13,912 → 15,405 | 6,103 |
+| ScreenConnect `05164d17` | 10,800 → 13,761 | 10,059 → 12,427 | 7,139 |
+
+**Seen, not judged (two cases are anecdotes; the session measures):**
+- **The PoC stage ran in both cases** (one call each); it had made no call in the reference rows. Of the 8 readings
+  in each case, 5 reached it (`reached_poc`): the readings gave it code to analyse.
+- **NetWire was regenerated** (coverage, trigger `patterns`): 7 calls against 4. ScreenConnect was not regenerated.
+- **Time:** 217 s against 125 s (NetWire, with the regeneration) and 171 s against 114 s. Each step's prompt is
+  larger, and the PoC stage adds a call. `[UNMEASURED]` The session will be longer than the last one; its length is
+  read from the session itself.
+- **Rules:** 4 (reference 4) and 5 (reference 3); all run (S1r 2 of 2). The log source is not exact in either case,
+  as in the reference rows (`process_creation` against `registry_add` and `file_event`).
+
+**Next:** part 2, the DarkGate report through the app with live reading (descriptive). It needs the Spark free; it
+loads qwen3.6 beside qwen3-coder.
