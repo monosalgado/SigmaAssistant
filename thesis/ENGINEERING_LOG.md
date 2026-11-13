@@ -10130,3 +10130,27 @@ saved pages; no network): the 86 gate cases (tuning 42 + confirmation set 2 44, 
 
 **Next:** the user's OK on the download (245 images, about 45.5 MB plus at most 25 of unknown size, from 39 sites,
 into the gitignored `eval/image_snapshots/`; the manifest `eval/image_manifest.jsonl` committed).
+
+## 2026-11-13 — Change 56: the gate set's images downloaded once (the user: "we will know like from which report are each image ? if yes, download them"); 249 saved
+
+**First, the user's question:** each image's report. The list already had, for each image, its cases and the report
+pages it was found on. The download manifest now carries both (`eval/list_images.py`, `d1af05c` on the branch,
+tests first). The images and the manifest go to the main checkout (`--root`), so they outlive the branch's checkout.
+`eval/image_snapshots/` is gitignored on `main` too (`567b8dc`).
+
+**The download** (one request at a time, each image once; `eval/image_manifest.jsonl`, committed):
+
+| status | images |
+|---|---|
+| saved | **249** (47,439,810 bytes; the largest 2.04 MB) |
+| not an image type (a web page) | 6 |
+| HTTP 404 | 2 |
+
+- 249, not the size check's 245: some servers answer a header request with a web page and the image itself with
+  an image.
+- All 249 files on disk match the manifest's SHA-256.
+- Every line names its cases and its report pages.
+- 71 of the 86 cases have at least one saved image. 4 more have images, but none usable.
+
+**Next:** the reading pass on the Spark, `qwen3.6:latest` with thinking off, both models loaded, one request at a
+time. Its length is not known yet: the first images read give the rate.
