@@ -369,6 +369,13 @@ It substitutes only the **sources of non-determinism**, each at its boundary:
 2. **PoC GitHub fetches** (since Change 17) → `poc_snapshots_instead_of_network` does the
    same inside `stage_poc_analysis`; an unknown URL is a counted miss, never a live fetch.
 3. **Live web search** → `web_enrichment_disabled` stubs `client.web_search`.
+4. **Image reading** (Change 56; added 2026-11-13, the code still on its branch) → the saved readings
+   (`eval/read_images.py`: one pass, each reading kept with the model, its digest and the prompt version) are put on
+   the page reader as its replay reader, in the `--code` worker too (`--image-readings`). Without the option no image
+   is read, whatever the app's setting. No image request is sent during a run.
+   `[DESIGN]` Unlike a missing page (below), **a missing reading stops the run**: a page gap is a failed fetch the
+   pipeline already handles, while an image left unread without notice would change the B version's input and
+   nothing would show it. The run also starts only if the code confirms which readings file it replays.
 
 Both restore in a `finally` block; pinned by
 `test_requests_restored_even_when_the_body_raises`.

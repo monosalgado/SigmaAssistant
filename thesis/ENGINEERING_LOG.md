@@ -10238,3 +10238,51 @@ gives no rate for the whole set (10 drawn of 79).
 - Step 2, the live check: 2 cases with the saved readings (`summarise` CITABLE, readings in the prompts, no refused
   prompt); one URL of the user's choice through the app with live reading (descriptive).
 - Then the session.
+
+## 2026-11-13 — Change 56, harness side: the saved image readings reach the `--code` worker (the user: "Yes, build it")
+
+**Why:** both versions of a session run as `--code` checkouts (the session script, as in Change 62's session). Before
+this, the readings had no way into the worker, so B would have read no image.
+
+**What, on `main`** (tests first: 8 new in `tests/test_old_code.py`, all failing before the code):
+- `eval/run_eval.py`:
+  - `--image-readings FILE`, passed to the `--code` worker; the file and its SHA-256 are recorded in every row's
+    config (`image_readings`).
+  - `check_image_readings`: a run asked to replay readings starts only if the code says it replays that file (the
+    worker's start-up answer). This checkout's own pipeline reads no image, so without `--code` the option stops at
+    start.
+  - `image_reading` added to the row's diagnosis fields: what each page's images gave, and which readings the PoC
+    stage analysed.
+  - A missing reading (`eval.old_code.MissingImageReading`) stops the run as an exception, so the case is not
+    written.
+- `eval/old_code.py`: `worker_command` (the worker's command, with `--image-readings`). The agent keeps what the
+  worker says it replays and how many readings it holds. A reply marked `missing_image_reading` raises.
+- `eval/old_code_worker.py`: `install_image_readings` puts the code's own `ReplayImageReader` on its page reader.
+  - Without the option, the reader is set to none, so the eval never reads an image live, whatever `IMAGE_READING`
+    says.
+  - Code older than Change 56 given readings stops at start.
+  - `handle` marks a reading the file lacks.
+
+`[DESIGN]` **Why an exception, not a failed call:** `run_resilient` relaunches a run stopped at a failed call, up to 5
+times. A missing reading would stop each relaunch at the same image, so it ends the run (status 1) instead.
+
+**What runs in the worker is today's client** (as for every `--code` run). The branch's client differs only for a
+request that carries an image (the vision model, the allowance, thinking off). A replay sends none, so its text
+requests are the same. The branch's code imports only names `main`'s client has (checked by `grep`).
+
+**Checked with real workers** (start-up only, no model call; the main checkout's vector store opened as in any run):
+- the branch at `247b1cd` with `eval/results/image_readings_gate86_final.jsonl`: started and confirmed the file,
+  257 readings;
+- the same code without the option: started, no image read;
+- older code (`SigmaAssistant-arms3/A-main`) given the file: refused at start ("cannot read images").
+
+Suite on `main`: 1,344 pass. CH5 §5 (the evaluation's replaced inputs): item 4 added.
+
+`[DISCLOSE]` **At the merge of Change 56:** the branch's own `eval/run_eval.py` replays readings in this process with
+the code's `MissingImageReading`. `main`'s now does it through the worker with the harness's own. The merge has to
+make them one; the conflict is expected and is resolved then, tests first.
+
+**Next:** step 2, the live check. It needs the VPN and the Spark free, one request at a time:
+- 2 cases with the saved readings on the branch through `--code` (`summarise` CITABLE, readings in the prompts, no
+  refused prompt);
+- one report URL of the user's choice through the app with live reading (descriptive).

@@ -61,6 +61,7 @@ from backend.pipeline.sigma_logsource import _clean, load_logsource_table, on_ta
 from backend.llm_client import thinking_stages  # noqa: E402
 from backend.pipeline.stage_preprocess import PreprocessStage  # noqa: E402
 from backend.telemetry import TELEMETRY, summarise_calls  # noqa: E402
+from eval.old_code import MissingImageReading  # noqa: E402  (Change 56)
 from eval.scorers import score_case  # noqa: E402
 from eval.scope import SCOPES, keep  # noqa: E402
 
@@ -89,6 +90,8 @@ DIAGNOSIS_FIELDS = (
     "review_returned",
     # Change 62: the evidence list given to the rule writer and what became of each item.
     "evidence_list",
+    # Change 56: the article's images, what was read and placed, and which readings the PoC stage analysed.
+    "image_reading",
 )
 
 
@@ -494,7 +497,22 @@ def run_config(agent, args, head_revision=_head_revision) -> dict:
         "code_path": old,
         # Thinking per step (qwen3.6 probe, 2026-10-16): None = not set (nothing about thinking sent).
         "thinking_stages": (sorted(thinking_stages()) if thinking_stages() is not None else None),
+        # Change 56: the saved image readings the run replays (None = images not read).
+        "image_readings": _file_record(getattr(args, "image_readings", None)),
     }
+
+
+def check_image_readings(agent, path) -> None:
+    """Change 56: a run asked to replay image readings starts only if the code that runs says it replays that file
+    (the `--code` worker's hello); never a run that silently reads no image."""
+    if not path:
+        return
+    said = getattr(agent, "image_readings", None)
+    if not hasattr(agent, "image_readings"):
+        raise SystemExit("--image-readings: this checkout's own pipeline reads no image; run the code that reads "
+                         "images with --code")
+    if not said or Path(said).resolve() != Path(path).resolve():
+        raise SystemExit(f"--image-readings: the code says it replays {said!r}, not {str(path)!r}")
 
 
 def run_case(agent, case: dict, config: dict, no_web_enrich: bool,
@@ -524,6 +542,8 @@ def run_case(agent, case: dict, config: dict, no_web_enrich: bool,
                 row["poc_snapshots_missed"] = poc_shim.missed
 
         _record_result(row, result, case["gold"])
+    except MissingImageReading:
+        raise                       # Change 56: a reading that is not saved stops the run (no silent fallback)
     except Exception as exc:
         _record_error(row, exc)
 
@@ -782,6 +802,9 @@ def main() -> None:
     parser.add_argument("--web-snapshots", default=None, metavar="FILE",
                         help="Answer the web stage's searches from this saved file (Change 45; build it with "
                              "eval/build_web_snapshots.py); nothing is sent and rule pages are dropped.")
+    parser.add_argument("--image-readings", default=None, metavar="FILE",
+                        help="Change 56: replay these saved image readings (eval/read_images.py) in the code given "
+                             "with --code; without it no image is read. A reading the file lacks stops the run.")
     parser.add_argument("--arm", default="default",
                         help="Label recorded with every row, for comparing runs.")
     parser.add_argument("--github-manifest", default="eval/github_manifest.jsonl",
@@ -881,11 +904,13 @@ def main() -> None:
         if args.oracle_logsource:
             raise SystemExit("--code runs the old pipeline end to end; it has no review checkpoint")
         from eval.old_code import OldCodeAgent
-        agent = OldCodeAgent(code_path=args.code, no_web_enrich=args.no_web_enrich)
+        agent = OldCodeAgent(code_path=args.code, no_web_enrich=args.no_web_enrich,
+                             image_readings=args.image_readings)
     else:
         # Imported late so --dry-run needs no vector store or API key.
         from backend.agent import SigmaAgent
         agent = SigmaAgent()
+    check_image_readings(agent, args.image_readings)
     client = agent.client
     config = run_config(agent, args)
     print(f"Config: {config}")

@@ -7,6 +7,9 @@ saved pages, taken from the shims `run_case` has installed. The worker's LLM cal
 here as if made here, so the row, the scorer, resuming and stopping at a failed call are the
 harness's own. A worker that dies counts as a failed call: the case is not written and the run
 stops, to be resumed like any other infrastructure failure.
+
+Change 56: with `--image-readings`, the worker replays the saved image readings on the code's own page reader, and
+says so when it starts; without it no image is read. A reading the file lacks stops the run (`MissingImageReading`).
 """
 
 from __future__ import annotations
@@ -25,6 +28,20 @@ _USAGE = ("prompt_tokens", "completion_tokens", "thinking_tokens", "total_tokens
 
 class OldCodeError(Exception):
     """The old pipeline raised; the message is its exception."""
+
+
+class MissingImageReading(Exception):
+    """Change 56: the code asked for an image reading the saved file lacks. It stops the run as an exception, not as a
+    failed call: `run_resilient` relaunches a failed call, and a relaunch would stop at the same image."""
+
+
+def worker_command(code_path, no_web_enrich: bool, image_readings=None) -> list:
+    cmd = [sys.executable, str(HARNESS / "eval" / "old_code_worker.py"), "--code", str(code_path)]
+    if no_web_enrich:
+        cmd.append("--no-web-enrich")
+    if image_readings:
+        cmd += ["--image-readings", str(Path(image_readings).resolve())]
+    return cmd
 
 
 def replay_calls(calls: list) -> None:
@@ -46,10 +63,8 @@ class WorkerTransport:
     """The worker process: one JSON line out per case, one back. `ask` returns None if the
     worker has died."""
 
-    def __init__(self, code_path: str, no_web_enrich: bool):
-        cmd = [sys.executable, str(HARNESS / "eval" / "old_code_worker.py"), "--code", str(code_path)]
-        if no_web_enrich:
-            cmd.append("--no-web-enrich")
+    def __init__(self, code_path: str, no_web_enrich: bool, image_readings=None):
+        cmd = worker_command(code_path, no_web_enrich, image_readings)
         env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
         self._proc = subprocess.Popen(cmd, cwd=HARNESS, env=env, stdin=subprocess.PIPE,
                                       stdout=subprocess.PIPE, text=True)
@@ -104,6 +119,8 @@ class _Orchestrator:
             if hasattr(shim, "served"):
                 shim.served += reply.get(served, 0)
                 shim.missed += reply.get(missed, 0)
+        if reply.get("missing_image_reading"):
+            raise MissingImageReading(reply.get("error"))
         if not reply.get("ok"):
             raise OldCodeError(reply.get("error"))
         return reply["result"]
@@ -111,10 +128,13 @@ class _Orchestrator:
 
 class OldCodeAgent:
     def __init__(self, code_path: str = None, no_web_enrich: bool = True, transport=None,
-                 model_name: str = None):
-        self.transport = transport or WorkerTransport(code_path, no_web_enrich)
+                 model_name: str = None, image_readings=None):
+        self.transport = transport or WorkerTransport(code_path, no_web_enrich, image_readings)
         hello = getattr(self.transport, "hello", None) or {}
         model = model_name or hello.get("model", "")
         self.code_revision = hello.get("code", "")
+        # Change 56: the readings file the worker says it replays, and how many readings it holds (None: no image read).
+        self.image_readings = hello.get("image_readings")
+        self.image_readings_count = hello.get("image_readings_count")
         self.client = _Client(hello.get("backend", "OldCode"), model)
         self.orchestrator = _Orchestrator(self.transport, model)

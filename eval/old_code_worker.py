@@ -17,9 +17,13 @@ What is today's here, and why (the rest is the old code, unchanged):
 - **Routing:** the harness's input is bare URLs, which today's code sends straight to rule
   generation (Change 8). The old code asked the chat classifier first and sent about half of
   such inputs to chat (defect 8, measured); here they go to rule generation, as today.
+- **Image readings (Change 56):** with `--image-readings FILE` the code's own replay reader
+  (`backend.pipeline.images.ReplayImageReader`, the code's, not today's) is put on its page reader; without it the
+  page reader reads no image, whatever the app's `IMAGE_READING` setting says. Code that cannot read images and is
+  given a file stops at start. The reply marks a reading the file lacks, and the harness stops the run.
 Each call is attributed to the old stage that made it (the old code had no stage labels).
 
-Usage (by eval/old_code.py): old_code_worker.py --code <checkout> [--no-web-enrich]
+Usage (by eval/old_code.py): old_code_worker.py --code <checkout> [--no-web-enrich] [--image-readings FILE]
 """
 
 from __future__ import annotations
@@ -86,8 +90,9 @@ class PocSnapshotRequests:
 
 # --- one case -----------------------------------------------------------------------------
 
-def handle(request: dict, orchestrator, preprocess_module, poc_module) -> dict:
-    """Run one case on the saved pages; return the result and every LLM call it made."""
+def handle(request: dict, orchestrator, preprocess_module, poc_module, missing_reading: tuple = ()) -> dict:
+    """Run one case on the saved pages; return the result and every LLM call it made. `missing_reading`: the code's
+    exception for an image reading the saved file lacks (Change 56), marked in the reply so the harness stops."""
     from backend.telemetry import TELEMETRY
 
     TELEMETRY.reset()
@@ -98,6 +103,8 @@ def handle(request: dict, orchestrator, preprocess_module, poc_module) -> dict:
         result = orchestrator.run_sync(description=request["description"])
         reply = {"ok": True, "result": {"rule": result.get("rule", ""),
                                         "pipeline_metadata": result.get("pipeline_metadata")}}
+    except missing_reading as exc:
+        reply = {"ok": False, "result": None, "missing_image_reading": True, "error": f"{type(exc).__name__}: {exc}"}
     except Exception as exc:
         reply = {"ok": False, "result": None, "error": f"{type(exc).__name__}: {exc}",
                  "traceback": traceback.format_exc()[-1500:]}
@@ -115,6 +122,31 @@ def serve(requests_in, replies_out, handler) -> None:
             replies_out.flush()
 
 
+# --- the saved image readings (Change 56) ---------------------------------------------------
+
+def _images_module():
+    import importlib
+    return importlib.import_module("backend.pipeline.images")      # the code's own module
+
+
+def install_image_readings(orchestrator, path, load_images=_images_module) -> tuple:
+    """Put the saved readings (`path`) on the code's page reader, or no reader at all (None). Returns (the exceptions
+    that mean a reading is missing, what the worker's hello records)."""
+    stage = getattr(orchestrator, "preprocess", None)
+    reads_images = stage is not None and hasattr(stage, "image_reader")
+    if not path:
+        if reads_images:
+            stage.image_reader = None        # the evaluation never reads an image live
+        return (), {"image_readings": None}
+    if not reads_images:
+        raise SystemExit("--image-readings: this code's page reader cannot read images (older than Change 56)")
+    images = load_images()
+    reader = images.ReplayImageReader(path)
+    stage.image_reader = reader
+    return (images.MissingImageReading,), {"image_readings": str(Path(path).resolve()),
+                                           "image_readings_count": len(reader.readings)}
+
+
 # --- start-up -----------------------------------------------------------------------------
 
 def _load_as(name: str, path: Path):
@@ -125,7 +157,7 @@ def _load_as(name: str, path: Path):
     return module
 
 
-def _start(code: Path, no_web_enrich: bool):
+def _start(code: Path, no_web_enrich: bool, image_readings: Path = None):
     """Import the old pipeline with today's client and call recording; return what `handle`
     needs and what the harness records about the run."""
     if str(HARNESS) in [str(Path(p).resolve()) for p in sys.path if p]:
@@ -158,24 +190,27 @@ def _start(code: Path, no_web_enrich: bool):
                 with stage_scope(_name):
                     return _call(*args, **kwargs)
             stage.llm_call = labelled
+    missing_reading, readings = install_image_readings(orchestrator, image_readings)
     revision = subprocess.run(["git", "-C", str(code), "rev-parse", "--short", "HEAD"],
                               capture_output=True, text=True).stdout.strip()
     hello = {"ready": True, "code": revision, "backend": type(agent.client).__name__,
-             "model": getattr(agent.client, "model_name", "")}
-    return orchestrator, preprocess_module, poc_module, hello
+             "model": getattr(agent.client, "model_name", ""), **readings}
+    return orchestrator, preprocess_module, poc_module, hello, missing_reading
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--code", required=True, type=Path)
     parser.add_argument("--no-web-enrich", action="store_true")
+    parser.add_argument("--image-readings", type=Path, default=None)
     args = parser.parse_args()
     replies = os.fdopen(os.dup(1), "w", buffering=1)
     sys.stdout = sys.stderr  # the old code's prints stay out of the replies
-    orchestrator, preprocess_module, poc_module, hello = _start(args.code, args.no_web_enrich)
+    orchestrator, preprocess_module, poc_module, hello, missing = _start(args.code, args.no_web_enrich,
+                                                                         args.image_readings)
     replies.write(json.dumps(hello) + "\n")
     replies.flush()
-    serve(sys.stdin, replies, lambda request: handle(request, orchestrator, preprocess_module, poc_module))
+    serve(sys.stdin, replies, lambda request: handle(request, orchestrator, preprocess_module, poc_module, missing))
 
 
 if __name__ == "__main__":

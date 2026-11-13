@@ -218,3 +218,117 @@ def test_todays_code_records_its_own_commit():
     agent = type("A", (), {"client": type("C", (), {"model_name": "qwen3-coder:30b"})()})()
     config = run_config(agent, args, head_revision=lambda: "abc1234")
     assert config["code"] == "abc1234" and config["code_path"] is None
+
+
+# --- Change 56: the saved image readings reach the worker -------------------------------
+# Both versions of a session run as `--code` checkouts (the session script), so B's readings have to reach B's worker.
+# The worker installs them on the code's own page reader; a reading the file lacks stops the run; a run asked to
+# replay readings starts only if the code says it replays that file.
+
+class _ImagesModule:
+    """Stands in for Change 56's `backend.pipeline.images` in the code under test."""
+
+    class MissingImageReading(Exception):
+        pass
+
+    class ReplayImageReader:
+        def __init__(self, path):
+            self.path, self.readings = path, {"https://x/1.png": {}, "https://x/2.png": {}}
+
+
+class _PageReader:
+    image_reader = "the live reader the app's settings gave"
+
+
+def _with_stage(stage):
+    orchestrator = type("O", (), {})()
+    orchestrator.preprocess = stage
+    return orchestrator
+
+
+def test_the_worker_is_started_with_the_saved_readings_only_when_asked(tmp_path):
+    from eval.old_code import worker_command
+    plain = worker_command("../c56", True)
+    assert "--image-readings" not in plain and plain[-3:] == ["--code", "../c56", "--no-web-enrich"]
+    asked = worker_command("../c56", True, tmp_path / "r.jsonl")
+    assert asked[asked.index("--image-readings") + 1] == str((tmp_path / "r.jsonl").resolve())
+
+
+def test_the_worker_installs_the_saved_readings_on_the_codes_page_reader(tmp_path):
+    orchestrator = _with_stage(_PageReader())
+    stops, said = old_code_worker.install_image_readings(orchestrator, tmp_path / "r.jsonl", lambda: _ImagesModule)
+    assert isinstance(orchestrator.preprocess.image_reader, _ImagesModule.ReplayImageReader)
+    assert stops == (_ImagesModule.MissingImageReading,)
+    assert said == {"image_readings": str((tmp_path / "r.jsonl").resolve()), "image_readings_count": 2}
+
+
+def test_without_saved_readings_the_worker_reads_no_image_not_even_live():
+    orchestrator = _with_stage(_PageReader())
+    assert old_code_worker.install_image_readings(orchestrator, None, lambda: _ImagesModule) == (
+        (), {"image_readings": None})
+    assert orchestrator.preprocess.image_reader is None
+    older = _with_stage(object())                                    # code older than Change 56: nothing to set
+    assert old_code_worker.install_image_readings(older, None, lambda: _ImagesModule) == ((), {"image_readings": None})
+
+
+def test_saved_readings_for_code_that_cannot_read_images_stop_the_worker_at_start(tmp_path):
+    import pytest
+    with pytest.raises(SystemExit, match="cannot read images"):
+        old_code_worker.install_image_readings(_with_stage(object()), tmp_path / "r.jsonl", lambda: _ImagesModule)
+
+
+def test_the_worker_reports_a_reading_the_file_lacks_as_such():
+    pre, poc = _Module(), _Module()
+    request = {"description": "d", "url_to_path": {}, "poc_url_map": {}}
+    missing = _ImagesModule.MissingImageReading("https://x/3.png")
+    reply = old_code_worker.handle(request, _OldOrchestrator(pre, poc, fail=missing), pre, poc,
+                                   missing_reading=(_ImagesModule.MissingImageReading,))
+    assert reply["ok"] is False and reply["missing_image_reading"] is True and "https://x/3.png" in reply["error"]
+    other = old_code_worker.handle(request, _OldOrchestrator(pre, poc, fail=KeyError("rules")), pre, poc,
+                                   missing_reading=(_ImagesModule.MissingImageReading,))
+    assert other["ok"] is False and "missing_image_reading" not in other          # any other crash: an error row
+
+
+def test_a_missing_reading_stops_the_run_instead_of_writing_a_row():
+    import pytest
+    from eval.old_code import MissingImageReading
+    agent = OldCodeAgent(transport=_Transport([_reply(ok=False, result=None, missing_image_reading=True,
+                                                      error="MissingImageReading: https://x/3.png")]), model_name="m")
+    with pytest.raises(MissingImageReading, match="https://x/3.png"):
+        run_case(agent, _case(), {"arm": "B"}, no_web_enrich=True)
+
+
+def test_the_row_keeps_the_codes_image_record():
+    record = {"pages": [{"url": "https://example.com/a", "found": 2, "read": 2, "technical": 1, "placed": 1}],
+              "images": [], "chars_added": 120, "reached_poc": []}
+    reply = _reply()
+    reply["result"]["pipeline_metadata"]["image_reading"] = record
+    row = run_case(OldCodeAgent(transport=_Transport([reply]), model_name="m"), _case(), {"arm": "B"},
+                   no_web_enrich=True)
+    assert row["pipeline"]["image_reading"] == record
+
+
+def test_a_run_asked_to_replay_readings_starts_only_if_the_code_says_it_replays_that_file(tmp_path):
+    import hashlib
+    from argparse import Namespace
+
+    import pytest
+    from eval.run_eval import check_image_readings, run_config
+    readings, other = tmp_path / "r.jsonl", tmp_path / "other.jsonl"
+    readings.write_text('{"url": "https://x/1.png"}\n')
+    transport = _Transport([])
+    transport.hello = {"image_readings": str(readings.resolve()), "image_readings_count": 1}
+    agent = OldCodeAgent(transport=transport, model_name="m")
+    check_image_readings(agent, readings)                                          # confirmed: starts
+    check_image_readings(OldCodeAgent(transport=_Transport([]), model_name="m"), None)   # none asked, none read
+    with pytest.raises(SystemExit):
+        check_image_readings(agent, other)                                         # a different file
+    with pytest.raises(SystemExit):
+        check_image_readings(OldCodeAgent(transport=_Transport([]), model_name="m"), readings)   # not confirmed
+    direct = type("A", (), {"client": type("C", (), {"model_name": "m"})()})()
+    with pytest.raises(SystemExit, match="--code"):
+        check_image_readings(direct, readings)                     # this checkout's own pipeline reads no image
+    args = Namespace(arm="B", no_web_enrich=True, min_chars=2000, code="../c56", image_readings=str(readings))
+    config = run_config(agent, args)
+    assert config["image_readings"] == {"path": str(readings),
+                                        "sha256": hashlib.sha256(readings.read_bytes()).hexdigest()}
