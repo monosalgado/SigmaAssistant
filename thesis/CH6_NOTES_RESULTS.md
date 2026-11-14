@@ -977,6 +977,24 @@ detection text, and the copy is placed where the image was. The evaluation repla
     mechanism, 3 cases < 5). The reader is accurate, but the images rarely hold the expert's missing values, and the
     run found no gain at a cost of time and tokens. It is a measured negative result: built, checked, not kept.
 
+## 6.5r The rule writer cuts a path to its file name (Change 64, in progress) `[MEASURED]` baseline 2026-11-14, tuning set
+
+- **The measure** (`eval/path_use.py`, definitions fixed in the log before it was built): a path item is an evidence
+  item given to the rule writer that begins as a file or registry path and has at least two parts. Against the
+  final rules it is kept, cut to the file name, or in no rule.
+- **Baseline, the last tuning run of today's pipeline** (42 cases, 812 evidence items): 100 path items; **kept 23,
+  cut to the file name 21, in no rule 56.** 9 of 42 cases have at least one cut path. Of the path items a rule
+  uses, the share kept: mean 0.661 per case over 22 cases; pooled 23 of 44.
+- **Why it matters:** the rule has `\svchost.exe` where the report has `c:\windows\temp\svchost.exe`. The file
+  name alone also matches the legitimate program.
+- **No-change spread** (one pipeline run twice, 24 cases in both, 16 using a path in both): share kept 0.646 and
+  0.523, difference −0.123, 95% CI [−0.333, +0.069]. `[DISCLOSE]` The measure is noisy at this size.
+- `[DISCLOSE]` Limits of the measure: a file name at least half as long as its path counts as kept (cuts are
+  undercounted); a command line that begins with a path counts as a path item.
+- **The change** (planned 2026-11-14): the writer's instruction 3 says to keep a path's folders, and the Mimikatz
+  example becomes a skeleton with placeholders. Two things in one prompt; the run cannot separate them.
+- **Result:** not run yet.
+
 ## 6.6 Smaller observations worth a sentence each
 - `[MEASURED]` **One report keeps defeating the analysis step** (`9a2d8b3e`, Check Point on CVE-2025-33053 / Stealth
   Falcon; ~40,000 characters): its analysis answer is cut on every attempt in **9 of the 27 runs** that include it, with

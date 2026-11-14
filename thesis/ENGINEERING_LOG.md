@@ -10783,3 +10783,30 @@ Definitions, fixed now:
 
 **Next:** the first readings with the committed tool (the tuning run; the no-change pair), logged as their own
 entry.
+
+## 2026-11-14 — Change 64, step 1: the measure's first readings (tool at `726da2e`; no model run)
+
+**The tuning run** (`eval/path_use.py eval/results/c62pkg_B-c62.jsonl --scope windows-linux`; 42 cases, code
+`e238bf5`). This replaces the ad hoc counts in the plan (115 path items: 21, 22, 72), which used a wider reading.
+- Evidence items given to the writer: 812. **Path items: 100. Kept 23, cut to the file name 21, in no rule 56.**
+- Cases with a path item 26 of 42; using at least one 22; with at least one cut path 9; with at least one kept 17.
+- **Of the path items a final rule uses, the share kept:** per case, mean 0.661 over 22 cases; pooled 0.523
+  (23 of 44).
+- The two cases with the most cut paths are the plan's live-check cases: `05164d17` (5 cut, 0 kept) and `ad7085ac`
+  (4 cut, 2 kept).
+
+**The no-change spread** (`eval/path_use.py c62pkg_B-c62.jsonl c56img_A-main.jsonl --scope windows-linux`; one
+pipeline run twice, three days apart; 24 cases in both, all tuning cases).
+- Share kept, the 16 cases where both runs use a path item: 0.646 and 0.523; **difference −0.123, 95% CI
+  [−0.333, +0.069]**; 3 cases higher, 5 lower, 8 the same.
+- Pooled over the 24: kept 18, cut 15, in no rule 40; and kept 13, cut 17, in no rule 40.
+- Cases with at least one cut path: 7 and 9 of 24 (only the first 2, only the second 4; McNemar p = 0.688). With at
+  least one kept: 13 and 10 (4 and 1; p = 0.375).
+- **Reading:** with nothing changed, the mean share moves by about a tenth on 16 cases, and its interval is about
+  0.2 either side. The session's primary is read beside this. `[UNMEASURED]` With 86 cases, about twice as many
+  pairs are expected, and the interval is narrower by an amount the session will show.
+
+**Not read:** how many of the 31 expert values given and not written are cut paths by this measure (the plan's
+"9" stays ad hoc; the session's secondary is the hand-off measure itself).
+
+**Next:** the build, on its own branch and checkout (step 2).
