@@ -10540,3 +10540,16 @@ cases**, not the 86.
 
 **Decision:** the user's, on design grounds, with the gate's result (as with Change 51).
 - `[UNMEASURED]` Length: in the live check B took about 50% longer per case than the text-only reference.
+
+## 2026-11-13 (night) — Change 56's session started
+
+- **Started** at 20:46:51 EST, detached (`nohup caffeinate -i …/SigmaAssistant-arms4/run_session.sh`), as planned in
+  `a03ed33`.
+- **Before the start:**
+  - the Spark had no other model loaded; the tunnel answered; the laptop was on power;
+  - `eval/preflight.py` passed (tunnel, model, context 131,072, tests 1,352, smoke CITABLE).
+- **Harness** `a03ed33`; A `7e11876`; B `247b1cd` with the saved readings.
+- **A fix to the script before the start:** macOS's `/bin/bash` 3.2 treats an empty array as unbound under `set -u`,
+  so A's command would have failed. It now expands B's `--image-readings` only when set. The commands of the first
+  two blocks were printed and checked: A has no readings option, B has it, and the first version rotates.
+- Nothing is read before both versions are done.
