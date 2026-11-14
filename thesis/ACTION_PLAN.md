@@ -459,6 +459,10 @@ rules, because the thesis must defend the tool (user chose it over our matcher).
       (`247b1cd`). The reader passed the user's check (CH7 68). Only 6 of 113 missing expert values are in images. The
       A/B on the 45 image cases (`c53223e`): both CITABLE; every gate passed (S3u at its edge); 0 vs 0 first rules
       with an image-only value. A measured negative result (CH6 6.5q). The measuring tools stay on main.
+- [ ] **Change 64 the rule writer keeps a path as the report gives it** (planned 2026-11-14, `9ac3080`; awaiting the
+      user's OK). Instruction 3 gains a part on paths; the Mimikatz example becomes a placeholder skeleton. Step 1:
+      the measure `eval/path_use.py` on `main`. Then the build, a live check on 2 tuning cases, and a session on the
+      86 gate cases. Primary: the share of used path items kept, paired by case.
 - [ ] **R14 Real-attack test** (user, 2026-11-12): at least 10 more attacks run by the user on the lab VM; the rules
       the pipeline writes from each attack's public report run on its recording. Protocol fixed in the log
       2026-11-12 before any new attack is generated for; ActiveMQ is recording 1 (a design case).
