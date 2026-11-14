@@ -10907,3 +10907,14 @@ and kept outside `eval/`).
    refused prompts and failed calls from the rows. A failed gate is rerun once.
 5. **Watched:** rules per case and S5v precision (`compare_arms`); `eval/rule_health.py` (values in the report,
    fields SigmaHQ never uses).
+
+## 2026-11-14 13:32 — Change 64's session started (set-up of `1113202`)
+
+- Checked before the start: no other model loaded on the Spark. Started detached (`nohup caffeinate -i
+  ../SigmaAssistant-arms5/run_session.sh`).
+- The script's first line: harness `1113202`; A `1113202`; B `8ad2251`. Both checkouts clean, tokenizer linked;
+  `git diff 1113202 8ad2251 -- backend/` is `prompts.py` only; `git diff 7e11876 1113202 -- backend/` is empty.
+- The first case went through both versions with no error (57 s and 76 s); the rows record their code and web
+  search off. The second case started with B first, as the rotation should.
+- Read from the rows so far: their count, errors, time and recorded code. No rule, score or measure.
+- If it stops: the same command again resumes it; finished cases are kept and skipped.
