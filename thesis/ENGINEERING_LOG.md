@@ -10491,3 +10491,52 @@ user decides on design grounds (as with Change 51)." 3 < 5: this holds before an
 - `[UNMEASURED]` The session's length: from the two live-check cases, B is about 50% slower per case.
 
 CH6 6.5q added.
+
+## 2026-11-13 (night) — Change 56's session on the 45 image cases: plan fixed before the run (the user: "Run the 45 image cases")
+
+**The change to the plan, the user's decision** (option 2 of the entry above): the session runs on the **45 image
+cases**, not the 86.
+- They were fixed before any run in `eval/results/image_cases_gate86.json` (`7e11876`).
+- Why: on the other 41, B's input is identical to A's (the page text was identical on all 378 saved pages with
+  reading off, and when no reading is technical: `4c035a3`). Their rows could differ only by run-to-run noise.
+- Everything else is as fixed on 2026-11-09 and 2026-11-12.
+
+**The cases:** `eval/c56/session_manifest.jsonl` (committed with this entry).
+- The 45 cases' lines are copied unchanged from `eval/manifest.jsonl` (24 tuning) and `eval/manifest_confirm2.jsonl`
+  (21 confirmation set 2).
+- In case-id order, as in the fixed file, so the two sets are mixed through the run.
+- `load_cases` with `--scope windows-linux` keeps all 45.
+
+**The versions** (each in its own checkout, fixed at its commit for the whole run):
+- **A** = `main` at `7e11876` (`../SigmaAssistant-arms4/A-main`), reading off.
+- **B** = `change56-image-reading` at `247b1cd` (`../SigmaAssistant-arms4/B-c56`), with `--image-readings
+  eval/results/image_readings_gate86_final.jsonl` (SHA-256 `d8df4a82…`). No image request is sent.
+- Under `backend/`, B differs from A by Change 56's 6 files only (452 lines added, 31 removed): the same diff as
+  the branch against its merge base.
+- **The harness:** the main checkout at this entry's commit, both versions through `--code`; tokenizer linked in
+  each checkout.
+- During the run: no branch switch in the main checkout, no edit to a file the harness imports, `data/chroma_db`
+  untouched.
+
+**How:** two versions interleaved one case at a time, rotating which goes first; one request at a time; each through
+`eval/run_resilient.py` with `--no-web-enrich`.
+- Started detached (`nohup caffeinate -i`) once the Spark is free.
+- Outputs `eval/results/c56img_{A-main,B-c56}.jsonl`; log `../SigmaAssistant-arms4/session.log`.
+- **Nothing is read before both versions are done.**
+
+**Measures, on the 45:**
+- **Primary, descriptive by the plan's rule** (3 image cases with an image-only expert value, fewer than 5):
+  `eval/image_effect.py compare --fixed eval/results/image_cases_gate86.json`. It reports per version the image
+  cases whose first rule has an image-only expert value, exact McNemar, any rule. Nothing is claimed from it.
+- **No harm** (the gate; both versions CITABLE first):
+  - S3u and S5u: `compare_arms.py` (paired bootstrap, 10,000 resamples, seed 0). Harm = B lower with its 95% CI
+    entirely below 0.
+  - S1 and S1r: paired exact McNemar, from `compare_runs.py`'s functions. Harm = B lower with p < 0.05.
+  - B has no more refused prompts or failed calls than A (`summarise`).
+  - **A failed gate is rerun once** (both versions, the same 45 cases) before it counts as harm. Each result is
+    read beside the same-code spread (CH7 67).
+- **Descriptive:** readings placed, characters added, readings that reached the PoC stage, time per case
+  (`image_effect.py`), and the rules per case.
+
+**Decision:** the user's, on design grounds, with the gate's result (as with Change 51).
+- `[UNMEASURED]` Length: in the live check B took about 50% longer per case than the text-only reference.
