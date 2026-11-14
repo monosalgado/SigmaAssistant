@@ -10745,3 +10745,41 @@ Definitions, fixed now:
   the next candidate.
 - CH7 69 (a rule that fails validation delivered first); Change 63 (guessed program names); the search per
   footprint step (audit D7); the instructions placed after the retrieved context; the temperatures.
+
+## 2026-11-14 — Change 64, step 1: the measure built (`eval/path_use.py`), with one amendment to its definition made before the build and before any reading (the user: "Yes, build it")
+
+**The amendment (to the plan above, `9ac3080`): a path item may also begin with a registry hive name.**
+- The plan's definition let a path item begin with a drive letter and `:\`, with `\`, with `/` or with `%`. A
+  registry path as a report writes it (`HKLM\SOFTWARE\…`, `HKCU\Software\…`) begins with none of these, so the
+  measure would have left out the registry paths that instruction 3's new part is about.
+- **Now:** it may also begin with one of Windows' registry root keys or their short names (`HKEY_LOCAL_MACHINE`,
+  `HKEY_CURRENT_USER`, `HKEY_USERS`, `HKEY_CLASSES_ROOT`, `HKEY_CURRENT_CONFIG`, `HKLM`, `HKCU`, `HKU`, `HKCR`,
+  `HKCC`) followed by `\`. Nothing else in the definition changes.
+- **What I had seen when I made it:** on the tuning run, a count of the evidence items by how their string begins
+  (15 of 812 begin with a hive name); not their states. The ad hoc count of 115 path items in the plan had used a
+  wider reading that included them. No reading with the committed measure existed.
+- The instruction's wording follows: the drive letter or the hive name may be left out (final wording in the
+  build's tests).
+
+**Two limits of the measure, the same for every version `[DISCLOSE]`.**
+- A file name at least half as long as its path counts as kept, because "kept" is `indicator_use`'s matching
+  (`/tmp/x.sh` and a rule value `/x.sh`). So the measure undercounts cuts; it cannot invent a gain.
+- As the plan says, a command line that begins with a path counts as a path item. So does a pattern that begins
+  with a backslash (`\$\{.*\}`).
+
+**Built** (tests first, offline; `tests/test_path_use.py`, 12 tests; the suite: 1,364 pass).
+- One run: path items by state, the cases, the share kept per case and pooled. Two runs: the plan's paired
+  comparison (`compare_runs.continuous` and `mcnemar`), "met" when the interval is entirely above 0, the guard.
+- Rows without an evidence record (runs before Change 62) are counted and left out.
+
+**The no-change pair, checked with `git diff` before any reading.**
+- The tuning run (`c62pkg_B-c62.jsonl`, code `e238bf5`, 42 tuning cases) and last night's A (`c56img_A-main.jsonl`,
+  code `7e11876`, 45 gate cases with images) share 24 cases, all tuning cases.
+- `git diff e238bf5 7e11876 -- backend/`: one line, the pattern that reads the writer's notes into the record
+  (`evidence.py`, part 0 of the repeat-penalty test). Nothing that reaches the model differs. Both ran through the
+  `--code` worker with web search off.
+- `git diff 7e11876 main -- backend/`: empty. So the session's A is that same pipeline.
+- The older same-code pair (CH7 67) is from before Change 62 and holds no evidence record.
+
+**Next:** the first readings with the committed tool (the tuning run; the no-change pair), logged as their own
+entry.
