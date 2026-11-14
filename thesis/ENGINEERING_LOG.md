@@ -10810,3 +10810,38 @@ pipeline run twice, three days apart; 24 cases in both, all tuning cases).
 "9" stays ad hoc; the session's secondary is the hand-off measure itself).
 
 **Next:** the build, on its own branch and checkout (step 2).
+
+## 2026-11-14 — Change 64, step 2: built on its own branch (`change64-keep-paths`, `8ad2251`, checkout `../SigmaAssistant-c64`); not run, not merged
+
+**What changed** (`git diff main -- backend/`: `backend/pipeline/prompts.py` only, 23 lines added, 23 removed; the
+rule-writing prompt is 9,572 characters, 8,854 on `main`).
+1. **A new instruction 3b,** after instruction 3, which is unchanged:
+   > **Keep a path as the evidence gives it.** When an evidence item is a file path or a registry path, match it
+   > with its folders (for a registry path, its keys), not the file name alone: the file name alone also matches
+   > every legitimate file of that name. The drive letter or the registry hive name may be left out. A part the
+   > report shows is different on each machine (a user name, a random name) may be left out; the rest of the path
+   > stays. Cut a path to its file name only when the report says the folder varies, and say so in that rule's
+   > `description`.
+2. **The example is a skeleton.** The Mimikatz rule and its "Input" line are gone. In their place: a note (the
+   example shows only the shape of an answer; everything in angle brackets is a placeholder, never to be copied;
+   every title, field and value comes from the evidence and the taxonomy), one rule whose values are placeholders,
+   and a `### Notes` line `E<number>: <why this item is in no rule>`.
+   - Its path value shows folders: `'\<folder>\<folder>\<file name>'`, under a field with `|endswith`. A second
+     field shows a list of values under `|contains`, as the old example did.
+   - Kept as they were: the heading `### Few-shot Example`, `id: <new UUID>` (Change 30), `status: experimental`,
+     the author, the date slot, the twelve keys of a rule.
+   - The tags are placeholders that keep SigmaHQ's form (`attack.<tactic, its words joined with hyphens>`,
+     `attack.t<number of the technique>`): Change 33 found the writer copies the example's tag form. Instruction
+     11 still gives `attack.credential-access` as its example.
+3. **The format note** shows `'\<folder>\<folder>\<file name>'` where it showed `'\lsass.exe'`.
+
+**Tests** (first, offline): `tests/test_change64_keep_paths.py`, 11 tests. Three older tests changed where they
+pinned the old example or the list of instruction numbers (`test_generation_example.py`, Change 33;
+`test_generation_yaml_blocks.py`, Change 36; `test_change54_host_footprint.py`). On the branch 1,372 pass and 4 are
+skipped (data that is not in that checkout); `main` 1,365.
+
+**The watched count is on `main`** (`08e39ae`, before the branch was cut): `eval/path_use.py` counts the final
+rules that hold one of the skeleton's 20 placeholders; a test on the branch holds the example to exactly those.
+On the two saved runs it reads 0, as it must (the placeholders did not exist).
+
+**Not done:** no model has seen this prompt. Next is the live check (step 3), then the session (step 4).
