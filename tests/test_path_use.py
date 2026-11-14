@@ -16,7 +16,8 @@ from __future__ import annotations
 
 import yaml
 
-from eval.path_use import CUT, KEPT, NO_RULE, case_paths, compare, path_parts, path_state, summarise
+from eval.path_use import (CUT, KEPT, NO_RULE, SKELETON_PLACEHOLDERS, case_paths, compare, path_parts, path_state,
+                           placeholder_rules, summarise)
 
 FULL = "C:\\Windows\\Temp\\svchost.exe"
 
@@ -161,3 +162,15 @@ def test_the_guard_fails_when_fewer_cases_keep_a_path_at_p_under_005():
     assert out["kept_path"]["p"] == 0.03125 and out["guard_fails"] is True
     assert out["share_kept"]["n"] == 0 and out["primary_met"] is False        # B uses no path: nothing to pair
     assert compare(b, a)["guard_fails"] is False
+
+
+def test_a_final_rule_holding_a_placeholder_of_the_example_is_counted():
+    """Watched with Change 64 (expected 0): the example is a skeleton, and a copied placeholder is a copied example."""
+    copied = _rule("\\<folder>\\<folder>\\<file name>")
+    clean = _rule("\\Windows\\Temp\\svchost.exe", "C:\\Users\\<user>\\x.exe")    # the report's own angle brackets
+    row = _row("c1", [FULL], copied, clean, {"title": "<What the rule detects>", "detection": {}})
+    assert placeholder_rules(row) == 2
+    assert case_paths(row)["placeholder_rules"] == 2
+    s = summarise([case_paths(row), case_paths(_row("c2", [FULL], clean))])
+    assert (s["rules_with_placeholder_text"], s["cases_with_placeholder_text"]) == (2, 1)
+    assert all(p == p.lower() and p.startswith("<") and p.endswith(">") for p in SKELETON_PLACEHOLDERS)

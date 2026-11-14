@@ -17,6 +17,9 @@ does with the paths it is given. Definitions fixed before this tool and before a
 Limits, the same for every version (disclosed in the log): a command line that begins with a path counts as a path
 item; a file name at least half as long as its path counts as kept, so cuts are undercounted.
 
+Watched with it (expected 0): final rules that hold placeholder text of the rule writer's example, which Change 64
+turns into a skeleton (`SKELETON_PLACEHOLDERS`, fixed with the prompt's wording; a copy of one is a copied example).
+
 One run: the counts. Two runs (A then B): the share kept paired over the cases where both use at least one path
 item, mean difference B - A with a bootstrap 95% CI (`compare_runs.continuous`: 10,000 resamples, seed 0), met when
 the interval is entirely above 0; cases with at least one cut path and cases with at least one kept path, paired
@@ -50,6 +53,18 @@ HIVES = ("hkey_local_machine", "hkey_current_user", "hkey_users", "hkey_classes_
          "hklm", "hkcu", "hku", "hkcr", "hkcc")
 _BEGINS = re.compile(r"^(?:[a-z]:\\|\\|/|%|(?:" + "|".join(HIVES) + r")\\)")
 P_HARM = 0.05
+# The placeholders of the rule writer's example as Change 64 writes it (lower case). The branch's tests hold the
+# example to exactly these, so a copied placeholder is counted.
+SKELETON_PLACEHOLDERS = (
+    "<one sentence: which step of the attack this rule detects, and what in the report shows it>",
+    "<what the rule detects>", "<new uuid>", "<what the rule detects and why it shows the attack>",
+    "<a url from the reference urls above>", "<the mitre att&ck url of the rule's technique>",
+    "<tactic, its words joined with hyphens>", "<number of the technique>",
+    "<a category from the taxonomy>", "<the product whose log it is>",
+    "<a field of that log source>", "<folder>", "<file name>", "<another field of that log source>",
+    "<a string from the evidence list>", "<another string of the same kind>",
+    "<a legitimate activity that looks the same>", "<informational, low, medium, high or critical>",
+    "<number>", "<why this item is in no rule>")
 
 
 def path_parts(value) -> Optional[list]:
@@ -75,6 +90,11 @@ def path_state(value, rule_values: list) -> Optional[str]:
     return NO_RULE
 
 
+def placeholder_rules(row: dict) -> int:
+    """The row's final rules that hold a placeholder of the rule writer's example."""
+    return sum(any(p in str(text).lower() for p in SKELETON_PLACEHOLDERS) for text in row.get("rules_yaml") or [])
+
+
 def case_paths(row: dict) -> Optional[dict]:
     """The case's path items and their states; None when the row holds no evidence record."""
     record = (row.get("pipeline") or {}).get("evidence_list")
@@ -88,7 +108,7 @@ def case_paths(row: dict) -> Optional[dict]:
         if state is not None:
             items.append({"n": item.get("n"), "value": item.get("value"), "state": state})
     out = {"rule_id": row.get("rule_id"), "title": row.get("title"), "evidence_items": len(given),
-           "path_items": len(items), "items": items}
+           "path_items": len(items), "items": items, "placeholder_rules": placeholder_rules(row)}
     for state, key in KEYS.items():
         out[key] = sum(i["state"] == state for i in items)
     used = out["kept"] + out["cut"]
@@ -106,6 +126,8 @@ def summarise(cases: list) -> dict:
             "cases_using_a_path": len(shares),
             "cases_with_a_cut_path": sum(c["cut"] > 0 for c in cases),
             "cases_with_a_kept_path": sum(c["kept"] > 0 for c in cases),
+            "rules_with_placeholder_text": sum(c["placeholder_rules"] for c in cases),
+            "cases_with_placeholder_text": sum(c["placeholder_rules"] > 0 for c in cases),
             "mean_share_kept": sum(shares) / len(shares) if shares else None,
             "pooled_share_kept": kept / (kept + cut) if kept + cut else None}
 
@@ -148,6 +170,8 @@ def print_summary(label: str, s: dict, no_record: int) -> None:
     print(f"  share of the used path items kept: per case, mean {_fmt(s['mean_share_kept'])} over "
           f"{s['cases_using_a_path']} cases; pooled {_fmt(s['pooled_share_kept'])} "
           f"({s['kept']} of {s['kept'] + s['cut']})")
+    print(f"  final rules holding the example's placeholder text: {s['rules_with_placeholder_text']} "
+          f"(in {s['cases_with_placeholder_text']} cases)")
 
 
 def print_comparison(c: dict) -> None:
