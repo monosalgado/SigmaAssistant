@@ -10634,3 +10634,11 @@ gain, and so it was not kept. CH6 6.5q and the action plan are updated.
 
 **Open, not part of this change:** CH7 69 (a rule that fails the pipeline's own validation can be delivered first)
 is main's behaviour and a candidate for its own change.
+
+## 2026-11-14 — Correction to the entry above ("Change 56 kept unmerged")
+
+- That entry says main's path for an uploaded image (`stage_preprocess._transcribe_image`) is one "which Change 56
+  does not touch". **That is wrong.**
+- On the branch, Change 56 rewrote `prompts.IMAGE_TRANSCRIPTION`, which this path uses too (`247b1cd`:
+  `stage_preprocess.py:292`, `images.py:263`).
+- Main is unchanged, because the branch is not merged: an uploaded image is transcribed with main's original prompt.
