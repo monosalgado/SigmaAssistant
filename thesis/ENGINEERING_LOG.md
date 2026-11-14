@@ -10642,3 +10642,106 @@ is main's behaviour and a candidate for its own change.
 - On the branch, Change 56 rewrote `prompts.IMAGE_TRANSCRIPTION`, which this path uses too (`247b1cd`:
   `stage_preprocess.py:292`, `images.py:263`).
 - Main is unchanged, because the branch is not merged: an uploaded image is transcribed with main's original prompt.
+
+## 2026-11-14 — Change 64 planned (the user: "Yes, plan it"): the rule writer keeps a path as the report gives it, and its Mimikatz example becomes a skeleton with placeholders; not built
+
+**Why.**
+- **The hand-off measure** on the last tuning run of today's backend (`c62pkg_B-c62.jsonl`, `eval/handoff_funnel.py`,
+  run again today): of the 87 expert values the reports hold, 23 are not given to the rule writer, **31 are given
+  and not written**, 32 are in a final rule.
+- **Read today on that run: ad hoc, tuning cases only, not cited** (the committed measure is step 1 below):
+  - The writer is given 812 evidence items in the 42 cases (median 15.5 a case); 346 are in a final rule.
+  - 115 items are paths with a folder. 21 are in a final rule in full, **22 are in a rule cut down to the file
+    name** (in 10 of the 42 cases), 72 are in no rule. So when the writer uses a path, it cuts it about half the
+    time.
+  - **Of the 31 expert values given and not written, 9 are such cut paths.** The report and the expert have
+    `c:\windows\temp\svchost.exe`; our rule has `TargetFilename|endswith: '\svchost.exe'`. The expert has
+    `\manageengine\supportcenterplus\bin\msiexec.exe`; ours has `\msiexec.exe`.
+  - The writer's notes call these items "used in Rule 2". That is true of the file name and not of the path. (I
+    first read these notes as false claims; the rules showed otherwise.)
+- **Why it matters beyond agreement:** a rule on the file name alone also matches the legitimate program or file
+  of that name. The folder is what makes the string specific.
+- **Today's prompt, re-read in full:** nothing tells the writer how to write a value from a path. The only rule it
+  shows is the Mimikatz example, whose path values are all file names (`'\\lsass.exe'`, `'\\mimikatz.exe'`), and
+  the format note shows `'\\lsass.exe'` again. Audit finding D9 (2026-11-09) said the rules look like that example;
+  that was read, not measured.
+
+**The change** (under `backend/`: `prompts.RULE_GENERATION` only; final wording fixed in the tests before any run):
+1. **Instruction 3 gains a part on paths.**
+   - When an evidence item is a file or registry path, the rule matches it with its folders. The drive letter may
+     be left out.
+   - A part the report shows is different on each machine (a user name, a random name) may be left out; the rest
+     stays.
+   - The file name alone is not enough, because it also matches every legitimate file of that name. A path is cut
+     to its file name only when the report says the folder varies, and the rule's description then says so.
+2. **The few-shot example is replaced by a skeleton with placeholders only,** as Changes 39 and 44 did for the
+   attack-vector and review prompts. It keeps the whole shape of a rule (heading, YAML keys, lists, `### Notes`),
+   and its path value shows folders (`'\\<folder>\\<folder>\\<file name>'`). No real program, tool or malware name.
+3. **The format note's `'\\lsass.exe'`** becomes the same placeholder path.
+- No new model call; no code in the pipeline decides anything; nothing is repaired in code.
+- `[DISCLOSE]` Two things change in one prompt (the instruction and the example). The run cannot say which of the
+  two carries an effect.
+
+**Not changed:** the evidence list and how it is built, the attack-vector stage, the analysis, the footprint and
+instruction 2b, the retrieved context and its place, the coverage check and the regeneration, review, the
+temperatures.
+
+**Step 1, before the build: the measure, on `main`** (tests first, offline, new file `eval/path_use.py`).
+Definitions, fixed now:
+- **A path item:** an evidence item given to the writer (`evidence_list.given` in the row) whose string, read as
+  `indicator_use` reads it (lower case, a doubled backslash as one):
+  - has no `://` and no `[.]`;
+  - begins with a drive letter and `:\`, with `\`, with `/` or with `%`;
+  - has at least two parts when split at `\` and `/`.
+- **Its state, against the final rules** (`rules_yaml`; exclusions skipped, as in `indicator_use`):
+  - **kept:** `indicator_use`'s matching (a rule value contains it, or is inside it and at least half as long);
+  - **cut to the file name:** not kept, and a rule value with its leading `\` or `/` removed equals the item's last
+    part;
+  - **in no rule:** neither.
+- A command line that begins with a path counts as a path item whose last part is rarely a rule value. That is
+  noise, the same for both versions; disclosed.
+- **First readings, before any run:** the tuning run above (a citable baseline replacing the ad hoc counts), and
+  the measure's no-change spread from saved runs of one backend. Which pairs qualify is checked with `git diff`
+  and logged before the session.
+
+**Measures for the session, fixed now.**
+- **Mechanism (primary):** per case, of the path items a final rule uses (kept or cut), the share kept. Paired over
+  the cases where both versions use at least one path item; mean difference B − A, bootstrap 95% CI (10,000
+  resamples, seed 0). **It must be entirely above 0,** and is read beside the no-change spread.
+  - Reported with it: the pooled counts (kept, cut, in no rule) per version; cases with at least one cut path,
+    paired exact McNemar.
+  - Guard against using fewer paths: cases with at least one path kept must not be fewer in B at McNemar p < 0.05.
+- **Outcome (secondary, reported, not required):** of the expert values the reports hold (the hand-off measure's
+  unit 1), those in a final rule, paired by value, exact McNemar, as in Change 62. Read beside the same-code
+  spread (CH7 67).
+- **No harm (gate), as in the last sessions:**
+  - S3u and S5u: `compare_arms.py`; harm = B lower with its 95% CI entirely below 0.
+  - S1 and S1r: paired exact McNemar; harm = B lower at p < 0.05.
+  - Cases with a parent-process rule: not lower at exact McNemar p < 0.05.
+  - B has no more refused prompts or failed calls than A.
+  - A failed gate is rerun once before it counts as harm.
+- **Watched, reported with the result:** rules per case; rule health's share of rule values in the report and
+  fields SigmaHQ never uses; S5v precision; rules that hold placeholder text from the skeleton (expected 0).
+- **Keep Change 64 if** the primary is met and the gate holds. Otherwise it is not merged and the user decides.
+- **After the run `[DEMO]`:** React2Shell, Grixba and ActiveMQ through B, their rules on the recordings. A longer
+  path is more specific and can also miss an attack run from another folder, so the catches are reported.
+
+**Steps, after the user's OK:**
+1. The measure on `main` and its first readings (no Spark).
+2. The build on its own branch and checkout (tests first; the prompt tests change only where the three parts
+   are).
+3. **Live check:** the two tuning cases with the most cut paths in the last run (`ad7085ac`, `05164d17`). Both
+   CITABLE; every rule parses and runs; no placeholder text in any rule; kept and cut paths reported as anecdotes.
+4. **The session:** A = `main`, B = A + Change 64, on the 86 gate cases (tuning 42 + confirmation set 2 44, the
+   latter read as numbers only), interleaved one case at a time, one request at a time, web search off. Started
+   detached once the Spark is free.
+   - `[UNMEASURED]` Length: about 8.5 hours at last night's pace (45 cases, two versions, 4 h 29 min).
+5. The reading, the log, the chapter notes, the user's decision.
+
+**Not in this change** (open, each a candidate for its own change):
+- The 22 of the 31 lost expert values that are not cut paths: 7 are paths in no rule, 15 are other strings. On the
+  same run, 141 items are left out with no reason, and some reasons are wrong (an item "not logged in
+  `file_event`" whose own line names `file_event`). A check of the writer's account in code, asked again once, is
+  the next candidate.
+- CH7 69 (a rule that fails validation delivered first); Change 63 (guessed program names); the search per
+  footprint step (audit D7); the instructions placed after the retrieved context; the temperatures.
