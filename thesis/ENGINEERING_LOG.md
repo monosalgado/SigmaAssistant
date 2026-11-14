@@ -10845,3 +10845,65 @@ rules that hold one of the skeleton's 20 placeholders; a test on the branch hold
 On the two saved runs it reads 0, as it must (the placeholders did not exist).
 
 **Not done:** no model has seen this prompt. Next is the live check (step 3), then the session (step 4).
+
+## 2026-11-14 — Change 64, step 3: the live check passes; step 4: the session's set-up, fixed before the run
+
+**Before the live check:** `eval/preflight.py` passed (tunnel, model, context 131,072 tokens, 1,365 tests, a
+two-case smoke run CITABLE). No other model was loaded on the Spark.
+
+**The live check** (the plan's two tuning cases; B's code = `change64-keep-paths` at `8ad2251` through `--code`;
+`eval/run_resilient.py -- --code ../SigmaAssistant-c64 --manifest <the two cases' manifest lines> --no-web-enrich
+--arm c64_livecheck --out eval/results/c64_livecheck.jsonl`; the two lines are copied from `eval/manifest.jsonl`
+and kept outside `eval/`).
+- **All of the plan's conditions hold:**
+  1. `summarise`: CITABLE (every gate passes; 0 failed calls).
+  2. Every rule parses and runs: 10 rules, 0 that cannot run (`eval/runnable_rules.py`); S1 and S1r 2 of 2.
+  3. No rule holds placeholder text (`eval/path_use.py`: 0 rules in 0 cases).
+- **The paths, as anecdotes** (two cases, one run each; the writer runs at temperature 0.3):
+
+  | Case | Tuning run (`c62pkg_B-c62`) | Live check |
+  |---|---|---|
+  | `ad7085ac` Sourgum | kept 2, cut 4, in no rule 2 | kept 5, cut 0, in no rule 4 |
+  | `05164d17` ScreenConnect | kept 0, cut 5, in no rule 4 | kept 1, cut 4, in no rule 2 |
+
+  - Sourgum's rules now hold the folders: `TargetFilename|startswith: 'C:\Windows\System32\IME\IMEJP\'` with
+    `endswith: '\IMJPUEXP.DLL'`; the registry rules end with `\CLSID\{…}\InprocServer32`.
+  - ScreenConnect's rules still cut: `Image|endswith: '\LB3.exe'`, and one list `'\agent.exe'`,
+    `'\SimpleService.exe'`, `'\ta.exe'`, `'\spsrv.exe'`. Its one "kept" is the measure's known limit
+    (`C:\Windows\spsrv.exe` against `\spsrv.exe`, half its length). No description says the folder varies.
+  - By eye: the tactic tags are hyphenated and the technique tags lower-case in all 10 rules.
+- **The wording is not changed.** The check's conditions were fixed and are met; fitting the instruction to two
+  cases would be tuning on them. The session measures it as built.
+- Time: 149 s and 192 s per case.
+
+**The session** (the plan of `9ac3080`, with the amendment of `726da2e`; nothing else changes).
+- **Cases:** `eval/c64/session_manifest.jsonl` (committed with this entry): the 86 gate cases, 42 tuning lines
+  copied unchanged from `eval/manifest.jsonl` and 44 from `eval/manifest_confirm2.jsonl`, in case-id order, so the
+  two sets are mixed through the run. `load_cases` with `--scope windows-linux` keeps all 86, in file order. The 45
+  lines of last night's manifest are in it, identical.
+- **Versions** (each in its own checkout, fixed at its commit for the whole run; tokenizer linked in each):
+  - **A** = `main` at this entry's commit (`../SigmaAssistant-arms5/A-main`). Under `backend/` it is `7e11876`.
+  - **B** = `change64-keep-paths` at `8ad2251` (`../SigmaAssistant-arms5/B-c64`). Under `backend/` it differs from
+    A in `prompts.py` only (23 lines added, 23 removed).
+  - **The harness:** the main checkout at this entry's commit, both versions through `--code`.
+- **How:** interleaved one case at a time, rotating which version goes first; one request at a time; each through
+  `eval/run_resilient.py` with `--no-web-enrich --scope windows-linux`. Started detached (`nohup caffeinate -i`)
+  after checking that no other model is loaded on the Spark. The script (`../SigmaAssistant-arms5/run_session.sh`)
+  is last night's with the image readings removed.
+- Outputs `eval/results/c64_{A-main,B-c64}.jsonl`; log `../SigmaAssistant-arms5/session.log`.
+- During the run: no branch switch in the main checkout, no edit to a file the harness imports, `data/chroma_db`
+  untouched. **Nothing is read before both versions are done.**
+- `[UNMEASURED]` Length: about 8.5 hours at last night's pace.
+
+**The reading, in this order** (commands fixed now; confirmation set 2 is read as numbers only):
+1. `eval/summarise.py` on each file: both must be CITABLE.
+2. **Primary:** `eval/path_use.py eval/results/c64_A-main.jsonl eval/results/c64_B-c64.jsonl --scope
+   windows-linux`: the share kept, paired; the interval must be entirely above 0; read beside the no-change spread
+   (−0.123, CI [−0.333, +0.069] on 16 pairs). With it: the pooled counts, the cases with a cut path, the guard, the
+   rules holding placeholder text.
+3. **Secondary:** `eval/handoff_compare.py --a … --b … --scope windows-linux`.
+4. **Gate:** `eval/compare_arms.py --a … --b …` (S3u, S5u); S1 and S1r by paired exact McNemar
+   (`compare_runs.mcnemar` on `metric_value`); `eval/footprint_measures.py` (cases with a parent-process rule);
+   refused prompts and failed calls from the rows. A failed gate is rerun once.
+5. **Watched:** rules per case and S5v precision (`compare_arms`); `eval/rule_health.py` (values in the report,
+   fields SigmaHQ never uses).
