@@ -991,9 +991,12 @@ detection text, and the copy is placed where the image was. The evaluation repla
   0.523, difference −0.123, 95% CI [−0.333, +0.069]. `[DISCLOSE]` The measure is noisy at this size.
 - `[DISCLOSE]` Limits of the measure: a file name at least half as long as its path counts as kept (cuts are
   undercounted); a command line that begins with a path counts as a path item.
-- **The change** (planned 2026-11-14): the writer's instruction 3 says to keep a path's folders, and the Mimikatz
-  example becomes a skeleton with placeholders. Two things in one prompt; the run cannot separate them.
-- **Result:** not run yet.
+- **The change** (built 2026-11-14 on its own branch, `8ad2251`): a new instruction 3b says to keep a path's
+  folders, and the Mimikatz example becomes a skeleton with placeholders. Two things in one prompt; the run cannot
+  separate them.
+- **Live check, two tuning cases, anecdotes:** CITABLE, 10 of 10 rules run, no placeholder text in a rule. One
+  case went from 2 paths kept and 4 cut to 5 kept and 0 cut; the other still cuts (4 of its 5 used paths).
+- **Result:** the session on the 86 gate cases started 2026-11-14; not read yet.
 
 ## 6.6 Smaller observations worth a sentence each
 - `[MEASURED]` **One report keeps defeating the analysis step** (`9a2d8b3e`, Check Point on CVE-2025-33053 / Stealth

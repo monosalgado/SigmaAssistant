@@ -774,6 +774,21 @@ never-run in-scope cases. Linux (19) is reported descriptively.
 - **First reading:** CH6 §6.5l (post-hoc, on `c53_tuning60`). On the three arms of the rerun it is the first reading
   defined before the results; the keep rules of Changes 55 and 54 do not depend on it.
 
+### Path use — what the rule writer does with the paths it is given `[DESIGN]` `[MEASURED]` (added 2026-11-14)
+
+- **Tool:** `eval/path_use.py` (13 tests). Built for Change 64; definitions fixed in the log before it was built.
+- **A path item:** an evidence item given to the rule writer whose string begins as a path (a drive letter, `\`,
+  `/`, `%`, or a registry hive name) and has at least two parts. URLs and defanged addresses are not path items.
+- **Its state against the final rules:** kept (a rule value contains it, or is inside it and at least half as
+  long: the matching the pipeline's own record uses); cut to the file name; in no rule.
+- **Per case:** of the path items a rule uses, the share kept. Two versions are compared paired by case (bootstrap
+  95% CI), with the cases that have a cut path and the cases that keep a path (exact McNemar).
+- **Also counted:** final rules that hold placeholder text of the rule writer's example (a copied example).
+- `[DISCLOSE]` A file name at least half as long as its path counts as kept, so cuts are undercounted. A command
+  line that begins with a path counts as a path item. Both are the same for every version.
+- `[MEASURED]` The same pipeline run twice differs by −0.123 (95% CI [−0.333, +0.069]) on 16 paired cases: the
+  measure is noisy at that size (CH6 6.5r).
+
 ## 5.7 Status — what exists vs. what is claimed (2026-09-24)
 
 | Component | State |
