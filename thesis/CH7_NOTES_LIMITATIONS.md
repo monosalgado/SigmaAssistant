@@ -363,6 +363,12 @@ limitation in the log belongs here too.
     - In the app, one image whose reading runs to the 12,288-token output limit costs about 3 minutes (173 s of a
       7.4-minute report). The evaluation replays saved readings, so it does not pay this cost and does not measure
       it.
+69. **A rule that fails the pipeline's own validation can be delivered first** `[DISCLOSE]` `[MEASURED, post-hoc]`
+    (2026-11-14; Change 56's session, log "the result"). In 2 of B's 45 cases (one report), the first rule has a
+    value in single quotes that holds a single quote, so YAML cannot parse it. The pipeline's validator recorded the
+    error (`validation_issues`); the one regeneration did not repair it, and the rule was still delivered first.
+    Nothing in main stops this: the input of Change 56 (an image's PowerShell command) only triggered it. Earlier
+    runs rarely show it (S1 = 1.000 in A here), so how often it happens with text-only input is not measured.
 
 ## Future work (collected, not prioritised)
 

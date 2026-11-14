@@ -956,6 +956,24 @@ detection text, and the copy is placed where the image was. The evaluation repla
   50% longer. In the one live-check case with image-only values (ScreenConnect), the rules used neither of them.
 - `[DISCLOSE]` The measure counts the expert's exact values. Readings may still help in ways it does not count,
   such as a better understanding of the attack or the PoC stage's analysis. None of that is measured.
+- **The A/B on the 45 image cases** `[MEASURED]` (2026-11-14; plan `a03ed33`, log "Change 56's session: the
+  result"). One run per version, paired; both CITABLE; A = main, B = main + Change 56 with the saved readings.
+  - **Primary, descriptive:** no first rule in either version holds an image-only expert value (0 and 0 of 45). In
+    any rule: A 0, B 1.
+  - **No harm, by the fixed rules:** every gate passes, so no rerun.
+    - S3u 0.422 → 0.378, CI [−0.111, 0.000]: at the gate's edge; 2 cases lost, none gained. The same code twice
+      flipped 2 (CH7 67).
+    - S5u 0.283 → 0.242, CI [−0.110, +0.021].
+    - S1 and S1r 45 → 43 of 45, McNemar p = 0.500.
+    - 0 refused prompts and 0 failed calls in both.
+  - **Cost:** median time per case 154 → 174 s; +4,953 tokens per case, CI [+1,355, +8,799]. B placed 163 readings,
+    and 124 of them reached the PoC stage.
+  - `[MEASURED, post-hoc]` **The two first rules that do not parse are one event.** They are the two expert rules of
+    one report. The reading copied a PowerShell command correctly (`…DownloadString('http://….ps1'))`). The writer put
+    it in single-quoted YAML without doubling the inner quote. The pipeline's validator flagged the error, one
+    regeneration left it, and the rule was still delivered first. That behaviour is main's (CH7 69); the image text
+    only triggered it.
+  - **The decision is the user's, on design grounds,** as fixed: the run cannot show the mechanism (3 cases < 5).
 
 ## 6.6 Smaller observations worth a sentence each
 - `[MEASURED]` **One report keeps defeating the analysis step** (`9a2d8b3e`, Check Point on CVE-2025-33053 / Stealth

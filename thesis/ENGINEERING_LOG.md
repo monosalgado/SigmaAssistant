@@ -10553,3 +10553,55 @@ cases**, not the 86.
   so A's command would have failed. It now expands B's `--image-readings` only when set. The commands of the first
   two blocks were printed and checked: A has no readings option, B has it, and the first version rotates.
 - Nothing is read before both versions are done.
+
+## 2026-11-14 (early morning) — Change 56's session: the result (plan `a03ed33`)
+
+**The run:** finished at 01:16:03 EST (4 h 29 min); 45 of 45 cases in each version; 0 failed calls, 0 relaunches;
+web search off (every enrichment returned 0 sources). `summarise`: **both versions CITABLE** (all 7 gates pass).
+Rows `eval/results/c56img_{A-main,B-c56}.jsonl` (local, not committed). No code changed.
+
+**No-harm gates, as fixed: all pass by their rules, so no rerun.**
+- **S3u:** A 0.422, B 0.378; B − A −0.044, 95% CI [−0.111, 0.000] (`compare_arms.py`).
+  - The upper bound is exactly 0 (`compare_arms.compare`), so the CI is not entirely below 0 and the gate passes by
+    its letter, at its edge.
+  - 2 cases right in A and wrong in B (`ad7085ac`; `de1bd0b6`, contamination-flagged), none the other way. With no
+    case in B's favour, no resample can be above 0.
+  - Beside CH7 67: the same code twice gave 2 S3u flips (0.405 both times), so 2 flips is within the no-change
+    spread; here both go against B.
+- **S5u:** A 0.283, B 0.242; −0.041, CI [−0.110, +0.021]. Passes.
+- **S1 and S1r:** A 45, B 43 of 45; 2 only A, 0 only B; exact McNemar p = 0.500 (`compare_runs.py`; S1r from its
+  `metric_value`). Passes.
+- **Refused prompts and failed calls:** A 0 and 0 of 231 calls; B 0 and 0 of 257. Passes.
+
+**Primary, descriptive by the plan's rule (3 cases with an image-only expert value, fewer than 5; nothing claimed):**
+`eval/image_effect.py compare` (output `eval/results/c56img_image_effect.json`, local).
+- First rule with an image-only expert value: A 0 of 45, B 0 of 45 (McNemar p = 1).
+- Any rule: A 0, B 1 (`0e9e6c63` Rorschach, `\wevtutil.exe`).
+- Of the 6 image-only expert values, the first rules of both versions hold none.
+
+**Descriptive:**
+- From B's rows: 163 readings placed; characters added per case, median 2,243; 124 readings reached the PoC stage.
+- Time per case: median A 154 s, B 174 s; mean +17.1 s, CI [−1.8, +36.6].
+- Tokens per case: +4,953, CI [+1,355, +8,799] (`compare_runs.py`).
+- Rules per case: 5.62 vs 5.11, CI [−1.76, +0.56].
+- Not in the plan's measures, so not claimed: S4 +0.072, CI [−0.016, +0.166]; the analysis lists a gold technique
+  +0.061, CI [0.000, +0.152].
+
+**Post-hoc: B's two first rules that do not parse** `[MEASURED, post-hoc]` (a reading of the saved rows; no
+committed tool):
+- **One event, not two:** both cases are the two expert rules of one report (WithSecure on FIN7 and Veeam:
+  `4e19528a`, `a88d9f45`).
+- **The reading was right:** it placed one image's command, `powershell.exe -ex bypass -Command "iex ((New-Object
+  Net.WebClient).DownloadString('http://….ps1'))"`. The page's saved text has no `DownloadString`.
+- **The writer quoted it wrongly:** B's first rule copies the command into single-quoted YAML values without
+  doubling the inner quote (`- '.ps1'))'`), which YAML cannot parse. A's rules for both cases parse.
+- **The pipeline shipped a rule its own validator marks invalid.** The row's `validation_issues` holds "Invalid
+  YAML syntax" as an error on rule[0]. The one regeneration (for coverage in one case, for validation in the other)
+  left it broken, and it was still delivered first.
+- **That behaviour is main's,** and Change 56 brought in text that triggers it. Not fixed here (one change at a
+  time). `[DISCLOSE]` It is a finding about the pipeline: a rule that fails its own validation can be
+  delivered as the first rule.
+
+**Where it stands:** every gate passes by its rule. S3u is at its edge, and S3u and S1 both move against B only. The
+image values the measure counts did not reach a first rule in either version. Not merged. The decision is the
+user's, on design grounds (as with Change 51).
