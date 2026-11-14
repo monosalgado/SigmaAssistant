@@ -351,6 +351,18 @@ limitation in the log belongs here too.
     the value measures and the parent-process measure are weaker than their intervals say; the mechanical results
     (Change 57's "do not use" hits 18 → 0, Change 59's rules per case 4.69 → 3.33) are far outside this spread.
     The cause of the T = 0 variation is not known.
+68. **The image reader is checked by one person on a sample, and some of its misses are systematic** `[DISCLOSE]`
+    `[MEASURED]` (2026-11-13; Change 56, log entries "step 1" and "step 2, part 2"). The user compared 30 readings
+    with their images, drawn at random (seed 0) from the 151 read images of the 42 tuning cases.
+    - Result: no invented string; 20 of 20 technical readings fully right; 1 of 10 images marked "not technical"
+      showed detection text. That passes the rule fixed in the plan.
+    - Limits of the check: one reader, no second judge; 10 skipped images say nothing precise about how often the
+      reader skips technical text.
+    - The DarkGate report read live gave the same 8 verdicts and the same 4 texts. The skipped image was skipped
+      again and the cut image cut again, so these misses are not random. Rerunning would not recover them.
+    - In the app, one image whose reading runs to the 12,288-token output limit costs about 3 minutes (173 s of a
+      7.4-minute report). The evaluation replays saved readings, so it does not pay this cost and does not measure
+      it.
 
 ## Future work (collected, not prioritised)
 
