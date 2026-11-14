@@ -10440,3 +10440,54 @@ stage. 5 rules in the answer. Not scored: the plan keeps this run descriptive.
 - The image cases, fixed from the readings before the run: the cases with at least one technical reading.
 - The tool for the primary measure (image-only expert values, on `web_effect.py`'s functions), tests first.
 - B = A + Change 56 holds. The branch's merge base with `main` has no later change under `backend/` on `main`.
+
+## 2026-11-13 (evening) — Change 56: the primary-measure tool built and the image cases fixed before the session — only 3 image cases have an image-only expert value, so the A/B cannot show the mechanism (the plan's own rule)
+
+**Built, on `main`** (the user: "Yes, build them"; tests first, 8 in `tests/test_image_effect.py`, all failing before
+the code): `eval/image_effect.py`.
+- **`fix`, before any run, no model.**
+  - The image cases: the session's 86 cases with at least one usable technical reading (read, marked technical,
+    not blank). This is Change 56's `usable`, written out because `main` cannot import the branch's module.
+  - Each case's image-only expert values: the expert rule's detection values, at least 6 characters, that the page
+    text lacks and a reading holds. These are `eval/web_effect.py`'s definitions: `grounded` on the page text as
+    `main`'s page reader gives it, with the PoC bodies; `normalise_value`; filter selections skipped.
+- **`compare`, after the run.**
+  - The primary: per version, image cases whose first rule has an image-only expert value (`value_matches`), paired,
+    exact McNemar (`compare_runs.mcnemar`); any rule descriptive.
+  - "Can show the mechanism" when at least 5 image cases have any such value.
+  - Descriptive, from B's rows: placed, characters added, reached the PoC stage, time per case.
+- **Dry run** on Change 62's two text-only versions (`c62pkg_A-main`, `c62pkg_B-c62`): it reads real rows.
+  - 24 image cases paired; the 21 of confirmation set 2 named as not in both.
+  - 0 found in either version, as expected without images.
+- The fixed file records paths relative to the checkout. A first write held an absolute local path; it was
+  rewritten before any commit.
+- Suite on `main`: 1,352 pass.
+
+**The image cases, fixed** (`eval/results/image_cases_gate86.json`, committed with this entry; readings SHA-256
+`d8df4a82caab08d3…`):
+- **45 image cases** of the 86 (tuning 24, confirmation set 2 21), holding 1 to 8 technical readings each.
+- **Only 3 have an image-only expert value, 6 values in all:**
+  - `05164d17` ScreenConnect (tuning): two `C:\Windows\Help\Help\` file paths;
+  - `0e9e6c63` Rorschach (confirmation set 2): `11111111`, `\wevtutil.exe`;
+  - `4e19528a` POWERTRASH (confirmation set 2): `::frombase64string`, `io.memorystream`.
+- **Why so few** (descriptive): in the 45 image cases the expert rules hold 279 values; 55 are under 6 characters (not
+  judged); 113 are not in the page text, in 36 cases. 6 of the 113 are in a reading.
+
+**By the plan's rule** (2026-11-09, unchanged by the 2026-11-12 update): "If fewer than 5 image cases have any
+image-only expert value, the A/B cannot show the mechanism: it is reported as descriptive, nothing is claimed, and the
+user decides on design grounds (as with Change 51)." 3 < 5: this holds before any run.
+- **Anecdote, not a measure:** in the live check, ScreenConnect's rules (`c56_livecheck.jsonl`) used neither of its
+  two image-only values. Neither did the text-only reference.
+
+**What this leaves open, for the user to decide (proposed, not decided):**
+1. **The session as planned:** 86 cases, two versions. The primary is reported as descriptive; the no-harm gates
+   (S1, S1r, S3u, S5u, refused prompts, failed calls) still apply. As with Change 51, a screening run checked for
+   harm before the design decision.
+2. **The same, on the 45 image cases only.** On the other 41, B's input is identical to A's: on the 378 saved pages
+   the page text was identical with reading off, and again when every image's reading is not technical
+   (`4c035a3`). Their rows could differ only by run-to-run noise (CH7 67). About half the time. This changes the
+   plan's case set, so it is the user's decision, logged before the run.
+3. **A decision on design grounds now,** without a harm check. The weakest: no measured "no harm".
+- `[UNMEASURED]` The session's length: from the two live-check cases, B is about 50% slower per case.
+
+CH6 6.5q added.

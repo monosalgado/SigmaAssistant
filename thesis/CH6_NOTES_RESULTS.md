@@ -936,6 +936,27 @@ scores and the primary leaned toward B, but the primary was not met and no gain 
 rule values is in the report; ATT&CK precision S4prec 0.067 → 0.062). The per-item record (items given, used, the
 writer's reasons) is what the next change builds on.
 
+## 6.5q Reading the article's images (Change 56): an accurate reader, few of the expert's missing values in the images `[MEASURED]` 2026-11-13, gate set, before any A/B
+**Why:** report authors often put commands, paths and log lines in screenshots, which a text-only reader never sees.
+**Change** (branch `change56-image-reading`): a vision model (qwen3.6, thinking off) copies each article image's
+detection text, and the copy is placed where the image was. The evaluation replays one saved reading per image (CH5
+§5.5, item 4).
+- **The images:** 257 in the 86 cases' articles; 249 downloaded; 246 read, 134 of them technical, in 45 cases (24
+  tuning, 21 confirmation set 2).
+- **The reader is accurate on a sample** (the user's check, 30 drawn at random from the tuning cases): no invented
+  string; 20 of 20 technical readings fully right; 1 of 10 "not technical" images showed detection text (CH7 68).
+- **But the images rarely hold what the expert's rule needs.** In the 45 image cases, the expert rules look for 279
+  values. 113 of them (at least 6 characters) are not in the page text, in 36 cases. **Only 6 of those 113 are in a
+  reading, in 3 cases.**
+- **Consequence, by the plan's own rule (fixed 2026-11-09):** fewer than 5 cases have any image-only expert value,
+  so a two-version run cannot show the mechanism. It is reported as descriptive, nothing is claimed, and the user
+  decides on design grounds.
+- **Seen in the live check** (two cases, anecdotes): the readings reach every step's prompt (the attack-vector
+  prompt about 3,000 tokens larger), the PoC stage gets code to analyse where it had none, and a case takes about
+  50% longer. In the one live-check case with image-only values (ScreenConnect), the rules used neither of them.
+- `[DISCLOSE]` The measure counts the expert's exact values. Readings may still help in ways it does not count,
+  such as a better understanding of the attack or the PoC stage's analysis. None of that is measured.
+
 ## 6.6 Smaller observations worth a sentence each
 - `[MEASURED]` **One report keeps defeating the analysis step** (`9a2d8b3e`, Check Point on CVE-2025-33053 / Stealth
   Falcon; ~40,000 characters): its analysis answer is cut on every attempt in **9 of the 27 runs** that include it, with

@@ -1,0 +1,292 @@
+{
+ "readings": {
+  "path": "eval/results/image_readings_gate86_final.jsonl",
+  "sha256": "d8df4a82caab08d3c33e7cb29aed45d07960cf0a0fe845cf004752e4b5a0a5f0"
+ },
+ "manifest": "eval/image_manifest.jsonl",
+ "session_cases": 86,
+ "min_chars": 6,
+ "image_cases": 45,
+ "with_image_only_values": 3,
+ "cases": {
+  "05164d17-8e11-4d7d-973e-9e4962436b87": {
+   "set": "tuning",
+   "title": "ScreenConnect - SlashAndGrab Exploitation Indicators",
+   "technical_readings": 8,
+   "image_only_values": [
+    "c:\\windows\\help\\help\\sentinelagentcore.dll",
+    "c:\\windows\\help\\help\\sentinelui.exe"
+   ]
+  },
+  "0e9e6c63-1350-48c4-9fa1-7ccb235edc68": {
+   "set": "confirm2",
+   "title": "Rorschach Ransomware Execution Activity",
+   "technical_readings": 6,
+   "image_only_values": [
+    "11111111",
+    "\\wevtutil.exe"
+   ]
+  },
+  "17ce9373-2163-4a2c-90ba-f91e9ef7a8c1": {
+   "set": "tuning",
+   "title": "Potential CVE-2024-35250 Exploitation Activity",
+   "technical_readings": 5,
+   "image_only_values": []
+  },
+  "1c373b6d-76ce-4553-997d-8c1da9a6b5f5": {
+   "set": "confirm2",
+   "title": "Exploiting SetupComplete.cmd CVE-2019-1378",
+   "technical_readings": 6,
+   "image_only_values": []
+  },
+  "1d218616-71b0-4c40-855b-9dbe75510f7f": {
+   "set": "tuning",
+   "title": "Potential NetWire RAT Activity - Registry",
+   "technical_readings": 8,
+   "image_only_values": []
+  },
+  "1df8b3da-b0ac-4d8a-b7c7-6cb7c24160e4": {
+   "set": "confirm2",
+   "title": "Turla Service Install",
+   "technical_readings": 2,
+   "image_only_values": []
+  },
+  "245f92e3-c4da-45f1-9070-bc552e06db11": {
+   "set": "tuning",
+   "title": "Potential Atlassian Confluence CVE-2021-26084 Exploitation Attempt",
+   "technical_readings": 2,
+   "image_only_values": []
+  },
+  "24c4d154-05a4-4b99-b57d-9b977472443a": {
+   "set": "tuning",
+   "title": "Lazarus Group Activity",
+   "technical_readings": 4,
+   "image_only_values": []
+  },
+  "2f974656-6d83-4059-bbdf-68ac5403422f": {
+   "set": "tuning",
+   "title": "Hermetic Wiper TG Process Patterns",
+   "technical_readings": 1,
+   "image_only_values": []
+  },
+  "32b5db62-cb5f-4266-9639-0fa48376ac00": {
+   "set": "tuning",
+   "title": "CVE-2021-31979 CVE-2021-33771 Exploits",
+   "technical_readings": 2,
+   "image_only_values": []
+  },
+  "43259cc4-1b80-4931-bd98-baea01afc196": {
+   "set": "tuning",
+   "title": "Exploitation Activity of CVE-2025-59287 - WSUS Suspicious Child Process",
+   "technical_readings": 4,
+   "image_only_values": []
+  },
+  "44d7af7e-88e6-4490-be11-55f7ff4d9fc1": {
+   "set": "confirm2",
+   "title": "CVE-2024-1708 - ScreenConnect Path Traversal Exploitation",
+   "technical_readings": 4,
+   "image_only_values": []
+  },
+  "459628e3-1b00-4e9b-9e5b-7da8961aea35": {
+   "set": "confirm2",
+   "title": "Suspicious CrushFTP Child Process",
+   "technical_readings": 1,
+   "image_only_values": []
+  },
+  "4c198a60-7d05-4daf-8bf7-4136fb6f5c62": {
+   "set": "confirm2",
+   "title": "CVE-2024-1708 - ScreenConnect Path Traversal Exploitation - Security",
+   "technical_readings": 4,
+   "image_only_values": []
+  },
+  "4e19528a-f081-40dd-be09-90c39352bd64": {
+   "set": "confirm2",
+   "title": "Potential POWERTRASH Script Execution",
+   "technical_readings": 3,
+   "image_only_values": [
+    "::frombase64string",
+    "io.memorystream"
+   ]
+  },
+  "5a7132c0-86db-4e6b-95c0-f0e9d7f461aa": {
+   "set": "confirm2",
+   "title": "Suspicious Creation of .library-ms File \u2014 Potential CVE-2025-24054 Exploit",
+   "technical_readings": 5,
+   "image_only_values": []
+  },
+  "63f3605b-979f-48c2-b7cc-7f90523fed88": {
+   "set": "confirm2",
+   "title": "Potential Suspicious Child Process Of 3CXDesktopApp",
+   "technical_readings": 2,
+   "image_only_values": []
+  },
+  "69dea60b-2deb-4c9e-a685-ad542f4367f9": {
+   "set": "confirm2",
+   "title": "Suspicious Child Process of SAP NetWeaver - Linux",
+   "technical_readings": 6,
+   "image_only_values": []
+  },
+  "6c130acd-0adb-4545-bcc4-2e85d0883c9a": {
+   "set": "tuning",
+   "title": "Kapeka Backdoor Scheduled Task Creation",
+   "technical_readings": 2,
+   "image_only_values": []
+  },
+  "6f6afac3-8e7a-4e4b-9588-2608ffe08f82": {
+   "set": "confirm2",
+   "title": "Potential CSharp Streamer RAT Loading .NET Executable Image",
+   "technical_readings": 1,
+   "image_only_values": []
+  },
+  "70761fe8-6aa2-4f80-98c1-a57049c08e66": {
+   "set": "tuning",
+   "title": "Potential SocGholish Second Stage C2 DNS Query",
+   "technical_readings": 1,
+   "image_only_values": []
+  },
+  "71c432c4-e4da-4eab-ba49-e60ea9a81bca": {
+   "set": "tuning",
+   "title": "Potential APT FIN7 POWERHOLD Execution",
+   "technical_readings": 3,
+   "image_only_values": []
+  },
+  "7b544661-69fc-419f-9a59-82ccc328f205": {
+   "set": "tuning",
+   "title": "Potential Ke3chang/TidePool Malware Activity",
+   "technical_readings": 4,
+   "image_only_values": []
+  },
+  "83314318-052a-4c90-a1ad-660ece38d276": {
+   "set": "confirm2",
+   "title": "Blackbyte Ransomware Registry",
+   "technical_readings": 7,
+   "image_only_values": []
+  },
+  "8acf3cfa-1e8c-4099-83de-a0c4038e18f0": {
+   "set": "confirm2",
+   "title": "EvilNum APT Golden Chickens Deployment Via OCX Files",
+   "technical_readings": 3,
+   "image_only_values": []
+  },
+  "911389c7-5ae3-43ea-bab3-a947ebdeb85e": {
+   "set": "tuning",
+   "title": "Potential APT FIN7 Reconnaissance/POWERTRASH Related Activity",
+   "technical_readings": 3,
+   "image_only_values": []
+  },
+  "92389a99-5215-43b0-a09f-e334453b2ed3": {
+   "set": "tuning",
+   "title": "Potential CVE-2023-36874 Exploitation - Uncommon Report.Wer Location",
+   "technical_readings": 1,
+   "image_only_values": []
+  },
+  "9a2d8b3e-f5a1-4c68-9e21-7d9e1cf8a123": {
+   "set": "tuning",
+   "title": "Potential Exploitation of RCE Vulnerability CVE-2025-33053 - Process Access",
+   "technical_readings": 7,
+   "image_only_values": []
+  },
+  "9a4ccd1a-3526-4d99-b980-9f9c5d3a6ee3": {
+   "set": "confirm2",
+   "title": "Potential CVE-2022-29072 Exploitation Attempt",
+   "technical_readings": 2,
+   "image_only_values": []
+  },
+  "9cae055f-e1d2-4f81-b8a5-1986a68cdd84": {
+   "set": "confirm2",
+   "title": "Potential CVE-2023-27363 Exploitation - HTA File Creation By FoxitPDFReader",
+   "technical_readings": 1,
+   "image_only_values": []
+  },
+  "a1507d71-0b60-44f6-b17c-bf53220fdd88": {
+   "set": "tuning",
+   "title": "Moriya Rootkit File Created",
+   "technical_readings": 6,
+   "image_only_values": []
+  },
+  "a88d9f45-ec8a-4b0e-85ee-c9f6a65e9128": {
+   "set": "confirm2",
+   "title": "Potential APT FIN7 Related PowerShell Script Created",
+   "technical_readings": 3,
+   "image_only_values": []
+  },
+  "abe06362-a5b9-4371-8724-ebd00cd48a04": {
+   "set": "confirm2",
+   "title": "Potential Exploitation of RCE Vulnerability CVE-2025-33053",
+   "technical_readings": 7,
+   "image_only_values": []
+  },
+  "ad0960eb-0015-4d16-be13-b3d9f18f1342": {
+   "set": "tuning",
+   "title": "Potential CVE-2023-36874 Exploitation - Fake Wermgr.Exe Creation",
+   "technical_readings": 1,
+   "image_only_values": []
+  },
+  "ad7085ac-92e4-4b76-8ce2-276d2c0e68ef": {
+   "set": "tuning",
+   "title": "CVE-2021-31979 CVE-2021-33771 Exploits by Sourgum",
+   "technical_readings": 2,
+   "image_only_values": []
+  },
+  "aeab5ec5-be14-471a-80e8-e344418305c2": {
+   "set": "confirm2",
+   "title": "Potential PlugX Activity",
+   "technical_readings": 3,
+   "image_only_values": []
+  },
+  "b7155193-8a81-4d8f-805d-88de864ca50c": {
+   "set": "tuning",
+   "title": "UNC2452 PowerShell Pattern",
+   "technical_readings": 1,
+   "image_only_values": []
+  },
+  "bcc6f179-11cd-4111-a9a6-0fab68515cf7": {
+   "set": "tuning",
+   "title": "Griffon Malware Attack Pattern",
+   "technical_readings": 2,
+   "image_only_values": []
+  },
+  "bd3b3fff-a018-4994-9876-68af5809160f": {
+   "set": "tuning",
+   "title": "Commvault QOperation Path Traversal Webshell Drop (CVE-2025-57790)",
+   "technical_readings": 5,
+   "image_only_values": []
+  },
+  "c601f20d-570a-4cde-a7d6-e17f99cb8e7f": {
+   "set": "tuning",
+   "title": "Turla Group Lateral Movement",
+   "technical_readings": 1,
+   "image_only_values": []
+  },
+  "c9b86500-1ec2-4de6-9120-d744c8fb5caf": {
+   "set": "confirm2",
+   "title": "Potential KamiKakaBot Activity - Winlogon Shell Persistence",
+   "technical_readings": 6,
+   "image_only_values": []
+  },
+  "de1bd0b6-6d59-417c-86d9-a44114aede3b": {
+   "set": "confirm2",
+   "title": "PaperCut MF/NG Exploitation Related Indicators",
+   "technical_readings": 7,
+   "image_only_values": []
+  },
+  "e94486ea-2650-4548-bf25-88cbd0bb32d7": {
+   "set": "tuning",
+   "title": "Lace Tempest File Indicators",
+   "technical_readings": 1,
+   "image_only_values": []
+  },
+  "f8e9aa1c-14f2-4dbd-aa59-b98968ed650d": {
+   "set": "tuning",
+   "title": "DarkGate - Autoit3.EXE Execution Parameters",
+   "technical_readings": 4,
+   "image_only_values": []
+  },
+  "fe9e8ba9-4419-41e6-a574-bd9f7b3af961": {
+   "set": "confirm2",
+   "title": "Potential KamiKakaBot Activity - Shutdown Schedule Task Creation",
+   "technical_readings": 6,
+   "image_only_values": []
+  }
+ }
+}
