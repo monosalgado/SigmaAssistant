@@ -10385,3 +10385,17 @@ make them one; the conflict is expected and is resolved then, tests first.
 
 **Next:** part 2, the DarkGate report through the app with live reading (descriptive). It needs the Spark free; it
 loads qwen3.6 beside qwen3-coder.
+
+## 2026-11-13 (evening) — Change 56, step 2, part 2: how it runs, amended before the run
+
+`[DISCLOSE]` The plan (`dbcd06a`) said the web app. The app keeps no record of each call, so it cannot give the time
+spent reading images, or the first text call's time after the switch, both of which the plan records.
+- **So the run makes the app's own call** from a script on the branch's code: `SigmaAgent().analyze_attack(url)`,
+  which is what `/analyze` calls. The process records every call (`TELEMETRY`).
+- Same settings as planned: `IMAGE_READING=on`, `OLLAMA_VISION_MODEL=qwen3.6:latest`, web search off (`OLLAMA_API_KEY`
+  empty, read back from the client), the main checkout's vector store; the page, its images and any PoC link fetched
+  live.
+- The script wraps the live reader's `read` only to keep each reading's text. It changes nothing the pipeline gets.
+- The user's sessions file is not written (the app's `/analyze` would add the run to it).
+- The Spark's loaded models are read every 2 s during the run (`/api/ps`, our two models by name, others only
+  counted), for the model switches.
