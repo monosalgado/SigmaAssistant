@@ -10399,3 +10399,44 @@ spent reading images, or the first text call's time after the switch, both of wh
 - The user's sessions file is not written (the app's `/analyze` would add the run to it).
 - The Spark's loaded models are read every 2 s during the run (`/api/ps`, our two models by name, others only
   counted), for the model switches.
+
+## 2026-11-13 (evening) — Change 56, step 2, part 2: the DarkGate report with live reading — 8 of 8 live readings as saved; both weak spots repeat; 7.4 min, of which one cut image 2.9 min
+
+**Run:** 19:05–19:13 EST, the Spark free (guard). The app's own call (`analyze_attack`) on the branch at `247b1cd`, as
+amended (`bc43758`):
+- qwen3-coder:30b for text, qwen3.6:latest for images; web search off (read back from the client).
+- The page and its 8 images fetched live from the report's host.
+- Output (local): `scratchpad/c56_app_darkgate.json`: readings, calls, the image record, the rules.
+
+**Live against saved, per image** (the saved readings are from the reading pass on 2026-11-13):
+- **The same verdict on 8 of 8.** For the 4 technical readings the text is identical (the same `key`, the same length:
+  1,559, 2,402, 1,033 and 1,158 characters).
+- **The check's miss repeats:** `DarkGateVBSChain.png` is again "not technical", in 15 tokens.
+- **The cut repeats:** `DarkGateAU3.png` again reaches the 12,288-token limit, in 173 s.
+- `[DISCLOSE]` One report: this is not a measure of how repeatable reading is. It shows only that live reading, thinking
+  off, gave the pass's readings here. Text generation at T=0 is not repeatable on the Spark (CH7 67).
+
+**Time:** 444.9 s in all (7.4 min).
+- **Image reading: 8 requests, 236.3 s.** 173.3 s of that is the one cut image; the other 7 took 63.0 s in all
+  (0.7–25.3 s each).
+- **Text: 7 calls, 202.8 s.** PoC stage, attack vector, analysis, then generation and review twice (one regeneration).
+- **The largest prompt** is the analysis step's, 15,188 tokens; none refused, none cut.
+- `[DISCLOSE]` In the app, one image whose reading runs to the output limit costs about 3 minutes. The plan has no
+  limit of its own for image reading: it uses the client's output limit (12,288).
+
+**The model switches** (the Spark's loaded models every 2 s):
+- qwen3.6 loaded at 19:05:50 and stayed through the 8 readings.
+- At 19:09:43 neither of our models was loaded; at 19:09:50 qwen3-coder was. **One switch each way**, about 7 s for the
+  switch back. The first text call (PoC stage) took 24.9 s, including that load.
+- The two models were never loaded together: the lab's two-model setting is still not in effect (entry of the reading
+  pass).
+
+**The page record:** 8 found, 7 read, 4 technical, 4 placed, 6,460 characters added; 3 readings reached the PoC
+stage. 5 rules in the answer. Not scored: the plan keeps this run descriptive.
+
+**Step 2 is done.** Part 1 passed its rule (`0337c96`); part 2 is descriptive.
+
+**Before the session, still to do (as the plan orders):**
+- The image cases, fixed from the readings before the run: the cases with at least one technical reading.
+- The tool for the primary measure (image-only expert values, on `web_effect.py`'s functions), tests first.
+- B = A + Change 56 holds. The branch's merge base with `main` has no later change under `backend/` on `main`.
