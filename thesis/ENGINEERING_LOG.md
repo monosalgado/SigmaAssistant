@@ -10605,3 +10605,32 @@ committed tool):
 **Where it stands:** every gate passes by its rule. S3u is at its edge, and S3u and S1 both move against B only. The
 image values the measure counts did not reach a first rule in either version. Not merged. The decision is the
 user's, on design grounds (as with Change 51).
+
+## 2026-11-14 — Change 56 kept unmerged (the user: "Keep it unmerged")
+
+**The decision, on design grounds** (as the plan fixed, `a03ed33`), the user accepting the recommendation given with
+the result (`c53223e`):
+- **The reader works:** on the user's check of 30 readings, nothing was invented and 20 of 20 technical readings were
+  fully right (CH7 68).
+- **But the images rarely hold what the expert rules need:** 6 of the 113 missing expert values, in 3 cases (CH6
+  6.5q).
+- **And the A/B found no gain:** no first rule in either version holds an image-only expert value (0 and 0 of 45).
+  Every no-harm gate passed, but S3u was at its edge and S3u and S1 moved against B only.
+- **Cost:** a median 20 s and about 5,000 tokens more per case; in the app, a cut image costs about 3 minutes.
+- **Merging would need more work:** the branch's direct-mode replay in `run_eval.py` would have to be unified with
+  main's `--code` worker approach (`[DISCLOSE]` of 2026-11-13).
+
+**What stays where:**
+- The branch `change56-image-reading` stays at `247b1cd`, unmerged; its folder `../SigmaAssistant-c56` stays until
+  the user decides on it.
+- Main keeps the measuring tools: `--image-readings` in `run_eval.py` and the worker (`87db2a4`), and
+  `eval/image_effect.py` with its fixed cases (`7e11876`). Without the option, no image is read.
+- The saved readings stay local (`eval/results/image_readings_gate86*.jsonl`), as do the session's rows.
+- The app reads no article images. An image the user uploads is still transcribed by main's older path
+  (`stage_preprocess._transcribe_image`), which Change 56 does not touch.
+
+**For the thesis:** a measured negative result. It was built and checked, the reader was accurate, the run found no
+gain, and so it was not kept. CH6 6.5q and the action plan are updated.
+
+**Open, not part of this change:** CH7 69 (a rule that fails the pipeline's own validation can be delivered first)
+is main's behaviour and a candidate for its own change.

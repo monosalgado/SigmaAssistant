@@ -369,7 +369,7 @@ It substitutes only the **sources of non-determinism**, each at its boundary:
 2. **PoC GitHub fetches** (since Change 17) → `poc_snapshots_instead_of_network` does the
    same inside `stage_poc_analysis`; an unknown URL is a counted miss, never a live fetch.
 3. **Live web search** → `web_enrichment_disabled` stubs `client.web_search`.
-4. **Image reading** (Change 56; added 2026-11-13, the code still on its branch) → the saved readings
+4. **Image reading** (Change 56; added 2026-11-13; the pipeline code kept unmerged on its branch, 2026-11-14) → the saved readings
    (`eval/read_images.py`: one pass, each reading kept with the model, its digest and the prompt version) are put on
    the page reader as its replay reader, in the `--code` worker too (`--image-readings`). Without the option no image
    is read, whatever the app's setting. No image request is sent during a run.

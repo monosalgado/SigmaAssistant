@@ -936,7 +936,7 @@ scores and the primary leaned toward B, but the primary was not met and no gain 
 rule values is in the report; ATT&CK precision S4prec 0.067 → 0.062). The per-item record (items given, used, the
 writer's reasons) is what the next change builds on.
 
-## 6.5q Reading the article's images (Change 56): an accurate reader, few of the expert's missing values in the images `[MEASURED]` 2026-11-13, gate set, before any A/B
+## 6.5q Reading the article's images (Change 56): an accurate reader, few of the expert's missing values in the images, no gain; not kept `[MEASURED]` 2026-11-13/14, gate set
 **Why:** report authors often put commands, paths and log lines in screenshots, which a text-only reader never sees.
 **Change** (branch `change56-image-reading`): a vision model (qwen3.6, thinking off) copies each article image's
 detection text, and the copy is placed where the image was. The evaluation replays one saved reading per image (CH5
@@ -973,7 +973,9 @@ detection text, and the copy is placed where the image was. The evaluation repla
     it in single-quoted YAML without doubling the inner quote. The pipeline's validator flagged the error, one
     regeneration left it, and the rule was still delivered first. That behaviour is main's (CH7 69); the image text
     only triggered it.
-  - **The decision is the user's, on design grounds,** as fixed: the run cannot show the mechanism (3 cases < 5).
+  - **Decision: kept unmerged** (the user, 2026-11-14, on design grounds as fixed; the run cannot show the
+    mechanism, 3 cases < 5). The reader is accurate, but the images rarely hold the expert's missing values, and the
+    run found no gain at a cost of time and tokens. It is a measured negative result: built, checked, not kept.
 
 ## 6.6 Smaller observations worth a sentence each
 - `[MEASURED]` **One report keeps defeating the analysis step** (`9a2d8b3e`, Check Point on CVE-2025-33053 / Stealth

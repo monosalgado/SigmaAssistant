@@ -455,9 +455,10 @@ rules, because the thesis must defend the tool (user chose it over our matcher).
       expert rule but did not bring it.
 - [ ] **Next change: the user picks** (A+B host footprint first, C field check, D retrieval query). Measures fixed
       before the run; shown on cases not used in D1 (ActiveMQ is a design case).
-- [>] **Change 56 image reading** (plan 2026-11-09, confirmed with updates 2026-11-12): BUILT offline `4c035a3` on
-      `change56-image-reading` (42 tests; reading off identical on 378 pages). Next: image list + sizes, the user's OK
-      on the download, the reading pass (both models loaded), step 1 the user's check of 30 readings, step 2, session.
+- [x] **Change 56 image reading: DONE, KEPT UNMERGED** (the user, 2026-11-14). Built on `change56-image-reading`
+      (`247b1cd`). The reader passed the user's check (CH7 68). Only 6 of 113 missing expert values are in images. The
+      A/B on the 45 image cases (`c53223e`): both CITABLE; every gate passed (S3u at its edge); 0 vs 0 first rules
+      with an image-only value. A measured negative result (CH6 6.5q). The measuring tools stay on main.
 - [ ] **R14 Real-attack test** (user, 2026-11-12): at least 10 more attacks run by the user on the lab VM; the rules
       the pipeline writes from each attack's public report run on its recording. Protocol fixed in the log
       2026-11-12 before any new attack is generated for; ActiveMQ is recording 1 (a design case).
@@ -833,3 +834,4 @@ so removing one is reversible; untracked and ignored files have no such safety n
 | 2026-11-11 | Change 62 merged against its plan's rule ("yes, merge it"): gate held, primary not met, no gain claimed | user |
 | 2026-11-12 | The best rules from the whole pipeline before the ablation. More reports for the gates, but only sets already used: the 46 in no set stay never run ("we would be using the whole data set for training, I don't like that"). At least 10 more real attacks on the VM, the rules tested on their recordings (R14) | user |
 | 2026-11-12 | The model question stopped ("yes, stop it"): stay on qwen3-coder:30b; qwen3-coder-next looped without a repeat penalty and broke YAML with one. The lab allows 2 loaded models (reported); image reading (Change 56) inside the pipeline next | user |
+| 2026-11-14 | Change 56 (image reading) kept unmerged ("Keep it unmerged"): the reader is accurate, but the images rarely hold the expert's missing values (6 of 113), and the A/B on the 45 image cases found no gain (0 vs 0; gates passed, S3u at its edge) at a cost of time and tokens | user |
