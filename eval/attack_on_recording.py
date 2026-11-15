@@ -217,9 +217,10 @@ def judge(result: dict, level, attack: dict, present, needed, baseline: dict = N
     scored = score(result["rule_id"], {"title": result["title"], "level": level, "rule_file": result["rule_file"],
                                        "count": engine["matched"], "record_ids": engine["record_ids"],
                                        "no_record_id": 0}, attack)
+    on_entry = sorted(set(attack.get("entry_events") or []).intersection(engine["record_ids"]))
     return {**base, "status": "ran", "matched": scored["matched"], "on_attack": scored["on_attack"],
-            "on_conhost": scored["on_conhost"], "other_events": scored["other_events"],
-            "on_entry": sorted(set(attack.get("entry_events") or []).intersection(engine["record_ids"]))}
+            "on_conhost": scored["on_conhost"], "other_events": scored["other_events"] - len(on_entry),
+            "on_entry": on_entry}
 
 
 def generation(rows: list, attack: dict) -> dict:

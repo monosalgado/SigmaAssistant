@@ -213,7 +213,7 @@ def test_a_rule_is_split_into_counted_conhost_and_other_events():
 def test_a_rules_matches_on_the_entry_processs_own_events_are_shown_and_do_not_catch():
     attack = {**ATTACK, "entry_events": [60, 62]}
     row = judge(_result(ids=[5, 60]), "high", attack, present={1, 3}, needed=[3])
-    assert row["on_entry"] == [60] and row["on_attack"] == [] and row["other_events"] == 2
+    assert row["on_entry"] == [60] and row["on_attack"] == [] and row["other_events"] == 1    # 5; 60 is not "other"
     summary = generation([row], attack)
     assert summary["caught"] is False and summary["rules_on_entry_events"] == 1
     assert judge(_result(ids=[20]), "high", ATTACK, present={1}, needed=[1])["on_entry"] == []
