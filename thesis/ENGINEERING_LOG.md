@@ -11076,3 +11076,39 @@ One run per report through B (`8ad2251`): a demonstration, not a rate. Nothing h
 - Nothing for or against the measured result: two of the three cases gave the instruction no path, and in the
   third the writer did not follow it.
 - One design point against keeping the folder as a rule for every path: the Grixba recording.
+
+## 2026-11-14 (night) — Change 64 `[DEMO]`, second part planned (the user: "yes, run it"): `main` and B, three generations each on the three reports, their rules on the recordings; not run yet
+
+**Why.** Tonight's demonstration ran only B, once per report. The user's question: B caught two of the three
+attacks, so is that not a result? One run of one version cannot say whether `main` would have caught them too.
+Earlier single runs of `main` both caught and missed React2Shell and Grixba (2026-11-09 to 2026-11-11).
+
+**What is run** (fixed now, before any generation).
+- **Reports:** React2Shell (`271de298`), Grixba (`af688c76`), ActiveMQ (the R14 design case,
+  `eval/r14/activemq_manifest.jsonl`).
+- **Versions:** A = `main` (`../SigmaAssistant-arms5/A-main` at `1113202`; `git diff 1113202 HEAD -- backend eval`
+  is empty). B = `change64-keep-paths` at `8ad2251`. The harness is the main checkout at this entry's commit.
+- **Three generations of each report by each version:** 18 generations, all new.
+  - One manifest of the three cases (`../SigmaAssistant-arms5/demo3_manifest.jsonl`, lines copied unchanged).
+  - A generation is one harness run of the three cases into its own file:
+    `eval/results/c64_demo3_{A-main,B-c64}_gen{1,2,3}.jsonl`.
+- **Order:** generation 1 A then B; generation 2 B then A; generation 3 A then B. One request at a time, web
+  search off, started detached after checking that the Spark is free.
+- Tonight's single B run (entry above) is not one of the three and stays reported apart.
+
+**What is read** (the tools and definitions of the earlier demonstrations, unchanged).
+- **React2Shell and Grixba:** `eval/rules_on_recording.py` on SigmaHQ's recordings. Caught = at least one rule of
+  the generation matches an event the expert rule matches (Zircolite; Hayabusa as a cross-check).
+- **ActiveMQ:** `eval/attack_on_recording.py` on the lab recording, entry process `java.exe` with `activemq` in
+  its command line. Caught = a rule of level medium or higher matches a counted attack event.
+- **Per report and version:** caught in how many of the 3 generations; the rule that caught, and whether its value
+  is a path with folders or a file name alone; rules written and rules testable; other events matched.
+- Each file must be CITABLE (`summarise`). `eval/path_use.py` on each file: paths kept and cut, placeholder text.
+
+**What it can and cannot say.**
+- 9 generations per version on 3 chosen reports: counts, no test, not a rate.
+- **It can show a warning:** a report that `main` catches in most generations (2 of 3) and B does not. That would
+  count against B in the user's decision.
+- **It cannot show a gain:** an equal or higher count for B on three reports is not a measured effect. The
+  session's result stands (primary not met; by the plan's rule not merged).
+- `[UNMEASURED]` Length: about 50 minutes (tonight's single runs took 156 s, 264 s and 91 s).
