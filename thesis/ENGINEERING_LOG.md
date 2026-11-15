@@ -11112,3 +11112,59 @@ Earlier single runs of `main` both caught and missed React2Shell and Grixba (202
 - **It cannot show a gain:** an equal or higher count for B on three reports is not a measured effect. The
   session's result stands (primary not met; by the plan's rule not merged).
 - `[UNMEASURED]` Length: about 50 minutes (tonight's single runs took 156 s, 264 s and 91 s).
+
+## 2026-11-14 (night) — Change 64 `[DEMO]`, second part, the result (plan `8322c67`): React2Shell caught by `main` in 3 of 3 generations and by B in 2 of 3; Grixba and ActiveMQ by neither; no warning by the plan's rule, and no gain
+
+**The run:** 2026-11-14 22:59:38 to 23:54:59 (55 min); 18 generations, one request at a time, web search off; harness
+`8322c67`, A `1113202`, B `8ad2251`; no relaunch. Each of the six files is CITABLE (`summarise`). No rule holds
+placeholder text. Rows `eval/results/c64_demo3_{A-main,B-c64}_gen{1,2,3}.jsonl`; on the recordings
+`eval/results/c64_demo3_recordings.jsonl` and `EVTX Examples/results/c64-demo3-activemq-{A-main,B-c64}-2026-11-14.jsonl`
+(all local).
+
+**Caught, of 3 generations** (counts on three chosen reports; not a rate):
+
+| report | A (`main`) | B (Change 64) |
+|---|---|---|
+| React2Shell | 3 | 2 |
+| Grixba | 0 | 0 |
+| ActiveMQ | 0 | 0 |
+
+- **By the plan's rule there is no warning:** no report is caught by `main` in most generations and not by B
+  (React2Shell: 3 of 3 and 2 of 3). **And no gain:** B catches nothing `main` misses.
+- Tonight's single B run (entry `819ab92`), reported apart: React2Shell caught, Grixba caught, ActiveMQ not. With
+  it B caught Grixba in 1 of 4 generations; `main` in 0 of 3 here.
+
+**React2Shell** (`rules_on_recording.py`; the expert's event is record 67583).
+- A: generation 1 `ParentImage` ends in `\node.exe` and `Image` in `\cmd.exe`; generation 2 `ParentImage` ends in
+  `\node.exe` and the command line holds `whoami` or `$B0`; generation 3 the command line holds `whoami`, with
+  nothing else. All three match the expert's event and no other; both engines agree.
+- B: generation 1 `ParentImage` ends in `\node.exe` and the command line holds `whoami`; generation 2 the command
+  line holds `whoami` (one of three strings). Both match the expert's event (Zircolite). Generation 3 asks for
+  those strings in the command line of `node.exe` itself, and matches nothing.
+- B's process rules name no product in their log source in all three generations (A's name `windows` in all
+  three), so Hayabusa could not convert them and the cross-check is missing for B's two catches. Over the session's
+  86 cases this is not a difference: rules with no product A 23 in 11 cases, B 30 in 10 cases (post-hoc count).
+- A rule that is not readable YAML was delivered in A's generations 2 and 3 and B's generation 1 (CH7 69 again).
+- No path item in this report's evidence in any generation.
+
+**Grixba** (the expert's event is `GRB_NET.exe` started by `cmd.exe`, record 142649).
+- A names the tool in one generation of three (`\GT_NET.exe`, the report's other file name) and never names
+  `GRB_NET.exe`.
+- B names `\GT_NET.exe` in all three generations and `GRB_NET.exe` in generation 3.
+- **B's generation 3 kept the paths and missed.** Path use on that generation: 22 path items, kept 21, cut 1 (A's
+  three generations: kept 0; B's generations 1 and 2: kept 0, cut 1 and 11). Its rule 5 asks for `Image` ending in
+  `\GRB_NET.exe` **and** the command line holding `C:\Users\Public\Music`. The recording runs `GRB_NET.exe` from a
+  `Downloads` folder with a command line that names no folder, so the rule misses the very program it names.
+- **Tonight's single B run cut the path and caught** (`Image|endswith: '\GRB_NET.exe'` alone).
+- So on this report the instruction, when followed, turned a catch into a miss. Two generations of one report: an
+  illustration of the trade the plan named, not a rate.
+- `[DISCLOSE]` As before: the recording is SigmaHQ's test run of the tool, not the intrusion. In B's rule the
+  folder is also in a field that need not hold it (the command line), which the measure still counts as kept.
+
+**ActiveMQ** (`attack_on_recording.py`): 0 of 3 for both, as on 2026-11-12. In every generation 1 of 3 rules is
+testable, and it matches no event. The experts' rule catches the first step (record 17660).
+
+**What it adds to the decision.**
+- B is not worse than `main` on these recordings by the rule fixed before the run, and not better.
+- It adds one concrete case against instruction 3b as written: keeping the report's folder made a rule miss the
+  tool it names. Change 64's result stands: primary not met; by the plan's rule not merged; the user decides.

@@ -1028,6 +1028,11 @@ detection text, and the copy is placed where the image was. The evaluation repla
     gives `C:\Users\Public\Music\GRB_NET.exe`; in SigmaHQ's recording the tool runs from a `Downloads` folder,
     so a rule with the report's folder would have missed it. `[DISCLOSE]` The recording is a test run of the
     tool, not the intrusion; it shows the trade (a folder is specific and belongs to one intrusion), not a rate.
+  - `[DEMO]` **`main` and B, three generations each on the same three reports** (plan logged first): React2Shell
+    caught by `main` in 3 of 3 and by B in 2 of 3; Grixba 0 and 0; ActiveMQ 0 and 0. No report that `main`
+    catches in most generations and B does not; nothing B catches that `main` misses. In the one generation
+    where B kept its paths (21 of 22), its rule names `GRB_NET.exe` **and** asks for the report's folder, and
+    misses the recording; the earlier run that cut the path caught it. Counts on three chosen reports.
   - **Decision:** by the plan's rule not merged; the user decides. No gain in kept paths is claimed. Replacing the
     example with a skeleton did no measured harm to the rules' form.
 
