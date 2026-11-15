@@ -11205,3 +11205,106 @@ otherwise not merged and the user decides), the user accepting the recommendatio
 - CH7 69 (a rule that fails validation delivered first) was seen again: an unreadable rule in 3 of the 6
   React2Shell generations.
 - Change 63 still awaits "build it"; R14.1 awaits the user's list of attacks.
+
+## 2026-11-15 — Change 65 planned (the user: "Yes, plan it"): the rule writer's example shows a Notes line; not built
+
+**Why.**
+- Change 64's skeleton showed a `### Notes` line that the old example does not have. With it, post-hoc, evidence
+  items in no rule and with no reason fell from 475 to 222 (per case −0.087, 95% CI [−0.146, −0.028], 81 cases;
+  log 2026-11-14 night). That was one of three things changed at once, and not a planned measure.
+- Instruction 3 on `main` already asks for it ("Leave an item out only with a reason: under `### Notes`, one line
+  for each item left out, `E<number>: <why>`"), and the format note says a Notes heading "may" follow. The example
+  ends at the rule's closing fence and shows no Notes.
+- This change tests the Notes line alone, with its measure fixed first.
+
+**Read today on the saved runs: ad hoc, not cited** (counts over the 86 gate cases; text read on tuning cases
+only; the committed measure is step 1).
+- **`main`'s account today** (`c64_A-main.jsonl`): 1,959 items given; 924 in a final rule; 560 left out with a
+  reason; **475 left out with no reason**, in 53 of 86 cases. Of those 53 cases, 3 have no notes at all and 7 give
+  a reason for no item. 452 of the 475 are indicators.
+- **With the skeleton** (`c64_B-c64.jsonl`): 222 with no reason, in 41 cases (53 against 41: only A 22, only B 10;
+  McNemar p = 0.050). Cases with any notes 78 against 85 of 86 (only B 7; p = 0.016).
+- **The same code on two nights differs about as much.** `c56img_A-main.jsonl` and `c64_A-main.jsonl` are both
+  `main`'s backend (`7e11876`), 45 cases in both: share with no reason 0.198 and 0.262, **+0.064, CI [−0.016,
+  +0.146]**; share in a final rule 0.459 and 0.395 (−0.064, CI [−0.132, +0.005]).
+  - `[DISCLOSE]` So the post-hoc effect is about the size of what two nights of one code give. A session
+    interleaves the versions, so the night does not enter its comparison; the size of the effect is not known.
+  - The pair of the Change 64 plan (`c62pkg_B-c62`) does not qualify here: its code reads the notes with an older
+    pattern (`_REASON_RE`), which is this measure.
+- **A complete account is not a correct one.** Of `main`'s 560 reasons for items in no rule, 129 name a rule by
+  number ("Covered by Rule 2"), in 30 cases, although the record finds the item in no final rule. With the skeleton:
+  185 of 713, in 30 cases. Some are true of a part (a path cut to its file name); they are not checked by hand.
+- **A new failure seen with the skeleton:** 15 reasons name an item number that was not given (`main`: 0). In one
+  tuning case with no evidence items, the notes are numbered `E1:`, `E2:`, `E3:` as if the label were a bullet.
+- **The rules did not change with it:** share of items in a final rule +0.004 (CI [−0.056, +0.064]).
+
+**What this change can and cannot deliver.**
+- It can make the writer's account of what it leaves out more complete: what the analyst reads next to the rules.
+- It is not expected to change which items the rules use, or any score. It does not make the reasons right.
+- The change that could move the rules is a different one (see "Not in this change").
+
+**The change** (under `backend/`: `prompts.RULE_GENERATION` only; the wording fixed in the tests before any run).
+- After the example's closing fence, two lines, the same as in Change 64's skeleton:
+  `### Notes` and `E<number>: <why this item is in no rule>`.
+- Nothing else: the Mimikatz example, its real tags and its level stay; no instruction changes; no new model
+  call; no code in the pipeline decides anything.
+
+**Step 1, before the build: the measure, on `main`** (tests first, offline; new file `eval/evidence_account.py`).
+Definitions, fixed now, all from the row's record (`pipeline.evidence_list`):
+- **An item:** each entry of `given`.
+- **Its state:** in a final rule (its number is in `in_final_rule`, the record's own matching); left out with a
+  reason (not in a final rule, and `reasons` holds its number); **unexplained** (neither).
+- **Per case** (cases with at least one item): the share unexplained; the share in a final rule.
+- **A reason that points to a rule:** a reason, for an item in no final rule, whose text names a rule by number
+  (`rule` and a number, any case). `[DISCLOSE]` The record's matching can miss a use the writer means (a path cut
+  to its file name; a value split over two fields), so this is an upper bound on false claims.
+- **Reasons that name an item not given:** numbers in `reasons` that are not in `given`.
+- **Placeholder text:** `<why this item is in no rule>` or `E<number>` in the saved notes or in a final rule.
+- **Two runs:** the share unexplained, paired over the cases with an item in both (`compare_runs.continuous`:
+  mean difference B − A, bootstrap 95% CI, 10,000 resamples, seed 0); cases with an unexplained item and cases
+  with any notes, paired exact McNemar.
+- **First readings, before any run:** `main` on the 86 (`c64_A-main.jsonl`, the baseline); the same-code pair
+  above (the no-change spread); Change 64's B, as the post-hoc reading redone with the committed tool.
+
+**Measures for the session, fixed now.**
+- **Primary:** per case, the share of items unexplained; B − A paired, 95% CI. **It must be entirely below 0,**
+  and is read beside the no-change spread.
+- **Guards** (each fails the change):
+  - the share of items in a final rule: B lower with its CI entirely below 0;
+  - per case, the share of items with a reason that points to a rule and no rule holding them: B higher with its
+    CI entirely above 0.
+- **No harm (gate), as in the last sessions:**
+  - S3u and S5u: `compare_arms.py`; harm = B lower with its 95% CI entirely below 0.
+  - S1 and S1r: paired exact McNemar; harm = B lower at p < 0.05.
+  - Cases with a parent-process rule (`footprint_measures.py`, M2): not lower at exact McNemar p < 0.05.
+  - B has no more refused prompts or failed calls than A.
+  - A failed gate is rerun once before it counts as harm.
+- **Watched, reported with the result:**
+  - placeholder text in a rule or in the notes (expected 0); reasons naming an item not given (`main`: 0);
+  - first rules with an invalid ATT&CK tag and the first rules' levels (expected unchanged: the example's tags
+    and level are untouched; with the skeleton they moved 2 → 6 of 86 and 84 high → 79 high);
+  - rules per case; `rule_health.py`; expert values in a final rule, per case (`handoff_compare.py`; not expected
+    to move).
+- **Keep Change 65 if** the primary is met, both guards hold and the gate holds. Otherwise it is not merged and
+  the user decides.
+- No `[DEMO]` on the recordings: the rules are not expected to change.
+- `[DISCLOSE]` The effect was first seen on these same 86 reports, in one run, among several things looked at
+  after the fact. A smaller effect than −0.087 is to be expected. The session is a new run of both versions.
+
+**Steps, after the user's OK:**
+1. The measure on `main` and its first readings (no Spark).
+2. The build on its own branch and checkout (tests first; only the example's end changes).
+3. **Live check:** the two tuning cases with the most unexplained items in `c64_A-main.jsonl`, by the committed
+   tool. Both CITABLE; every rule parses and runs; no placeholder text in a rule or in the notes; by eye, each
+   `E<number>` in the notes is the item it speaks of. Counts reported as anecdotes.
+4. **The session:** A = `main`, B = A + Change 65, on the 86 gate cases (tuning 42 + confirmation set 2 44, the
+   latter read as numbers only), interleaved one case at a time, one request at a time, web search off. Started
+   detached once the Spark is free. The same 86 cases and two versions took 8 h 35 min on 2026-11-14.
+5. The reading, the log, the chapter notes, the user's decision.
+
+**Not in this change** (open; a candidate for its own change, not planned here):
+- **Asking the writer again about the items its rules leave out.** Code already knows which items no rule
+  holds. One more request could name them: the items left out with no reason, and the items a reason says a rule
+  covers when none does. `main` already regenerates once on the coverage check's feedback. This is the candidate
+  that could move the rules: on `main`'s run 78 of the 258 expert values the reports hold are given to the writer
+  and not written (`handoff_compare`, log 2026-11-14 night). It needs its own diagnosis and plan.

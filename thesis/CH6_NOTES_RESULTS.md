@@ -1037,6 +1037,9 @@ detection text, and the copy is placed where the image was. The evaluation repla
     the recordings, and one case where following the instruction cost a catch. Replacing the example with a
     skeleton did no measured harm to the rules' form. A measured negative result: built, measured, not kept.
     The measure stays on `main`.
+  - **Follow-up planned, not built (Change 65, 2026-11-15):** the Notes line alone, with its measure fixed
+    first. `[DISCLOSE]` Read ad hoc before the plan: the same code on two nights differs by +0.064 (CI
+    [−0.016, +0.146], 45 cases) on this share, about the size of the post-hoc effect.
 
 ## 6.6 Smaller observations worth a sentence each
 - `[MEASURED]` **One report keeps defeating the analysis step** (`9a2d8b3e`, Check Point on CVE-2025-33053 / Stealth

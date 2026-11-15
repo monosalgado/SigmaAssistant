@@ -475,6 +475,21 @@ rules, because the thesis must defend the tool (user chose it over our matcher).
         `[DEMO]` done: React2Shell and Grixba caught, ActiveMQ not; Grixba by a rule that cut its path (the
         recording runs the tool from another folder). Second part, three generations each: React2Shell `main` 3
         of 3, B 2 of 3; Grixba and ActiveMQ 0 and 0; no warning, no gain. The user: "Keep it unmerged".
+- [ ] **Change 65 the rule writer's example shows a Notes line** (planned 2026-11-15; the user: "Yes, plan it";
+      awaits "build it"). Two lines after the example (`### Notes`, `E<number>: <why this item is in no rule>`);
+      nothing else. It tests, alone and with the measure fixed first, the post-hoc finding of Change 64's
+      session (items with no rule and no reason 475 → 222). It can make the account more complete; it is not
+      expected to change the rules.
+  - [ ] Step 1: the measure `eval/evidence_account.py` on `main` and its first readings (baseline, no-change
+        spread).
+  - [ ] Step 2: the build on its own branch.
+  - [ ] Step 3: the live check on two tuning cases.
+  - [ ] Step 4: the session on the 86 gate cases. Primary: per-case share of unexplained items, interval
+        entirely below 0; two guards (share in a final rule; reasons pointing to a rule that does not hold the
+        item).
+  - [ ] Step 5: the reading, the notes, the user's decision.
+- [ ] **Candidate, not planned: ask the writer again about the items its rules leave out** (named 2026-11-15).
+      The one that could move the rules: 78 of 258 expert values are given and not written on `main`'s run.
 - [ ] **R14 Real-attack test** (user, 2026-11-12): at least 10 more attacks run by the user on the lab VM; the rules
       the pipeline writes from each attack's public report run on its recording. Protocol fixed in the log
       2026-11-12 before any new attack is generated for; ActiveMQ is recording 1 (a design case).
