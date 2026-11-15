@@ -476,7 +476,7 @@ rules, because the thesis must defend the tool (user chose it over our matcher).
         recording runs the tool from another folder). Second part, three generations each: React2Shell `main` 3
         of 3, B 2 of 3; Grixba and ActiveMQ 0 and 0; no warning, no gain. The user: "Keep it unmerged".
 - [ ] **Change 65 the rule writer's example shows a Notes line** (planned 2026-11-15; the user: "Yes, plan it";
-      awaits "build it"). Two lines after the example (`### Notes`, `E<number>: <why this item is in no rule>`);
+      awaits "build it"; after Change 66). Two lines after the example (`### Notes`, `E<number>: <why this item is in no rule>`);
       nothing else. It tests, alone and with the measure fixed first, the post-hoc finding of Change 64's
       session (items with no rule and no reason 475 → 222). It can make the account more complete; it is not
       expected to change the rules.
@@ -488,8 +488,20 @@ rules, because the thesis must defend the tool (user chose it over our matcher).
         entirely below 0; two guards (share in a final rule; reasons pointing to a rule that does not hold the
         item).
   - [ ] Step 5: the reading, the notes, the user's decision.
-- [ ] **Candidate, not planned: ask the writer again about the items its rules leave out** (named 2026-11-15).
-      The one that could move the rules: 78 of 258 expert values are given and not written on `main`'s run.
+- [ ] **Change 66 the pipeline asks once more about the evidence items left out** (planned 2026-11-15; the
+      user: "yes, I like that"; awaits "build it"). A check in code after the rules: items recorded by a
+      SigmaHQ log source, in no rule, with no reason or with a note pointing to a rule that does not hold
+      them. They trigger the one regeneration, and the request names them. Aimed at the rules: 78 of 258
+      expert values are given and not written on `main`'s run; 26 are in an item the check would name
+      (ad hoc).
+  - [ ] Step 1: the measures on `main` (`eval/evidence_account.py`; per-case share in `handoff_compare`) and
+        their first readings.
+  - [ ] Step 2: the build on its own branch (`evidence.py`, `orchestrator.py`, `domain_knowledge.py`).
+  - [ ] Step 3: the live check on two tuning cases.
+  - [ ] Step 4: the session on the 86 gate cases. Primary: per-case share of evidence items in a final rule,
+        interval entirely above 0. Outcome: per-case share of expert values in a final rule.
+  - [ ] Step 5: the reading, the `[DEMO]` (three generations each on the three recordings), the notes, the
+        user's decision.
 - [ ] **R14 Real-attack test** (user, 2026-11-12): at least 10 more attacks run by the user on the lab VM; the rules
       the pipeline writes from each attack's public report run on its recording. Protocol fixed in the log
       2026-11-12 before any new attack is generated for; ActiveMQ is recording 1 (a design case).

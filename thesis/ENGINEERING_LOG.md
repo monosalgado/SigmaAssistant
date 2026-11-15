@@ -11308,3 +11308,124 @@ Definitions, fixed now, all from the row's record (`pipeline.evidence_list`):
   covers when none does. `main` already regenerates once on the coverage check's feedback. This is the candidate
   that could move the rules: on `main`'s run 78 of the 258 expert values the reports hold are given to the writer
   and not written (`handoff_compare`, log 2026-11-14 night). It needs its own diagnosis and plan.
+
+## 2026-11-15 — Change 66 planned (the user: "yes, I like that, it would help us understand why it left some important things out"): the pipeline checks the writer's account against its rules and asks once more about the items left out; not built
+
+**Why.** The user's direction (2026-11-11): the analysis understands; the rule writer is the problem. On `main`'s
+run of the 86 gate cases (`c64_A-main.jsonl`), 78 of the 258 expert values the reports hold are given to the
+writer and not written (`handoff_compare`, log 2026-11-14 night). Change 65 (planned, not built) would make the
+writer explain more; it is not expected to change the rules. This change is aimed at the rules.
+
+**Read today on `main`'s run: ad hoc, not cited** (counts over the 86 cases; text read on tuning cases only; the
+committed measure is step 1).
+- **Why the important items were left out.** Of the 78 expert values given and not written:
+  - 58 are held by an item of the evidence list; the other 20 reached the writer only in descriptions, the
+    footprint or the "do not use" list.
+  - For 54 of the 58 the list itself says a SigmaHQ log source records the item, and **in 51 of those a final
+    rule already reads that log source.** The writer had the item, a log that records it, and a rule to put it in.
+  - The writer's account of the 58: **no reason 21;** a rule covers it 7 (none holds it); no log records it 5
+    (the list says one does); too generic 1; outside the rules' focus 1; another reason 22; 1 is in a rule in
+    another form.
+  - Reasons read on tuning cases: file names "are part of the file event category, which is not used"; a path
+    "is not directly observable in process_creation"; "was used in Rule 4" for a path of which Rule 4 holds
+    nothing the record matches.
+- **Over all items:** 1,035 of 1,959 are in no final rule; the list labels 835 of them as recorded by a SigmaHQ
+  log source, and for 593 of those a final rule already reads that log source.
+- **What today's regeneration does** (35 cases regenerated on the coverage check; the request names up to 10
+  unused candidate patterns; the writer does not see its first answer and writes all the rules again):
+  - patterns held 52 → 64 of 134 (per case +0.084, CI [+0.016, +0.157]); indicators, which the request does not
+    name, 155 → 228 of 567 (+0.044, CI [−0.026, +0.119]);
+  - items gained 116, **items lost 31.** Naming items moves them into rules; writing everything again also loses
+    some.
+- **What the check below would have asked on that run:** 435 items (313 with no reason, 122 where the notes point
+  to a rule) in 61 of 86 cases; median 5 a case, most 27. 29 of those 61 cases regenerate today anyway; 70 of 86
+  would regenerate under either rule (38 today). **26 of the 58 lost expert values are in an item it would name.**
+
+**The change** (under `backend/`: `evidence.py`, `orchestrator.py`, `domain_knowledge.py`; no prompt template
+changes; wording and behaviour fixed in the tests before any run).
+1. **A check in code, after the rules are written and reviewed** (with the coverage check, no model call). An
+   evidence item is **left out without an account** when all of these hold:
+   - the list does not label it as a log source SigmaHQ's rules do not use (`on_table` is not false);
+   - no final rule's detection holds it (the record's own matching), and none holds its file name (a path cut to
+     its file name is Change 64's question and is not asked about);
+   - the notes give it no reason, **or** its reason names a rule by number (the notes say a rule covers it, and
+     the record finds it in none).
+   - Any other reason stands: the writer may decline an item and say why. Code does not judge reasons.
+2. **A new trigger for the one regeneration:** at least one such item. The existing triggers (half of the
+   candidate patterns unused; a "do not use" string in a detection) and the existing guards (one regeneration per
+   request; none when the attack-vector step's confidence is below 0.4; a validation retry goes first) stay.
+3. **The request names them.** The feedback block, which exists, gains a part: the items with no rule and no
+   reason, and the items whose note points to a rule that does not hold them, each by its number and string. It
+   asks for each to be matched in a rule of the log source that records it (items of one kind may share a rule),
+   or given a reason under `### Notes`.
+4. **Recorded in the row:** the items the check named before the regeneration and after the final rules; the new
+   trigger's name in `regeneration_reason`.
+- Added to what exists, not replacing it: A and B differ by this check, its trigger and its part of the request.
+  Where both the old pattern list and the new item list apply, the request holds both. Merging them is a later
+  tidy-up if this is kept.
+- `[DISCLOSE]` A design point for the user: reading "names a rule by number" from a note is a pattern on the
+  note's wording, as the pipeline already reads `E<number>: <why>` lines. It checks a claim against the record. If
+  the user prefers not, the check asks only about items with no reason (313 of the 435; 21 of the 26).
+
+**Step 1, before the build: the measures, on `main`** (tests first, offline).
+- **`eval/evidence_account.py`** (new; the same tool Change 65's plan names). From the row's record: each item's
+  state (in a final rule; left out with a reason; unexplained); reasons that point to a rule for an item no rule
+  holds; the items this change's check would name (the same definition as item 1 above; a test on the branch
+  holds the two to the same answers); for a regenerated case, items held by the first answer and by the final
+  rules. Two runs: per-case shares paired (`compare_runs.continuous`), cases paired (exact McNemar).
+- **`eval/handoff_compare.py`** gains one reading: per case, of the expert values the report holds, the share in
+  a final rule, B − A paired with a bootstrap 95% CI (cases with such a value in both). The value-level test
+  stays, with its clustering caveat (CH7 70).
+- **First readings, before any run:** `main` on the 86 (baseline); the same-code pair `c56img_A-main` and
+  `c64_A-main`, 45 cases (the no-change spread; ad hoc, the share of items in a final rule differs by −0.064,
+  CI [−0.132, +0.005], between the two nights); today's regeneration, first answer against final rules.
+
+**Measures for the session, fixed now.**
+- **Primary:** per case, the share of evidence items in a final rule; B − A paired over the cases with an item in
+  both; bootstrap 95% CI (10,000 resamples, seed 0). **It must be entirely above 0,** and is read beside the
+  no-change spread.
+- **Outcome (secondary; reported, not required):** per case, the share of the report's expert values in a final
+  rule, B − A with its CI; the value-level McNemar and the per-case sign test with it. **A gain in expert values
+  is claimed only if this interval is entirely above 0.**
+- **Mechanism, reported:** in B, the cases where the check fired; the items it named; of those, in a final rule
+  after, given a reason after, still neither; items the regeneration lost. Share of unexplained items, A against
+  B (Change 65's measure).
+- **No harm (gate), as in the last sessions:**
+  - S3u and S5u: `compare_arms.py`; harm = B lower with its 95% CI entirely below 0.
+  - S1 and S1r: paired exact McNemar; harm = B lower at p < 0.05.
+  - Cases with a parent-process rule (`footprint_measures.py`, M2): not lower at exact McNemar p < 0.05.
+  - B has no more refused prompts or failed calls than A.
+  - A failed gate is rerun once before it counts as harm.
+- **Watched, reported with the result:** rules per case; `rule_health.py` (rule values the report holds; fields
+  SigmaHQ never uses with the log source; patterns from places no log records that a rule uses anyway; "do not
+  use" hits; rules that run); cases regenerated; seconds and tokens per case; cases ending with a coverage
+  warning.
+- **Keep Change 66 if** the primary is met and the gate holds. Otherwise it is not merged and the user decides.
+- **After the run `[DEMO]`:** React2Shell, Grixba and ActiveMQ, three generations by each version, their rules on
+  the recordings, as on 2026-11-14 (`8322c67`): counts; a warning if `main` catches a report in most generations
+  and B does not.
+
+**What it can and cannot say.**
+- `[DISCLOSE]` More items in the rules is not by itself better detection. The outcome reading and the recordings
+  say more; S3u and S5u read only the first rule.
+- `[DISCLOSE]` It reaches at most the items left out with no reason or with a false pointer: 26 of the 58 lost
+  expert values on `main`'s run. The 22 left out with another reason stay the writer's judgment.
+- `[DISCLOSE]` The regeneration writes all the rules again without seeing the first answer, so it can lose what
+  the first answer had (31 items lost against 116 gained today). A request that shows the first rules and only
+  adds to them is a different, larger change.
+- `[UNMEASURED]` Length: longer than 8 h 35 min, because B regenerates in more cases (61 of 86 on `main`'s run
+  against 38).
+
+**Steps, after the user's OK:**
+1. The measures on `main` and their first readings (no Spark).
+2. The build on its own branch and checkout (tests first).
+3. **Live check:** the two tuning cases where the check names the most items in `c64_A-main.jsonl`, by the
+   committed tool. Both CITABLE; every rule parses and runs; the check fired and its record is in the row; by
+   eye, the request names the items the record says. Counts reported as anecdotes.
+4. **The session:** A = `main`, B = A + Change 66, on the 86 gate cases (tuning 42 + confirmation set 2 44, the
+   latter read as numbers only), interleaved one case at a time, one request at a time, web search off. Started
+   detached once the Spark is free.
+5. The reading, the `[DEMO]`, the log, the chapter notes, the user's decision.
+
+**Change 65** (the Notes line by example) stays planned and not built. One change at a time: if this change is
+kept, the share of unexplained items is read again before deciding whether Change 65 is still needed.
