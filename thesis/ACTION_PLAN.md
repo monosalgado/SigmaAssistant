@@ -459,8 +459,10 @@ rules, because the thesis must defend the tool (user chose it over our matcher).
       (`247b1cd`). The reader passed the user's check (CH7 68). Only 6 of 113 missing expert values are in images. The
       A/B on the 45 image cases (`c53223e`): both CITABLE; every gate passed (S3u at its edge); 0 vs 0 first rules
       with an image-only value. A measured negative result (CH6 6.5q). The measuring tools stay on main.
-- [ ] **Change 64 the rule writer keeps a path as the report gives it** (planned 2026-11-14, `9ac3080`; the user:
-      "Yes, build it"). A new instruction 3b on paths; the Mimikatz example becomes a placeholder skeleton.
+- [x] **Change 64 the rule writer keeps a path as the report gives it: DONE, KEPT UNMERGED** (the user,
+      2026-11-15; planned 2026-11-14, `9ac3080`). A new instruction 3b on paths; the Mimikatz example becomes a
+      placeholder skeleton. Built on `change64-keep-paths` (`8ad2251`). A measured negative result (CH6 6.5r,
+      CH7 70). The measure stays on main.
   - [x] Step 1: the measure `eval/path_use.py` on `main` (`726da2e`, `08e39ae`). Baseline on the tuning run: 100
         path items, kept 23, cut to the file name 21, in no rule 56. No-change spread on 16 pairs: −0.123, CI
         [−0.333, +0.069].
@@ -468,11 +470,11 @@ rules, because the thesis must defend the tool (user chose it over our matcher).
   - [x] Step 3: the live check passed (CITABLE, 10 of 10 rules run, no placeholder text). Sourgum keeps its paths;
         ScreenConnect still cuts them (anecdotes).
   - [x] Step 4: the session on the 86 gate cases, 2026-11-14 13:32 to 22:06; both versions CITABLE.
-  - [ ] Step 5: the reading and the notes are done (log 2026-11-14 night): **primary not met** (+0.056, CI
+  - [x] Step 5: the reading and the notes are done (log 2026-11-14 night): **primary not met** (+0.056, CI
         [−0.083, +0.201], 34 pairs); every gate passes; no placeholder text. By the plan's rule not merged.
         `[DEMO]` done: React2Shell and Grixba caught, ActiveMQ not; Grixba by a rule that cut its path (the
         recording runs the tool from another folder). Second part, three generations each: React2Shell `main` 3
-        of 3, B 2 of 3; Grixba and ActiveMQ 0 and 0; no warning, no gain. Open: the user's decision.
+        of 3, B 2 of 3; Grixba and ActiveMQ 0 and 0; no warning, no gain. The user: "Keep it unmerged".
 - [ ] **R14 Real-attack test** (user, 2026-11-12): at least 10 more attacks run by the user on the lab VM; the rules
       the pipeline writes from each attack's public report run on its recording. Protocol fixed in the log
       2026-11-12 before any new attack is generated for; ActiveMQ is recording 1 (a design case).
@@ -849,3 +851,4 @@ so removing one is reversible; untracked and ignored files have no such safety n
 | 2026-11-12 | The best rules from the whole pipeline before the ablation. More reports for the gates, but only sets already used: the 46 in no set stay never run ("we would be using the whole data set for training, I don't like that"). At least 10 more real attacks on the VM, the rules tested on their recordings (R14) | user |
 | 2026-11-12 | The model question stopped ("yes, stop it"): stay on qwen3-coder:30b; qwen3-coder-next looped without a repeat penalty and broke YAML with one. The lab allows 2 loaded models (reported); image reading (Change 56) inside the pipeline next | user |
 | 2026-11-14 | Change 56 (image reading) kept unmerged ("Keep it unmerged"): the reader is accurate, but the images rarely hold the expert's missing values (6 of 113), and the A/B on the 45 image cases found no gain (0 vs 0; gates passed, S3u at its edge) at a cost of time and tokens | user |
+| 2026-11-15 | Change 64 (the rule writer keeps a path's folders; example as a skeleton) kept unmerged ("Keep it unmerged"): the share of used paths kept moved +0.056 (CI [−0.083, +0.201], 34 pairs), inside the no-change spread; every gate passed; on three recordings no gain (React2Shell 3 of 3 vs 2 of 3, the others 0 and 0), and the one generation that kept its paths missed Grixba | user |

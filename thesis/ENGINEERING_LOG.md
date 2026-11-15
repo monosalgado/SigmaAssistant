@@ -11168,3 +11168,40 @@ testable, and it matches no event. The experts' rule catches the first step (rec
 - B is not worse than `main` on these recordings by the rule fixed before the run, and not better.
 - It adds one concrete case against instruction 3b as written: keeping the report's folder made a rule miss the
   tool it names. Change 64's result stands: primary not met; by the plan's rule not merged; the user decides.
+
+## 2026-11-15 — Change 64 kept unmerged (the user: "Keep it unmerged")
+
+**The decision,** by the rule fixed in the plan (`9ac3080`: keep if the primary is met and the gate holds;
+otherwise not merged and the user decides), the user accepting the recommendation given with the results:
+- **The primary is not met.** Share of used path items kept, 34 paired cases: +0.056, 95% CI [−0.083, +0.201],
+  inside the no-change spread. B still cuts 23 paths with instruction 3b in its prompt (`b607244`).
+- **The recordings show no gain.** Three generations each on three chosen reports: React2Shell `main` 3 of 3, B 2
+  of 3; Grixba and ActiveMQ 0 and 0 (`c2c301d`).
+- **The instruction can cost a catch when it is followed.** B's one Grixba generation that kept its paths (21 of
+  22) missed the tool its rule names, because the rule also asks for the report's folder; the run that cut the
+  path caught it. One report, an illustration.
+- **No harm was found:** every gate passed, no rule holds placeholder text. That is not a reason to merge.
+
+**What stays where.**
+- The branch `change64-keep-paths` stays at `8ad2251`, unmerged. Its folder `../SigmaAssistant-c64` and the two
+  session checkouts in `../SigmaAssistant-arms5` stay until the user decides on them.
+- `main` keeps the measure (`eval/path_use.py`, 13 tests) and the session's manifest
+  (`eval/c64/session_manifest.jsonl`). Its rule-writing prompt is unchanged: no instruction on paths, the Mimikatz
+  example as before.
+- The rows stay local (`eval/results/c64_*.jsonl`), as do the results on the lab recording.
+
+**For the thesis:** a measured negative result, with three things learned.
+- An instruction in the prompt did not change what the writer does with paths in general (CH7 70).
+- Whether to keep a path's folder is a trade, not a fix: the folder makes a rule specific to one intrusion. The
+  expert's Grixba rule names neither file nor folder; it matches the tool's command-line options.
+- A test that pairs values misled where the per-case reading did not (the secondary; CH7 70).
+
+**Open, not part of this change** (each a candidate for its own change; nothing decided):
+- **The Notes line shown by example.** Post-hoc, items in no rule and with no reason fell from 475 to 222 with
+  the skeleton, which showed a `### Notes` line the old example did not. To claim it, it needs its own change
+  with that measure fixed first, and the old example's real tags kept (first rules with an invalid ATT&CK tag
+  went from 2 to 6 of 86 with the skeleton). It joins the candidate already named in the plan: checking the
+  writer's account of the items it leaves out.
+- CH7 69 (a rule that fails validation delivered first) was seen again: an unreadable rule in 3 of the 6
+  React2Shell generations.
+- Change 63 still awaits "build it"; R14.1 awaits the user's list of attacks.

@@ -977,7 +977,7 @@ detection text, and the copy is placed where the image was. The evaluation repla
     mechanism, 3 cases < 5). The reader is accurate, but the images rarely hold the expert's missing values, and the
     run found no gain at a cost of time and tokens. It is a measured negative result: built, checked, not kept.
 
-## 6.5r The rule writer cuts a path to its file name (Change 64: built, measured, primary not met) `[MEASURED]` 2026-11-14, 86 gate cases
+## 6.5r The rule writer cuts a path to its file name (Change 64: built, measured, primary not met, kept unmerged) `[MEASURED]` 2026-11-14, 86 gate cases
 
 - **The measure** (`eval/path_use.py`, definitions fixed in the log before it was built): a path item is an evidence
   item given to the rule writer that begins as a file or registry path and has at least two parts. Against the
@@ -1033,8 +1033,10 @@ detection text, and the copy is placed where the image was. The evaluation repla
     catches in most generations and B does not; nothing B catches that `main` misses. In the one generation
     where B kept its paths (21 of 22), its rule names `GRB_NET.exe` **and** asks for the report's folder, and
     misses the recording; the earlier run that cut the path caught it. Counts on three chosen reports.
-  - **Decision:** by the plan's rule not merged; the user decides. No gain in kept paths is claimed. Replacing the
-    example with a skeleton did no measured harm to the rules' form.
+  - **Decision: kept unmerged** (the user, 2026-11-15, by the plan's rule). No gain in kept paths, no gain on
+    the recordings, and one case where following the instruction cost a catch. Replacing the example with a
+    skeleton did no measured harm to the rules' form. A measured negative result: built, measured, not kept.
+    The measure stays on `main`.
 
 ## 6.6 Smaller observations worth a sentence each
 - `[MEASURED]` **One report keeps defeating the analysis step** (`9a2d8b3e`, Check Point on CVE-2025-33053 / Stealth
