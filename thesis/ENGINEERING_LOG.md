@@ -11516,3 +11516,71 @@ the same report (Rapid7's analysis post), as R14.3 said they could be.
   matches on the baseline. And shown apart: matches on the entry process's own events.
 - ActiveMQ is a design case and this is a development recording: a demonstration, read rule by rule. No change is
   kept or dropped by it.
+
+## 2026-11-15 — R14.4 `[DEMO]`, the result: on the second ActiveMQ recording 19 of the 20 saved rules run and none matches an attack event (0 of 3 generations, twice); in all six generations the port rule matches the two connections the server accepts, which the definition does not count
+
+**The run** (fixed in the entry above, `6068687`; tool at `1f9faed`; Zircolite 4.6.0, Hayabusa 4.3.1, rules
+`97b3fd90c`; no model and no generation; local results
+`EVTX Examples/results/r14-activemq-rec2-r14-gens-2026-11-15.jsonl` and
+`EVTX Examples/results/r14-activemq-rec2-main-1114-gens-2026-11-15.jsonl`).
+- Run twice. The first run's rows listed a match on the entry process's own events under "other events" as well;
+  `1f9faed` shows it once, and the rules were run again. Every other number is the same in both runs.
+
+| rules of | rules | ran | not testable | caught | rules matching the server's own events | rules matching the baseline |
+|---|---|---|---|---|---|---|
+| R14.3, generation 1 | 3 | 3 | 0 | no | 1 | 0 |
+| R14.3, generation 2 | 5 | 4 | 1 (not converted: it reads an HTTP request) | no | 1 | 0 |
+| R14.3, generation 3 | 3 | 3 | 0 | no | 1 | 0 |
+| `main` of 11-14, generation 1 | 3 | 3 | 0 | no | 1 | 0 |
+| `main` of 11-14, generation 2 | 3 | 3 | 0 | no | 1 | 0 |
+| `main` of 11-14, generation 3 | 3 | 3 | 0 | no | 1 | 0 |
+| the experts' rule "Shell Process Spawned by Java.EXE" | 1 | 1 | 0 | yes: record 453331, no other event | 0 | 0 |
+
+- **Caught in 0 of 3 generations, for both sets.**
+- **Hayabusa's pack** (4,689 loaded, 2,307 after the channel filter, 10 matched something) catches with two rules:
+  the experts' rule above at medium (453331, the first `cmd.exe`), and "Potential JLI.dll Side-Loading" at high
+  (453600, an image load by `jjs.exe`). Neither matches the baseline.
+- **The rules could run this time.** On the recording of 10-23, 4 of R14.3's 11 rules ran, and 3 of the 9 of 11-14.
+  Here 10 of 11 and 9 of 9. The miss is no longer a matter of what the recording holds.
+- Both engines found the same events for each of the 20 rules that ran (19 generated, 1 expert).
+
+**Rule by rule** (a development recording; descriptive):
+- **The 6 network rules** (one per generation, level high) are `DestinationPort: 61616`; one adds `Protocol: tcp`.
+  - Each matches 2 events: the two connections the server accepts (453963, 453968). Nothing else on the recording.
+  - By the definition of 2026-11-12 those are the entry process's own events, so the rule does not "catch".
+  - The rule is the broker's port alone. It names no direction, program or address, so every client of the broker
+    matches it. On the baseline it matches 0 of 992 network connections. That shows only that nothing connected to
+    the broker during the baseline.
+  - The titles say more than the detections do: "Outbound Connection to ..." names no direction, and
+    "... EXCEPTION_RESPONSE Deserialization" reads no content.
+- **The 7 process rules** match nothing.
+  - 4 name `activemq.exe` as the program or the parent. No event of the recording has that program (0).
+  - 1 names an exploit tool's file name.
+  - 2, both of 11-14, name `java.exe` and ask for `ClassPathXmlApplicationContext` in the command line. No command
+    line of the recording holds it (0).
+  - The attack's first step is `java.exe` starting `cmd.exe` (453331), the one process start with `java.exe` as its
+    parent. No rule asks for a child of `java.exe`.
+- **The 6 file rules** match nothing. They look for the server writing `activemq.log`.
+  - The recording holds 35 file creations: none by `java.exe`, none of a file of that name.
+  - Sysmon's file event records a file being created or overwritten. A line added to a log that already exists
+    makes none. `[UNMEASURED]` Whether the server wrote to its log during the attack: the recording cannot say.
+  - 2 of the 6 ask for a field a file event does not have (`Details`, `CommandLine`).
+
+**What it adds to R14.3.**
+- R14.3 could not say whether the network and file rules would have fired. Now: the network rule fires on the
+  connections the server accepts, as a rule on a port; the file rules cannot fire on what Sysmon records.
+- The process side is as on 2026-11-12, in 6 of 6 generations: the experts' general rule catches the first step and
+  ours do not. That is Change 63's subject (a program name the footprint guesses), still planned and not built.
+- **`[DISCLOSE]` The two readings.** By the fixed definition, 0 of 6 generations catch. If the entry process's own
+  events counted, 6 of 6 would, through the port rule alone. Neither is stated without the other.
+
+**Open, for the user:**
+1. **The entry process's own events.** Proposed: "caught" stays as fixed; a second count, "matched at the entry", is
+   reported beside it and never added to it. To be fixed before the next recording is read.
+2. **The time window** should be read from the time an event was written (entry above), before the first recording
+   that needs one.
+3. **The Security and PowerShell logs** are not read by the tool.
+4. **R14.1, the list,** is not in the log yet. The user's own case register (local, not in git) says its list of new
+   cases is not final. For each attack the report is someone else's description: the page of the tool that runs the
+   attack is circular (log 2026-10-27, the run on the Metasploit documentation), and where it is the only public
+   source that is disclosed.

@@ -742,6 +742,17 @@ asks) or more cases; a projection from these 42 puts the run-to-run half-width o
   expert rule and Hayabusa's pack. Development and test recordings are kept apart. Tool:
   `eval/attack_on_recording.py`, which reproduces R12.5 on the ActiveMQ recording (log 2026-11-12, R14.2). `[DISCLOSE]` Small N, one VM,
   attacks the lab could run: a demonstration, not a detection rate.
+  - **Added with the first recording that holds every Sysmon kind (log 2026-11-15, R14.4):** an entry process that
+    started before the recording begins is read from the processes it started (their parent fields); a
+    process-access event is read by its source program; a rule's matches on the entry process's own events are
+    shown apart (`on_entry`) and never make it "caught". The first recording still gives R12.5's counts.
+  - `[DISCLOSE]` **The entry process's own events are not attack events.** With network events recorded, they
+    include the connections the server accepts. A rule that matches only those is "not caught" by the fixed
+    definition. Whether to report them as a second count is open (the user's decision).
+  - `[DISCLOSE]` **Clock:** on the user's VM the network and DNS events carry a time about 36 minutes behind the
+    time they were written; the other kinds agree within 1 s. A time window must be read from the written time
+    (open; no window used so far).
+  - `[DISCLOSE]` The tool reads the Sysmon export only; the Security and PowerShell logs of a recording are not read.
 
 ### Evaluation scope: Windows and Linux attacks `[DESIGN]` `[MEASURED]` (added 2026-10-19; the user's decision)
 From 2026-10-19 a case counts when its expert rule's log source is `product: windows` or `product: linux`

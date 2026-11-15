@@ -1041,6 +1041,30 @@ detection text, and the copy is placed where the image was. The evaluation repla
     first. `[DISCLOSE]` Read ad hoc before the plan: the same code on two nights differs by +0.064 (CI
     [−0.016, +0.146], 45 cases) on this share, about the size of the post-hoc effect.
 
+## 6.5s The real-attack test on ActiveMQ: two recordings of the user's lab attack `[DEMO]` 2026-11-12 and 2026-11-15
+Rules written from Rapid7's analysis post alone, run on the user's recordings of the attack (`eval/attack_on_recording.py`;
+log 2026-11-12 R14.3, 2026-11-15 R14.4). ActiveMQ is a design case: a demonstration, read rule by rule, not a rate.
+- **Recording 1 (2026-10-23, process events only), three generations of 2026-11-12:** caught in 0 of 3. 4 of the
+  11 rules could run; 7 were not testable (6 need network or file events, 1 not converted). The experts' general
+  rule "Shell Process Spawned by Java.EXE" catches the first step.
+- **Recording 2 (2026-11-15, every Sysmon kind: 4,293 events; 6 processes descend from the server, 139 attack
+  events, 93 counted), the same three generations and `main`'s three of 2026-11-14, no new generation:** caught in
+  0 of 3 and 0 of 3. 19 of the 20 rules ran (1 not converted). The experts' rule catches again (the first
+  `cmd.exe`); Hayabusa's pack catches with it and one more rule. No rule matches the baseline (25 minutes of
+  ordinary use, 146,523 events).
+  - **Network (6 rules, one per generation):** the broker's port alone. Each matches the two connections the
+    server accepts and nothing else. `[DISCLOSE]` Those are the entry process's own events, which the definition
+    fixed on 2026-11-12 does not count; if they counted, 6 of 6 generations would catch, through a rule every
+    client of the broker also matches. The baseline had no connection to the broker, so its 0 says nothing here.
+  - **Process (7):** 4 name `activemq.exe`, which never runs (the server is `java.exe`); 2 name `java.exe` but ask
+    for a Java class name in the command line, which no command line holds; none asks for a child of `java.exe`.
+  - **File (6):** the server writing its log. Sysmon records a file being created, not a line added to one: 0 of
+    35 file creations are the server's.
+- **What the second recording settles:** the misses of 2026-11-12 were not only a recording without network and
+  file events. With them, the generated rules still miss every process the attack starts.
+- `[DISCLOSE]` One attack, run once per recording, one VM; the second run starts fewer processes than the first (6
+  against 8).
+
 ## 6.6 Smaller observations worth a sentence each
 - `[MEASURED]` **One report keeps defeating the analysis step** (`9a2d8b3e`, Check Point on CVE-2025-33053 / Stealth
   Falcon; ~40,000 characters): its analysis answer is cut on every attempt in **9 of the 27 runs** that include it, with

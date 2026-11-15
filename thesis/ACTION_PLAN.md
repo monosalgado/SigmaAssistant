@@ -516,6 +516,16 @@ rules, because the thesis must defend the tool (user chose it over our matcher).
         (the server is `java.exe`); the report names neither. A new recording with network and file events is the
         user's (Sysmon network on, 2026-11-12).
   - [ ] R14.4 The development recordings, as they are made. R14.5 The test recordings, once, at the end.
+    - [x] **2026-11-15 `[DEMO]` ActiveMQ, second recording (every Sysmon kind; with a baseline):** 6 processes, 139
+          attack events, 93 counted. The 20 saved rules of six generations: 19 ran, caught in 0 of 3 and 0 of 3; the
+          experts' rule catches the first `cmd.exe`. In 6 of 6 generations the port rule matches the two connections
+          the server accepts (its own events, not counted). Tool: entry process read from its children when it
+          started before the recording; process access read by its source program; `on_entry` shown apart.
+    - [ ] **Open (user):** do the entry process's own events count, as a second count beside "caught"? Fix before
+          the next recording is read.
+    - [ ] **Open:** read the time window from the time an event was written (network and DNS events carry a time
+          about 36 minutes behind on the VM); before the first recording that needs a window.
+    - [ ] **Open:** the Security and PowerShell logs of a recording are not read by the tool.
 - **Report sets from 2026-11-12 (user: "around 80"):** gates use 86 in-scope cases, tuning 42 + confirmation set 2
   44 (numbers only on the 44); the held-out 45 stay out of the gates; confirmation set 3 (43) and the 46 in no set
   stay never run. Run-to-run variation: log 2026-11-12 "The same code twice".

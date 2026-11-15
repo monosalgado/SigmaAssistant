@@ -383,6 +383,17 @@ limitation in the log belongs here too.
       case (11 more, 11 fewer). Values cluster by case: two cases carry 32 of the net 37, and in one of them most
       of the values were not given to the old version's writer at all `[MEASURED, post-hoc]`. A test that pairs
       values is read only beside its per-case reading.
+71. **"Caught" on a recording depends on which events are the attack's, and a baseline is silent about what it
+    never saw** `[DISCLOSE]` `[DEMO]` (2026-11-15; log R14.4; CH6 §6.5s).
+    - The attack events are those of the processes the entry process starts. The entry process's own events (the
+      connections a server accepts) are left out, so that its ordinary activity is never counted as attack. On the
+      second ActiveMQ recording that turns 6 of 6 generations into 0 of 6: the only rule that fires is a rule on
+      the broker's port, and it fires on the server's own connections. Both readings are stated together.
+    - That port rule has no match on the baseline. The baseline holds no connection to the broker at all, so this
+      says nothing about its noise where the broker is used. A baseline measures noise only for activity it
+      contains.
+    - Sysmon's file event records a file being created, not a write to an existing one: the 6 rules on the server
+      writing its log could not have fired, whatever the server wrote.
 
 ## Future work (collected, not prioritised)
 
