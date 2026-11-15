@@ -11429,3 +11429,90 @@ changes; wording and behaviour fixed in the tests before any run).
 
 **Change 65** (the Notes line by example) stays planned and not built. One change at a time: if this change is
 kept, the share of unexplained items is read again before deciding whether Change 65 is still needed.
+
+## 2026-11-15 — R14.4: a second ActiveMQ recording, with every Sysmon kind (the user: "I have new .evtx files for the ActiveMQ attack. the sysmon one includes network now"); read before any rule runs on it; three fixes to the tool, tests first
+
+**The recording** (`EVTX Examples/ActiveMQ Attack/`, exported by the user today; local, not in git):
+
+| log | events | kinds |
+|---|---|---|
+| Sysmon | 4,293 | 1 (16), 3 (36), 5 (17), 7 (397), 10 (1,283), 11 (35), 12 (1,432), 13 (1,071), 22 (6) |
+| Security | 459 | 5158 (371), 5156 (71), 4688 (16), 1102 (1) |
+| PowerShell operational | 22 | 4104 (22) |
+| System | 1 | |
+| Windows PowerShell | 0 | |
+
+- **Written 20:10:10 to 20:17:06 UTC**, about 7 minutes. The logs were cleared at 20:10:10: the Sysmon log shows the
+  four other logs being cleared in that second, and its own first record is of that second.
+- **All seven Sysmon kinds the protocol asks for are there** (process creation, network connection, file creation,
+  registry, image load, DNS query, process access), with the Security log and script-block logging. The recording of
+  10-23 held process events only.
+- **The Sysmon configuration** is the file kept with the baseline (`sysmon-dataset.xml`): the seven kinds, nothing
+  excluded.
+- No start and end note came with the recording. None is needed here: it begins at the clearing.
+
+**The baseline** (`EVTX Examples/Baseline EVTX/`, the user's `BASE-00`; local):
+- Sysmon 146,523 events, the same nine kinds (process starts 302, network connections 992); Security 4,101;
+  PowerShell operational 133; Windows PowerShell 73; System 3.
+- Written 18:41:04 to 19:06:22 UTC, about 25 minutes: longer than the attack recording, as the protocol asks.
+- Its notes give start 18:47:37 and end 19:07:56 UTC. The last event is 1 min 34 s before the end note. Not
+  explained; of no consequence here, because the baseline is read whole.
+
+**Three things the tool could not read in this recording, fixed tests first** (`eval/attack_on_recording.py`, 7 new
+tests, 27 in its file; suite 1,372 pass):
+1. **The entry process has no start in the recording.** The server was running when the logs were cleared, so the
+   tool found no entry process and stopped.
+   - Now an entry process with no start in the recording is read from the starts of the processes it started, which
+     carry its program, its command line and its id (`ParentImage`, `ParentCommandLine`, `ParentProcessGuid`).
+   - The protocol's definition is unchanged: the events of the processes that descend from the entry process.
+2. **A process-access event (kind 10) has no `Image`, only `SourceImage`.** The tool decided "made by `conhost.exe`"
+   from `Image`, so 4 process-access events made by `conhost.exe` would have counted. It now reads `SourceImage`
+   where an event has only that.
+3. **The entry process's own events are now shown apart.** By the protocol the entry process is not an attack event.
+   With network events recorded, its own events include connections. Each rule's row gets `on_entry`: its matches on
+   those events. They never make a rule "caught".
+- **On the recording of 10-23 the tool gives what R12.5 and R14.2 gave:** entry process starts 17503 and 17528; 8
+  processes; 11 attack events; 9 counted; `conhost` 17661 and 17666.
+
+**Attack events, from the recording alone, before any rule** (entry process `java.exe` with `activemq` in its command
+line, named by the start at record 453331; no time window):
+- **6 processes descend from it:** `cmd.exe` (3), `jjs.exe` (1), `conhost.exe` (2). The recording of 10-23 had 8, with
+  `whoami.exe` and `HOSTNAME.EXE`; this one has neither.
+- **139 attack events, 93 counted.** The 46 not counted are `conhost.exe`'s: 2 starts, 40 image loads, 4 process
+  accesses.
+- **Counted, by kind:** process start 4, network connection 1 (`jjs.exe`), process end 1, image load 76, process
+  access 4, file creation 1, registry 6 (kind 12: 1; kind 13: 5).
+- **Counted, by program:** `cmd.exe` 45, `jjs.exe` 48. First counted record 453331, last 454165.
+- **The entry process's own events, shown and not counted: 6.** Four network connections (two it accepts, two it
+  makes; records 453963, 453968, 453969, 454055), one registry event (453329) and one process access on the
+  `cmd.exe` it starts (453332).
+
+**`[DISCLOSE]` What the fixed definition leaves out here.** The four connections of the server lie among the
+descendants' records. A rule on the server's network activity can match only them, and by the definition of
+2026-11-12 that is not "caught". The definition is kept for this run, and such matches are reported apart. Whether
+they should count, apart, is the user's to decide before the next recording is read.
+
+**The clock of the network and DNS events.**
+- For every network (36) and DNS (6) event, the event's own time (`UtcTime`) is 2,135 to 2,137 s behind the time it
+  was written (`SystemTime`). For the other seven kinds the two agree within 1 s.
+- The tool reads a time window from `UtcTime`. A window on this recording would drop the network and DNS events.
+- No window is used here. **Open, before the first recording that needs a window:** read the window from the time
+  the event was written. Not changed now.
+
+**Not read:** the Security and PowerShell logs. The tool reads the Sysmon export, so a rule with no Sysmon copy is
+"not testable". The protocol adds other channels with their attack events fixed first; not done here. The Security
+log holds 16 process creations (4688), as many as Sysmon's 16.
+
+**The run, fixed now, before any rule runs on the recording.** No generation: the rules of six saved generations of
+the same report (Rapid7's analysis post), as R14.3 said they could be.
+- **R14.3's three** (2026-11-12, `eval/results/r14_activemq_gen{1,2,3}.jsonl`): 3, 5 and 3 rules.
+- **`main`'s three of 2026-11-14** (`eval/results/c64_demo3_A-main_gen{1,2,3}.jsonl`): 3, 3 and 3 rules.
+- By log source the 20 rules are: network connection 6, process creation 7, file event 6, proxy 1.
+- Change 64's branch is closed (kept unmerged); its generations are not run.
+- **References:** the experts' rule "Shell Process Spawned by Java.EXE" and Hayabusa's own pack.
+- **Every rule also runs on the baseline.**
+- **Measures, as the protocol:** per generation, caught (a rule of level medium or higher on a counted attack
+  event); caught in how many of each three; the counted events matched; rules not testable, apart; each rule's
+  matches on the baseline. And shown apart: matches on the entry process's own events.
+- ActiveMQ is a design case and this is a development recording: a demonstration, read rule by rule. No change is
+  kept or dropped by it.

@@ -8,6 +8,10 @@ attack events are the Sysmon events of every process descending from it through 
 of other kinds those processes made (their `ProcessGuid`, or `SourceProcessGuid` where an event has only that), inside
 the attack's time window when one is given. The entry process itself is not one. `conhost.exe` stays listed but does
 not count: Windows starts one for console programs, benign ones too.
+An entry process that started before the recording begins (a log cleared while the server runs) is read from the
+starts of the processes it started, which carry its program, command line and id. The entry process's own events of
+other kinds (a connection the server accepts) are not attack events; a rule's matches on them are shown apart
+(`on_entry`) and never make it "caught".
 
 **Caught** = a rule of level medium or higher matches a counted attack event (R12.5's definition). Hayabusa, with the
 settings R12.2 validated, gives the result; Zircolite (R11.3) runs the same rule as a cross-check. Each rule runs on
@@ -74,7 +78,7 @@ from eval.validate_zircolite import ZIRCOLITE_DIR, environment as zircolite_envi
 
 # The event fields the attack definition reads; a recording that lacks one gives None for it.
 COLUMNS = ("EventID", "EventRecordID", "ProcessGuid", "ParentProcessGuid", "Image", "CommandLine", "UtcTime",
-           "SystemTime", "SourceProcessGuid")
+           "SystemTime", "SourceProcessGuid", "ParentImage", "ParentCommandLine", "SourceImage")
 
 
 # --- the recording --------------------------------------------------------------------------------------------------------
@@ -98,7 +102,9 @@ def read_events(zdir, evtx, workdir, runner=subprocess.run) -> list:
 
 
 def _program(event: dict) -> str:
-    return str(event.get("Image") or "").rsplit("\\", 1)[-1]
+    """The program that made the event: its `Image`, or its `SourceImage` where an event has only that (process
+    access)."""
+    return str(event.get("Image") or event.get("SourceImage") or "").rsplit("\\", 1)[-1]
 
 
 def event_time(event: dict) -> Optional[str]:
@@ -109,15 +115,34 @@ def event_time(event: dict) -> Optional[str]:
 
 def entry_processes(events: list, image: str = None, cmdline: str = None, records=None) -> list:
     """The process starts the user names as the attack's entry: by record number, or by program name and a part of
-    the command line (case ignored)."""
+    the command line (case ignored).
+
+    An entry process that started before the recording begins has no start in it (a log cleared while the server
+    runs). It is then read from the starts of the processes it started, which carry its program, command line and
+    id (`ParentImage`, `ParentCommandLine`, `ParentProcessGuid`): one entry per such process, with no record number
+    and the record numbers of the starts that name it (`named_by`)."""
     starts = [e for e in events if e["EventID"] == 1]
     if records:
         wanted = {int(r) for r in records}
         return [e for e in starts if e["EventRecordID"] in wanted]
     if not image:
         raise ValueError("name the entry process: its program, or the record number of its start")
-    return [e for e in starts if _program(e).lower() == image.lower()
-            and (not cmdline or cmdline.lower() in str(e.get("CommandLine") or "").lower())]
+
+    def named(path, command) -> bool:
+        return (str(path or "").rsplit("\\", 1)[-1].lower() == image.lower()
+                and (not cmdline or cmdline.lower() in str(command or "").lower()))
+
+    found = [e for e in starts if named(e.get("Image"), e.get("CommandLine"))]
+    seen = {e["ProcessGuid"] for e in found}
+    before = {}
+    for e in sorted(starts, key=lambda e: e["EventRecordID"]):
+        parent = e.get("ParentProcessGuid")
+        if parent and parent not in seen and named(e.get("ParentImage"), e.get("ParentCommandLine")):
+            entry = before.setdefault(parent, {**dict.fromkeys(COLUMNS), "ProcessGuid": parent,
+                                               "Image": e.get("ParentImage"),
+                                               "CommandLine": e.get("ParentCommandLine"), "named_by": []})
+            entry["named_by"].append(e["EventRecordID"])
+    return found + list(before.values())
 
 
 def attack_events(events: list, entries: list, start: str = None, end: str = None) -> dict:
@@ -144,7 +169,12 @@ def attack_events(events: list, entries: list, start: str = None, end: str = Non
     picked = [e for e in theirs if inside(e)]
     rows = [{"record_id": e["EventRecordID"], "event_id": e["EventID"], "program": _program(e),
              "counts": _program(e).lower() != NOT_COUNTED} for e in picked]
-    return {"entries": sorted(e["EventRecordID"] for e in entries), "processes": len(tree), "events": rows,
+    # The entry process's own events of other kinds: not attack events (the protocol), kept apart to be shown.
+    own = sorted(e["EventRecordID"] for e in events if e["EventID"] != 1 and inside(e)
+                 and (e.get("ProcessGuid") or e.get("SourceProcessGuid")) in roots)
+    return {"entries": sorted(e["EventRecordID"] for e in entries if e.get("EventRecordID") is not None),
+            "entries_before_recording": sorted(e["named_by"] for e in entries if e.get("EventRecordID") is None),
+            "processes": len(tree), "events": rows, "entry_events": own,
             "counted": [r["record_id"] for r in rows if r["counts"]],
             "conhost": [r["record_id"] for r in rows if not r["counts"]],
             "outside_window": len(theirs) - len(picked)}
@@ -183,12 +213,13 @@ def judge(result: dict, level, attack: dict, present, needed, baseline: dict = N
         status = "ran"
     if status != "ran":
         return {**base, "status": status, "matched": None, "on_attack": None, "on_conhost": None,
-                "other_events": None}
+                "other_events": None, "on_entry": None}
     scored = score(result["rule_id"], {"title": result["title"], "level": level, "rule_file": result["rule_file"],
                                        "count": engine["matched"], "record_ids": engine["record_ids"],
                                        "no_record_id": 0}, attack)
     return {**base, "status": "ran", "matched": scored["matched"], "on_attack": scored["on_attack"],
-            "on_conhost": scored["on_conhost"], "other_events": scored["other_events"]}
+            "on_conhost": scored["on_conhost"], "other_events": scored["other_events"],
+            "on_entry": sorted(set(attack.get("entry_events") or []).intersection(engine["record_ids"]))}
 
 
 def generation(rows: list, attack: dict) -> dict:
@@ -197,7 +228,8 @@ def generation(rows: list, attack: dict) -> dict:
     return {"rules": len(rows), "ran": len(ran), "not_testable": len(rows) - len(ran), "caught": caught(ran),
             "counted_matched": hit, "counted": len(attack["counted"]), "earliest": hit[0] if hit else None,
             "below_medium_on_attack": sum(1 for r in ran if r["level"] not in CAUGHT_LEVELS and r["on_attack"]),
-            "rules_matching_baseline": sum(1 for r in rows if (r.get("baseline_matched") or 0) > 0)}
+            "rules_matching_baseline": sum(1 for r in rows if (r.get("baseline_matched") or 0) > 0),
+            "rules_on_entry_events": sum(1 for r in ran if r.get("on_entry"))}
 
 
 def across(generations: list) -> dict:
@@ -240,7 +272,8 @@ def _level(path) -> Optional[str]:
 
 
 def _show(row: dict) -> str:
-    return (f"    {str(row['level']):9} {row['status'][:58]:58} attack {str(row['on_attack']):22} other "
+    return (f"    {str(row['level']):9} {row['status'][:58]:58} attack {str(row['on_attack']):22} entry "
+            f"{str(row.get('on_entry')):14} other "
             f"{str(row['other_events']):>6} baseline {str(row['baseline_matched']):>5} same events "
             f"{str(row['same_events']):5} | {str(row['title'])[:60]}")
 
@@ -279,9 +312,11 @@ def main(argv: list = None) -> int:
     entries = entry_processes(events, args.entry_image, args.entry_cmdline, args.entry_record)
     attack = attack_events(events, entries, args.start, args.end)
     kinds = dict(sorted(Counter(e["EventID"] for e in events).items()))
-    print(f"{evtx.name}: {len(events)} events {kinds}; entry process starts {attack['entries']}; "
+    print(f"{evtx.name}: {len(events)} events {kinds}; entry process starts {attack['entries']}; entry processes "
+          f"started before the recording, by the starts that name them {attack['entries_before_recording']}; "
           f"{attack['processes']} processes, {len(attack['events'])} attack events, {len(attack['counted'])} counted, "
-          f"conhost {attack['conhost']}, outside the window {attack['outside_window']}")
+          f"conhost {attack['conhost']}, outside the window {attack['outside_window']}; the entry process's own "
+          f"events (shown, never counted) {attack['entry_events']}")
     for event in attack["events"]:
         print(f"  {event['record_id']} event {event['event_id']} {event['program']}"
               f"{'' if event['counts'] else ' (not counted)'}")
@@ -303,7 +338,7 @@ def main(argv: list = None) -> int:
                 rows.append({"rule_file": None, "rule_id": None, "title": None, "level": None, "needs_events": None,
                              "zircolite_status": None, "same_events": None, "baseline_status": None,
                              "baseline_matched": None, "status": f"not testable: {rule['note']}", "matched": None,
-                             "on_attack": None, "on_conhost": None, "other_events": None})
+                             "on_attack": None, "on_conhost": None, "other_events": None, "on_entry": None})
                 continue
             path = Path(rule["path"])
             result = compare_rule(path, evtx, converted, zdir, hdir, args.binary, work / "runs" / label)
@@ -318,7 +353,8 @@ def main(argv: list = None) -> int:
         print(f"\n{group['kind']} {label}: {summary['rules']} rules, ran {summary['ran']}, not testable "
               f"{summary['not_testable']}; caught: {summary['caught']}; counted events matched "
               f"{summary['counted_matched']} of {summary['counted']}; rules matching the baseline "
-              f"{summary['rules_matching_baseline']}")
+              f"{summary['rules_matching_baseline']}; rules matching the entry process's own events "
+              f"{summary['rules_on_entry_events']}")
         for row in rows:
             print(_show(row))
 

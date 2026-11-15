@@ -68,6 +68,49 @@ def test_no_way_of_naming_the_entry_process_is_an_error():
         entry_processes(EVENTS)
 
 
+def _child(record, guid, parent, image, parent_image, parent_command, command=""):
+    return {**_start(record, guid, parent, image, command), "ParentImage": parent_image,
+            "ParentCommandLine": parent_command}
+
+
+# A log cleared while the server runs: the server's own start is not in the recording, only the processes it started.
+CLEARED = [
+    _child(50, "A", "S", r"C:\Windows\System32\cmd.exe", r"C:\app\httpd.exe", "httpd -k start", "cmd /c step"),
+    _child(51, "B", "A", r"C:\Windows\System32\whoami.exe", r"C:\Windows\System32\cmd.exe", "cmd /c step", "whoami"),
+    _child(52, "C", "S", r"C:\Windows\System32\cmd.exe", r"C:\app\httpd.exe", "httpd -k start", "cmd /c second"),
+    _child(53, "D", "O", r"C:\Windows\System32\cmd.exe", r"C:\other\httpd.exe", "httpd -f other.conf", "cmd /c other"),
+    _event(3, 54, "S", r"C:\app\httpd.exe"),
+    _event(3, 55, "B", r"C:\Windows\System32\whoami.exe"),
+]
+
+
+def test_an_entry_process_started_before_the_recording_is_read_from_the_processes_it_started():
+    """Its program and command line are the `ParentImage` and `ParentCommandLine` of its children's starts; it has
+    no record number, and the starts that name it are kept."""
+    found = entry_processes(CLEARED, image="httpd.exe", cmdline="-k start")
+    assert [(e["ProcessGuid"], e["EventRecordID"], e["named_by"]) for e in found] == [("S", None, [50, 52])]
+    assert found[0]["Image"] == r"C:\app\httpd.exe" and found[0]["CommandLine"] == "httpd -k start"
+    assert [e["ProcessGuid"] for e in entry_processes(CLEARED, image="HTTPD.EXE")] == ["S", "O"]
+    assert entry_processes(CLEARED, image="java.exe") == []
+
+
+def test_an_entry_process_whose_start_is_in_the_recording_is_found_once_by_that_start():
+    events = [SERVER, _child(20, "A", "S", r"C:\Windows\System32\cmd.exe", r"C:\app\httpd.exe", "httpd -k start")]
+    found = entry_processes(events, image="httpd.exe", cmdline="-k start")
+    assert [e["EventRecordID"] for e in found] == [10] and "named_by" not in found[0]
+    assert [e["EventRecordID"] for e in entry_processes(EVENTS, image="httpd.exe")] == [1, 10]   # as before
+
+
+def test_attack_events_follow_an_entry_process_that_started_before_the_recording():
+    attack = attack_events(CLEARED, entry_processes(CLEARED, image="httpd.exe", cmdline="-k start"))
+    assert attack["entries"] == [] and attack["entries_before_recording"] == [[50, 52]]
+    assert attack["processes"] == 3 and attack["counted"] == [50, 51, 52, 55]      # 53: another server; 54: its own
+
+
+def test_an_entry_process_with_its_start_in_the_recording_has_none_before_it():
+    assert attack_events(EVENTS, [SERVER])["entries_before_recording"] == []
+
+
 # --- the attack events ---------------------------------------------------------------------------------------------------
 
 def test_attack_events_are_the_events_of_the_entry_processs_descendants_and_not_its_own():
@@ -86,6 +129,30 @@ def test_events_of_other_kinds_belong_to_the_process_that_made_them():
 def test_conhost_is_listed_and_not_counted():
     attack = attack_events(EVENTS, [SERVER])
     assert attack["conhost"] == [21] and 21 not in attack["counted"]
+
+
+def test_an_event_that_names_only_its_source_program_is_read_by_it():
+    """A process-access event (kind 10) has no `Image`, only `SourceImage`: one made by conhost is not counted."""
+    events = EVENTS + [
+        {"EventID": 10, "EventRecordID": 26, "SourceProcessGuid": "B", "UtcTime": "2026-11-20 10:00:06.000",
+         "SourceImage": r"C:\Windows\System32\conhost.exe"},
+        {"EventID": 10, "EventRecordID": 27, "SourceProcessGuid": "A", "UtcTime": "2026-11-20 10:00:06.000",
+         "SourceImage": r"C:\Windows\System32\cmd.exe"}]
+    attack = attack_events(events, [SERVER])
+    assert attack["conhost"] == [21, 26] and 27 in attack["counted"] and 26 not in attack["counted"]
+    assert {e["record_id"]: e["program"] for e in attack["events"]}[27] == "cmd.exe"
+
+
+def test_the_entry_processs_own_events_are_listed_and_never_counted():
+    """The protocol: the entry process itself is not an attack event. Its own events of other kinds (a connection the
+    server accepts) are kept apart, so that a rule matching them can be shown."""
+    events = EVENTS + [_event(3, 60, "S", r"C:\app\httpd.exe"), _event(3, 61, "O", r"C:\other\httpd.exe"),
+                       _event(13, 62, "S", r"C:\app\httpd.exe", time="2026-11-21 09:00:00.000")]
+    attack = attack_events(events, [SERVER])
+    assert attack["entry_events"] == [60, 62]                          # not its start (10), not the other server's
+    assert not set(attack["entry_events"]) & set(attack["counted"])
+    windowed = attack_events(events, [SERVER], start="2026-11-20 09:00:00", end="2026-11-20 11:00:00")
+    assert windowed["entry_events"] == [60]
 
 
 def test_the_time_window_keeps_only_the_events_inside_it():
@@ -121,7 +188,8 @@ def test_events_are_read_with_the_columns_the_recording_has(tmp_path):
     events = read_events(tmp_path / "z", tmp_path / "rec.evtx", tmp_path / "work", runner)
     assert events == [{"EventID": 10, "EventRecordID": 7, "ProcessGuid": None, "ParentProcessGuid": None,
                        "Image": None, "CommandLine": None, "UtcTime": "2026-11-20 10:00:00.000", "SystemTime": None,
-                       "SourceProcessGuid": "G"}]
+                       "SourceProcessGuid": "G", "ParentImage": None, "ParentCommandLine": None,
+                       "SourceImage": None}]
 
 
 # --- one rule -------------------------------------------------------------------------------------------------------------
@@ -140,6 +208,16 @@ def test_a_rule_is_split_into_counted_conhost_and_other_events():
     row = judge(_result(ids=[5, 20, 21, 23]), "high", ATTACK, present={1, 3}, needed=[1])
     assert row["status"] == "ran" and row["matched"] == 4
     assert row["on_attack"] == [20, 23] and row["on_conhost"] == [21] and row["other_events"] == 1
+
+
+def test_a_rules_matches_on_the_entry_processs_own_events_are_shown_and_do_not_catch():
+    attack = {**ATTACK, "entry_events": [60, 62]}
+    row = judge(_result(ids=[5, 60]), "high", attack, present={1, 3}, needed=[3])
+    assert row["on_entry"] == [60] and row["on_attack"] == [] and row["other_events"] == 2
+    summary = generation([row], attack)
+    assert summary["caught"] is False and summary["rules_on_entry_events"] == 1
+    assert judge(_result(ids=[20]), "high", ATTACK, present={1}, needed=[1])["on_entry"] == []
+    assert judge(_result(status="not converted"), "high", attack, present={1}, needed=None)["on_entry"] is None
 
 
 def test_a_rule_the_engine_could_not_run_is_not_testable_never_zero():
@@ -187,7 +265,8 @@ def test_a_generation_is_caught_by_a_rule_of_medium_or_higher_on_a_counted_event
     out = generation([_row(on_attack=[22]), _row(on_attack=[20, 22]), _row(status="not testable: not converted")],
                      ATTACK)
     assert out == {"rules": 3, "ran": 2, "not_testable": 1, "caught": True, "counted_matched": [20, 22],
-                   "counted": 3, "earliest": 20, "below_medium_on_attack": 0, "rules_matching_baseline": 0}
+                   "counted": 3, "earliest": 20, "below_medium_on_attack": 0, "rules_matching_baseline": 0,
+                   "rules_on_entry_events": 0}
 
 
 def test_a_match_below_medium_or_with_no_level_does_not_catch_and_is_shown():
