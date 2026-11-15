@@ -1022,6 +1022,12 @@ detection text, and the copy is placed where the image was. The evaluation repla
     475 (A) and 222 (B) of 1,959 and 1,889 given; per case −0.087 (CI [−0.146, −0.028], 81 cases; the no-change
     pair +0.025, CI [−0.114, +0.154], 24 cases). The share of items in a final rule did not move (+0.004). It fits
     the Notes line the skeleton shows. Not a planned measure; whether the reasons are right is not measured.
+  - `[DEMO]` **On the recordings, one run per report through B:** React2Shell caught (a `node.exe` parent rule;
+    its evidence list has no path item); ActiveMQ not caught (1 of 3 rules testable, as on 2026-11-12); **Grixba
+    caught by `Image|endswith: '\GRB_NET.exe'`, a rule that cut its path against the instruction.** The report
+    gives `C:\Users\Public\Music\GRB_NET.exe`; in SigmaHQ's recording the tool runs from a `Downloads` folder,
+    so a rule with the report's folder would have missed it. `[DISCLOSE]` The recording is a test run of the
+    tool, not the intrusion; it shows the trade (a folder is specific and belongs to one intrusion), not a rate.
   - **Decision:** by the plan's rule not merged; the user decides. No gain in kept paths is claimed. Replacing the
     example with a skeleton did no measured harm to the rules' form.
 

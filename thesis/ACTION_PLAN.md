@@ -470,7 +470,8 @@ rules, because the thesis must defend the tool (user chose it over our matcher).
   - [x] Step 4: the session on the 86 gate cases, 2026-11-14 13:32 to 22:06; both versions CITABLE.
   - [ ] Step 5: the reading and the notes are done (log 2026-11-14 night): **primary not met** (+0.056, CI
         [−0.083, +0.201], 34 pairs); every gate passes; no placeholder text. By the plan's rule not merged.
-        Open: the user's decision; the `[DEMO]` on the three recordings.
+        `[DEMO]` done: React2Shell and Grixba caught, ActiveMQ not; Grixba by a rule that cut its path (the
+        recording runs the tool from another folder). Open: the user's decision.
 - [ ] **R14 Real-attack test** (user, 2026-11-12): at least 10 more attacks run by the user on the lab VM; the rules
       the pipeline writes from each attack's public report run on its recording. Protocol fixed in the log
       2026-11-12 before any new attack is generated for; ActiveMQ is recording 1 (a design case).

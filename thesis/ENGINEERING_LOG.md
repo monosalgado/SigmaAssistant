@@ -11027,3 +11027,52 @@ two.**
 - **Costs seen, not gated:** more first rules with an invalid ATT&CK tag (2 → 6 of 86).
 - **Not done:** the `[DEMO]` (React2Shell, Grixba and ActiveMQ through B, their rules on the recordings).
 - The branch `change64-keep-paths` stays at `8ad2251`; `eval/path_use.py` and its tests stay on `main`.
+
+## 2026-11-14 (night) — Change 64 `[DEMO]`, as planned after the run: React2Shell and Grixba caught by B, ActiveMQ not; Grixba is caught by a rule that cut its path
+
+One run per report through B (`8ad2251`): a demonstration, not a rate. Nothing here changes the result above.
+
+**The run.**
+- Before it: the tunnel answered a real request and no model was loaded on the Spark (22:20). The preflight was not
+  run again; the session's 172 cases had just finished on the same tunnel with 0 failed calls.
+- Harness `b607244`, `qwen3-coder:30b`, web search off, one request at a time, 22:20 to 22:29.
+- React2Shell (`271de298`) 4 rules, 156 s; Grixba (`af688c76`) 10 rules, 264 s; ActiveMQ (the R14 design case) 3
+  rules, 91 s. Both files CITABLE; no answer cut; no rule holds placeholder text.
+- Rows `eval/results/c64_demo_B-c64.jsonl` and `eval/results/c64_demo_activemq_B-c64.jsonl`; on the recordings
+  `eval/results/c64_demo_recordings.jsonl` (`rules_on_recording.py`) and
+  `EVTX Examples/results/c64-demo-activemq-2026-11-14.jsonl` (`attack_on_recording.py`). All local.
+
+**React2Shell: caught.**
+- Rule 3 (`ParentImage` ends in `\node.exe`, `Image` ends in `\cmd.exe`) matches the expert's event (record 67583)
+  and no other event; both engines agree.
+- Rule 1 looks for JavaScript source (`execSync`, `child_process`, `spawnSync`) in the command line of `node.exe`
+  and matches nothing (the audit's D2 again). Rule 4 reads a web server log, which the recording does not hold.
+- The evidence list of this case holds no path item, so instruction 3b had nothing to act on.
+- Earlier single runs: caught by `main` on 2026-11-10, missed by the combined version on 2026-11-11.
+
+**Grixba: caught, by a rule that did not follow instruction 3b.**
+- Rule 8 (`Image|endswith: '\GRB_NET.exe'`) matches the expert's event (record 142649) and no other event; both
+  engines agree. Earlier single runs missed it on 2026-11-10 and 2026-11-11.
+- Path use on this case (`eval/path_use.py --list`): 22 path items; kept 1, cut to the file name 9, in no rule 12.
+  The report gives `C:\Users\Public\Music\GRB_NET.exe` (item E33); the rule has the file name alone.
+- **In SigmaHQ's recording the tool runs from a `Downloads` folder** (the recording's own expected-event file:
+  `Image` `C:\Users\…\Downloads\GRB_NET.exe`). A rule that kept the report's folder would not have matched it.
+- So this catch exists because the writer cut the path. It is the trade the plan named: a longer path is more
+  specific and misses the same program run from another folder.
+- `[DISCLOSE]` The recording is SigmaHQ's test run of the tool, not the intrusion; its folder is the tester's. It
+  does not say how often real attackers move a tool. It does show that the report's folder is one intrusion's.
+- The expert's rule names no file and no folder: it matches the tool's command-line options.
+
+**ActiveMQ: not caught** (as on 2026-11-12, 0 of 3 generations on `main`).
+- 3 rules: 1 ran, 2 not testable (the recording holds no network and no file event).
+- The rule that ran asks for `ClassPathXmlApplicationContext` or `ProcessBuilder` in the command line of
+  `java.exe`: strings from inside the code, which no command line holds. It matches no event.
+- The experts' rule "Shell Process Spawned by Java.EXE" catches the first step (record 17660), as before.
+- This time the rules name `java.exe` (the footprint's actor is "ActiveMQ service process"), not the invented
+  `activemq.exe` of 2026-11-12. One run; nothing is claimed from it.
+- The evidence list holds 4 items and no path item.
+
+**What it adds for the decision.**
+- Nothing for or against the measured result: two of the three cases gave the instruction no path, and in the
+  third the writer did not follow it.
+- One design point against keeping the folder as a rule for every path: the Grixba recording.
