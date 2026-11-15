@@ -977,7 +977,7 @@ detection text, and the copy is placed where the image was. The evaluation repla
     mechanism, 3 cases < 5). The reader is accurate, but the images rarely hold the expert's missing values, and the
     run found no gain at a cost of time and tokens. It is a measured negative result: built, checked, not kept.
 
-## 6.5r The rule writer cuts a path to its file name (Change 64, in progress) `[MEASURED]` baseline 2026-11-14, tuning set
+## 6.5r The rule writer cuts a path to its file name (Change 64: built, measured, primary not met) `[MEASURED]` 2026-11-14, 86 gate cases
 
 - **The measure** (`eval/path_use.py`, definitions fixed in the log before it was built): a path item is an evidence
   item given to the rule writer that begins as a file or registry path and has at least two parts. Against the
@@ -992,11 +992,38 @@ detection text, and the copy is placed where the image was. The evaluation repla
 - `[DISCLOSE]` Limits of the measure: a file name at least half as long as its path counts as kept (cuts are
   undercounted); a command line that begins with a path counts as a path item.
 - **The change** (built 2026-11-14 on its own branch, `8ad2251`): a new instruction 3b says to keep a path's
-  folders, and the Mimikatz example becomes a skeleton with placeholders. Two things in one prompt; the run cannot
-  separate them.
+  folders, and the Mimikatz example becomes a skeleton with placeholders. The skeleton also shows a `### Notes`
+  line, which the old example did not (found after the run; the plan said two things change). Three things in
+  one prompt; the run cannot separate them.
 - **Live check, two tuning cases, anecdotes:** CITABLE, 10 of 10 rules run, no placeholder text in a rule. One
   case went from 2 paths kept and 4 cut to 5 kept and 0 cut; the other still cuts (4 of its 5 used paths).
-- **Result:** the session on the 86 gate cases started 2026-11-14; not read yet.
+- **Result, the session on the 86 gate cases** (A = main, B = A + Change 64; both CITABLE; log 2026-11-14 night):
+  - **Primary, not met:** share of used path items kept, 34 cases where both versions use one: A 0.684, B 0.740;
+    **+0.056, 95% CI [−0.083, +0.201]**; higher in 7 cases, lower in 6, the same in 21. Inside the no-change spread.
+  - Pooled: A 145 path items (kept 51, cut 25, in no rule 69); B 190 (kept 56, cut 23, in no rule 111). Cases with
+    a cut path 17 and 14 of 86 (McNemar p = 0.607). **B still cuts 23 paths with the instruction in its prompt.**
+  - Placeholder text in a final rule: 0 in both. The guard holds (cases with a kept path 29 and 32).
+  - **Gate, all pass:** S3u −0.012 (CI [−0.081, +0.058]); S5u +0.028 (CI [−0.031, +0.089]); S1 and S1r 86 of 86
+    in both; cases with a parent-process rule 29 and 30 (p = 1.000); refused prompts 1 and 1, failed calls 0 and 0.
+  - **Secondary, no effect shown:** expert values in a final rule 98 and 135 of 258 (value test p < 0.0001), but
+    per case 11 more, 11 fewer, 33 the same (sign test p = 1.000). `[MEASURED, post-hoc]` 40 of the 53 values only
+    in B are in three cases; without two of them 91 and 96 of 178 (p = 0.511). In one of the two, 17 of 20 values
+    were not given to A's writer at all, a difference before the writer. `[DISCLOSE]` Values cluster by case, so the
+    value test alone misleads (CH7 70).
+  - **Where the mechanism shows:** one case (Sourgum, a tuning case and a live-check case): 1 → 9 of its 9 expert
+    values in a final rule, all 8 gained values paths. An anecdote; it is the case the plan's examples came from.
+  - **Watched:** rules per case 5.058 and 5.140; rule values the report holds 0.73 and 0.74 (first rules 0.73 and
+    0.66); fields SigmaHQ never uses with the log source 21 of 435 and 18 of 439 rules; rules that run 433 of 435
+    and 442 of 442.
+  - **Seen, not planned (descriptive):** first rules with an invalid ATT&CK tag 2 and 6 of 86 (the old example
+    showed real tags, the skeleton describes their form); first rules' level high 84, critical 2 against high 79,
+    medium 7 (the old example's level was `high`).
+  - `[MEASURED, post-hoc]` **The writer's account of what it leaves out:** items in no rule and with no reason
+    475 (A) and 222 (B) of 1,959 and 1,889 given; per case −0.087 (CI [−0.146, −0.028], 81 cases; the no-change
+    pair +0.025, CI [−0.114, +0.154], 24 cases). The share of items in a final rule did not move (+0.004). It fits
+    the Notes line the skeleton shows. Not a planned measure; whether the reasons are right is not measured.
+  - **Decision:** by the plan's rule not merged; the user decides. No gain in kept paths is claimed. Replacing the
+    example with a skeleton did no measured harm to the rules' form.
 
 ## 6.6 Smaller observations worth a sentence each
 - `[MEASURED]` **One report keeps defeating the analysis step** (`9a2d8b3e`, Check Point on CVE-2025-33053 / Stealth

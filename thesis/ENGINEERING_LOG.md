@@ -10918,3 +10918,112 @@ and kept outside `eval/`).
   search off. The second case started with B first, as the rotation should.
 - Read from the rows so far: their count, errors, time and recorded code. No rule, score or measure.
 - If it stops: the same command again resumes it; finished cases are kept and skipped.
+
+## 2026-11-14 (night) — Change 64's session: the result (plan `9ac3080`, amendment `726da2e`, set-up `1113202`) — the primary is not met; every gate holds
+
+**The run:** started 13:32:11, finished 22:06:48 EST (8 h 35 min); 86 of 86 cases in each version; 0 failed calls,
+0 relaunches; web search off (`web_enrich` false in every row). `summarise`: **both versions CITABLE** (all 7 gates
+pass). Rows `eval/results/c64_{A-main,B-c64}.jsonl` (local, not committed). No code changed during the run.
+- Read in the order fixed in `1113202`. One departure, of no consequence: the secondary's command took over two
+  minutes, so the gate's commands were started while it ran. The primary was read before both.
+
+**Primary (`eval/path_use.py`): not met.**
+- Share of the used path items kept, paired over the 34 cases where both versions use a path item: A 0.684,
+  B 0.740; **B − A +0.056, 95% CI [−0.083, +0.201]**; higher in 7 cases, lower in 6, the same in 21. The interval
+  is not entirely above 0.
+- Beside the no-change spread (−0.123, CI [−0.333, +0.069] on 16 pairs): +0.056 is within what the same code gives
+  twice.
+- Pooled: A 145 path items: kept 51, cut to the file name 25, in no rule 69. B 190: kept 56, cut 23, in no rule 111.
+  - Each run alone: cases with a path item 48 and 48; using at least one 39 and 41; per-case mean share 0.665 (39
+    cases) and 0.716 (41); pooled share 0.671 (51 of 76) and 0.709 (56 of 79).
+- Cases with at least one cut path: A 17, B 14 of 86 (only A 9, only B 6; exact McNemar p = 0.607).
+- Guard: cases with at least one kept path A 29, B 32 (only A 6, only B 9; p = 0.607). Holds.
+- Final rules holding the skeleton's placeholder text: 0 in both versions (expected 0).
+- **B's writer still cuts 23 paths with instruction 3b in its prompt.**
+- `[DISCLOSE]` B's writer was given 45 more path items than A's (190 against 145; evidence items 1,889 against
+  1,959), and has 42 more in no rule. Change 64 does not touch how the evidence list is built, so I read that as
+  the earlier stages' run-to-run variation (CH7 67); not checked case by case. The primary is a share of the items
+  used, which the number given does not enter.
+
+**Secondary (`eval/handoff_compare.py`), reported, not required: no effect shown.**
+- Expert values the reports hold: 258, all paired. In a final rule: A 98, B 135 (only A 16, only B 53; exact
+  McNemar p < 0.0001).
+- Per case (55 cases with values): more in B 11, fewer 11, the same 33; exact sign test p = 1.000.
+- The two disagree because values cluster by case, which the value test does not allow for (the tool's own caveat,
+  fixed with Change 62). The per-case reading is the one that stands.
+- Given, not written: A 78, B 61. Given as an indicator: A 77 (37 of them in a final rule), B 116 (69).
+- **Post-hoc** (an ad hoc script on the tool's functions, not committed; confirmation set 2 as numbers only):
+  - The 53 values only in B's rules: 40 are in three cases. `58d8341a` 4 → 24 of 59 and `6c76b3d0` 3 → 15 of 21
+    (both confirmation set 2); `ad7085ac` 1 → 9 of 9 (tuning; Sourgum, a live-check case).
+  - Without the first two (the tool's `--without`): A 91, B 96 of 178 (only A 16, only B 21; p = 0.511). Without
+    all three: A 90, B 87 of 169 (p = 0.711).
+  - `58d8341a`: 17 of its 20 were not given to A's writer at all (A's writer was given 40 items, B's 66). That is
+    a difference before the writer, which this change cannot cause. None of the 20 is a path.
+  - `6c76b3d0`: 11 of its 12 were given to A's writer and not written. None is a path.
+  - `ad7085ac`: all 8 are paths (`c:\windows\system32\ime\…`); 6 were given to A's writer and not written, 2 not
+    given. **This is the one case where the gain is the mechanism the change is for.** It is also the case the
+    plan's examples and the live check came from.
+  - Over the run: 10 of the 53 values only in B are paths by the measure's definition (8 of them Sourgum's); 22 of
+    the 53 were not given to A's writer.
+
+**No-harm gate: every measure passes, so no rerun.**
+- **S3u:** A 0.453, B 0.442; −0.012, 95% CI [−0.081, +0.058] (`compare_arms.py`, n = 86).
+- **S5u:** A 0.298, B 0.326; +0.028, CI [−0.031, +0.089] (n = 85).
+- **S1 and S1r:** 86 of 86 in both versions; no discordant case (exact McNemar p = 1; `compare_runs.mcnemar` on
+  `metric_value`).
+- **Cases with a parent-process rule** (`footprint_measures.py`, M2): A 29, B 30 (only A 11, only B 12; p = 1.000).
+- **Refused prompts and failed calls:** A 1 and 0 of 466 calls; B 1 and 0 of 451.
+
+**Watched.**
+- Rules per case: A 5.058, B 5.140; +0.081, CI [−1.000, +1.081]. 435 and 442 rules.
+- S5v as the user gets it (the F1 `compare_arms` prints; the plan's word "precision" was loose): A 0.096, B 0.119;
+  +0.022, CI [−0.013, +0.060] (n = 86).
+- `rule_health.py`:
+  - rule values of 6+ characters that the report holds: all rules A 946 of 1,304 (0.73), B 926 of 1,258 (0.74);
+    first rules A 170 of 233 (0.73), B 124 of 189 (0.66);
+  - a field SigmaHQ never uses with the log source: A 21 of 435 rules, B 18 of 439; first rules 7 and 9 of 86;
+  - rules that run: A 433 of 435, B 442 of 442; a log source SigmaHQ does not use: A 0, B 3 rules (no first rule).
+
+**Seen in the same outputs, not in the plan** (descriptive; nothing claimed):
+- **ATT&CK tag warnings on first rules:** A 2 warnings in 2 first rules, B 11 in 6, all `InvalidATTACKTagIssue`
+  (`summarise` S2 0.02 and 0.13 issues a rule; the types counted post-hoc from the rows' `scores.validity`). S4 is
+  defined on 60 cases in A and 54 in B. The old example showed real tags (`attack.credential-access`,
+  `attack.t1003.001`); the skeleton describes their form in words.
+- **First rules' level:** A high 84, critical 2; B high 79, medium 7 (`rule_health`). The old example's level was
+  `high`; the skeleton lists the five levels.
+- First rules with a parent-process field: A 12, B 19 of 86; over all rules 41 and 42 (by case, M2 above: 29, 30).
+- Rules that treat a module as a program: A 2 rules in 2 cases, B 8 in 2 cases (`footprint_measures`).
+- Answers cut at the limit: A 2 calls in 2 cases, B 4 in 4 (`summarise`).
+- Regenerated: A 38 of 86 cases, B 29; cases ending with coverage warnings 57 and 62.
+- Seconds per case 160.1 and 167.6 (+7.5, CI [−13.0, +25.8]); tokens +108 a case (CI [−2,945, +3,068]).
+
+**Post-hoc: the writer's account of the items it leaves out** (`handoff_compare.evidence_record` on each version;
+per case with `compare_runs.continuous`; an ad hoc script, not committed; not a planned measure).
+- Items given 1,959 (A) and 1,889 (B). In a final rule 924 and 954. Left out with a reason in the Notes 560 and
+  713. **In no rule and with no reason: 475 and 222;** cases with such an item 53 and 41.
+- Per case, the share of items in no rule and with no reason (81 cases): A 0.213, B 0.127; −0.087, 95% CI
+  [−0.146, −0.028]; lower in B in 43 cases, higher in 19, the same in 19.
+  - The same on the no-change pair (24 cases): 0.172 and 0.197; +0.025, CI [−0.114, +0.154].
+- Share of items in a final rule: 0.450 and 0.454; +0.004, CI [−0.056, +0.064]. So B's writer explains more of
+  what it leaves out; it does not use more.
+- Whether the reasons are right is not measured (wrong reasons were seen on the tuning run, plan `9ac3080`).
+
+**Correction to the plan (`9ac3080`) and to step 2's entry (`14e48a5`): three things changed in the prompt, not
+two.**
+- The plan says the skeleton "keeps" `### Notes`. Checked today in `1113202`'s prompt: the old example had no
+  `### Notes` line. The heading is named only in instructions 2 and 3 and in the format note.
+- The skeleton shows one (`E<number>: <why this item is in no rule>`). So the prompt changed in three ways:
+  instruction 3b, the example's values, and a Notes line shown by example.
+- The fall in unexplained items fits the third. The run cannot separate the three.
+
+**Where it stands.**
+- **By the plan's rule Change 64 is not merged and the user decides:** the primary is not met, and no gain in kept
+  paths is claimed.
+- **No harm found:** every gate passes, no rule holds placeholder text, and every rule of B runs (442 of 442).
+  Replacing the Mimikatz example with a skeleton did not break the rules' form.
+- **The instruction worked in one case and not in general:** Sourgum's rules keep its folders in the live check
+  and in the session; over the 34 paired cases the share moved +0.056 inside the no-change spread, and B still
+  cuts 23 paths.
+- **Costs seen, not gated:** more first rules with an invalid ATT&CK tag (2 → 6 of 86).
+- **Not done:** the `[DEMO]` (React2Shell, Grixba and ActiveMQ through B, their rules on the recordings).
+- The branch `change64-keep-paths` stays at `8ad2251`; `eval/path_use.py` and its tests stay on `main`.

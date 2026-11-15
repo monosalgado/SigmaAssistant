@@ -369,6 +369,20 @@ limitation in the log belongs here too.
     error (`validation_issues`); the one regeneration did not repair it, and the rule was still delivered first.
     Nothing in main stops this: the input of Change 56 (an image's PowerShell command) only triggered it. Earlier
     runs rarely show it (S1 = 1.000 in A here), so how often it happens with text-only input is not measured.
+70. **An instruction did not change what the rule writer does with paths, and a value-level test misled**
+    `[DISCLOSE]` `[MEASURED]` (2026-11-14; Change 64's session, log "the result"; CH6 §6.5r).
+    - The prompt told the writer to keep a path's folders and showed a path with folders in its example. Over the
+      34 cases where both versions use a path, the share kept moved +0.056 (95% CI [−0.083, +0.201]), inside what
+      the same code gives twice (−0.123 on 16 pairs). The new version still cut 23 paths to the file name. One
+      case changed fully. A prompt instruction is not a control: whether it is followed is measured, not assumed.
+    - The measure is noisy at this size and undercounts cuts (a file name at least half as long as its path counts
+      as kept), so a small real effect would not be seen.
+    - Three things changed in one prompt (the instruction, the example's values, a Notes line shown by example);
+      the plan named two. The run cannot separate them.
+    - The secondary read p < 0.0001 by value (98 → 135 of 258 expert values in a final rule) and p = 1.000 by
+      case (11 more, 11 fewer). Values cluster by case: two cases carry 32 of the net 37, and in one of them most
+      of the values were not given to the old version's writer at all `[MEASURED, post-hoc]`. A test that pairs
+      values is read only beside its per-case reading.
 
 ## Future work (collected, not prioritised)
 

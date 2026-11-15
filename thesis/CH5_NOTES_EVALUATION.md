@@ -788,6 +788,8 @@ never-run in-scope cases. Linux (19) is reported descriptively.
   line that begins with a path counts as a path item. Both are the same for every version.
 - `[MEASURED]` The same pipeline run twice differs by −0.123 (95% CI [−0.333, +0.069]) on 16 paired cases: the
   measure is noisy at that size (CH6 6.5r).
+- `[MEASURED]` Used once, for Change 64 on the 86 gate cases: 34 paired cases, +0.056 (95% CI [−0.083, +0.201]),
+  not met; placeholder text in 0 rules of either version (CH6 6.5r).
 
 ## 5.7 Status — what exists vs. what is claimed (2026-09-24)
 
