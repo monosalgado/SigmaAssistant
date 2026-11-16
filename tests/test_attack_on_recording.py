@@ -159,7 +159,7 @@ WINDOW = {"start": "2026-11-20 09:00:00", "end": "2026-11-20 11:00:00"}
 
 
 def test_the_time_window_picks_the_processes_the_entry_process_started_inside_it():
-    """R14.5 (TeamCity): a server starts ordinary programs all through a recording. The window says which of the
+    """R14 (the TeamCity recording): a server starts ordinary programs all through a recording. The window says which of the
     processes it started are the attack's; the processes descending from those follow."""
     attack = attack_events(EVENTS, [SERVER], **WINDOW)
     assert attack["counted"] == [20, 22, 23, 24, 25] and attack["outside_window"] == 1

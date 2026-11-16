@@ -11584,3 +11584,140 @@ the same report (Rapid7's analysis post), as R14.3 said they could be.
    cases is not final. For each attack the report is someone else's description: the page of the tool that runs the
    attack is circular (log 2026-10-27, the run on the Metasploit documentation), and where it is the only public
    source that is disclosed.
+
+## 2026-11-15 (evening) — R14: the TeamCity recording (CVE-2023-42793), the first new attack (the user: "I did another attack called TeamCity Attack … I haven't create any rules for that"); read before any rule; the time window now picks processes, tests first; development or test is not fixed, so no rule is generated or run
+
+**What the user gave** (`EVTX Examples/TeamCity Attack (Case 6)/`, local, not in git): three logs, the Sysmon
+configuration file, three log files of the application, and a lab note. The note is the attack side and stays out of
+the repository; from it this entry takes the report, the entry process and the times, nothing else.
+
+**The row of the list for this attack (R14.1), as far as it is fixed.**
+- **Name:** JetBrains TeamCity, CVE-2023-42793.
+- **Report the pipeline will read:** Rapid7's analysis post,
+  `https://www.rapid7.com/blog/post/ra-cve-2023-42793-analysis/`. The note also names the page of the tool that runs
+  the attack; that page is circular (log 2026-10-27) and is not read.
+- **Corpus:** the report is in none of the manifests (0 lines in each), so there is no corpus case and no expert
+  rule of a case as reference. The corpus does hold cases from another report on the same CVE (Microsoft's post on
+  two threat actors); by their titles and folders SigmaHQ's rules for it are about those actors' tools, not this
+  exploit. The reference here is Hayabusa's pack.
+- **Entry process:** the server, `java.exe` with `org.apache.catalina.startup.Bootstrap` in its command line (one
+  process start in the recording has it, record 558907).
+- **Development or test: not fixed.** The protocol's default goes by the list's order, and no list is in the log.
+  The user's local notes hold a proposed list in which this attack is sixth and marked "Test"; it is also the first
+  new attack recorded, which the default would make development. The protocol leaves the split to the user, before
+  the first generation, and no generated rule runs on a test recording before the pipeline is frozen.
+  - So nothing is generated and no rule, ours or the experts', runs on this recording until the user fixes it.
+  - Counting the attack's events is allowed for both kinds (protocol 7) and is done below.
+
+**The recording.**
+
+| log | events | written (UTC) | kinds |
+|---|---|---|---|
+| Sysmon | 176,545 | 11-15 23:34:16 to 11-16 00:49:19 | 1 (501), 3 (1,261), 5 (481), 7 (15,830), 10 (44,374), 11 (22,237), 12 (73,225), 13 (18,382), 22 (254) |
+| Security | 13,202 | 11-15 18:41:04 to 11-16 00:49:20 | 5158 (6,532), 5156 (4,406), 5154 (1,175), 4688 (818), others |
+| PowerShell operational | 200 | 11-15 18:41:04 to 11-16 00:49:19 | 4104 (197), others |
+
+- Counts by Hayabusa 4.3.1 (`log-metrics`, `eid-metrics`) and by the tool. Sysmon records 514210 to 690754, none
+  missing. No System log in the folder.
+- **The Sysmon configuration file is the baseline's,** byte for byte.
+- **Times in the note:** the attack tool's check 00:24:43 to 00:24:47 UTC and its exploit task 00:29:48 to 00:30:25
+  UTC (11-16). No time for the start of the recording or for the export.
+- **The Sysmon log was not cleared before the attack; it lost its oldest events** (ad hoc, from the Security log's
+  process starts). The logs were cleared at 18:41:04, the hour of the baseline, and exported at 00:49:19; nothing
+  cleared the Sysmon log in between, yet its first event is at 23:34:16 while the other two logs go back to 18:41.
+  The export is 251 MiB (the baseline's is 243 MiB). The reading: the log reached its largest size and dropped
+  what was oldest. Here the server's start (23:51:44) and the attack are inside what is left.
+  - `[DISCLOSE]` With every kind recorded and nothing excluded, the log holds about 25 to 75 minutes (the baseline:
+    146,523 events in 25 minutes; this one: 176,545 in 75). An export made late would lose the attack.
+- **The baseline is shorter than this recording** (25 minutes against 75). The protocol asks for a baseline at least
+  as long as the longest attack recording. Open, below.
+- **The clock** (ad hoc): every network (1,261) and DNS (254) event carries a `UtcTime` 5,840 to 5,843 s, about 97
+  minutes, behind the time it was written. The other seven kinds agree within 12 s. On the second ActiveMQ recording
+  it was about 36 minutes.
+
+**Why this recording needs a window.** The server starts programs of its own all through the recording.
+- With no window: 88 processes descend from it, 2,218 events, 1,190 counted. They are its helpers at start-up and,
+  from 00:06:51 on, `cmd.exe /C dir` on its data folder every two minutes (22 times, ad hoc), each with a `conhost.exe`.
+- Each of those 22 is a `cmd.exe` started by `java.exe`, as the attack's first step is. When rules run, a match on
+  them is listed as another event.
+
+**The tool's change, tests first (`b6d0fba`; 4 new tests, 30 in the file, 1,375 in the suite).**
+- **Before:** with a window each event was kept or dropped by its own time, read from `UtcTime`. On this recording
+  that gives 140 events (ad hoc). It drops the one connection `jjs.exe` makes (its clock is 97 minutes behind) and
+  two events of `cmd.exe` written at 00:31:37, after the window; one is the end of the first `cmd.exe`. It would
+  also keep whatever an ordinary child of the server did during the window.
+- **Now: the window picks the processes, not the events.** The attack's processes are those the entry process
+  started inside the window, and every process descending from them. All the events of those processes are attack
+  events, whenever they were written.
+  - This is the protocol's own wording (the processes inside the window; then the events of other kinds "made by
+    those processes"), made exact for a server that has ordinary children.
+  - The window is read from the time an event was written (`SystemTime`), `UtcTime` only where an event has no
+    other. This closes open point 2 of the entry above.
+  - The entry process's own events, shown apart, are those written inside the window.
+- **With no window nothing changes.** Both ActiveMQ recordings give their counts again: 8 processes, 11 attack
+  events, 9 counted; and 6 processes, 139, 93, with 6 events of the entry's own.
+- Fixed before any rule ran on this recording.
+- `[DISCLOSE]` What the rule cannot see:
+  - a process the attack starts through an ordinary child of the server, or after the window, is not counted;
+  - an ordinary program the server starts inside the window would be counted. Here the server's two-minute `dir`
+    runs at 00:28:53 and 00:30:53 and the 37-second window holds neither; that is by chance;
+  - the window's times come from the attack tool's clock (the user's note), not the VM's. Here the chain starts 17 s
+    after the window opens.
+
+**Attack events** (tool at `b6d0fba`; entry as above; window 2026-11-16 00:29:48 to 00:30:25 UTC; local file
+`EVTX Examples/results/r14-teamcity-attack-events-2026-11-15.jsonl`):
+- **6 processes:** `cmd.exe` (3), `jjs.exe` (1), `conhost.exe` (2). The server starts `cmd.exe` (650505); that one
+  starts `conhost.exe` (650514), `cmd.exe` (650549) and `jjs.exe` (650570); `jjs.exe` starts `cmd.exe` (650954),
+  which gets a `conhost.exe` (650968).
+- **143 attack events, 97 counted;** the 46 of `conhost.exe` are listed and not counted.
+
+  | kind | counted | by |
+  |---|---|---|
+  | process start (1) | 4 | `cmd.exe` 3, `jjs.exe` 1 |
+  | network connection (3) | 1 | `jjs.exe`, outgoing |
+  | process end (5) | 2 | `cmd.exe` |
+  | image load (7) | 76 | `cmd.exe` 34, `jjs.exe` 42 |
+  | process access (10) | 6 | `cmd.exe` 2, `jjs.exe` 4 |
+  | file creation (11) | 1 | `jjs.exe` |
+  | registry (12, 13) | 7 | `cmd.exe` 6, `jjs.exe` 1 |
+
+  By program: `cmd.exe` 47, `jjs.exe` 50. First counted 650505, last 651486.
+- **The check** (00:24:43 to 00:24:47): the server starts no process in it. Nothing of it is counted.
+- **The server's other descendants:** 82 processes, 2,075 events. Not attack events.
+- **The entry process's own events inside the window: 27, shown, never counted** (kinds ad hoc):
+  - 7 connections the server accepts on its port;
+  - 17 file creations: its settings file `internal.properties` twice (00:29:56 and 00:30:25; the user's note calls
+    them the change and its restoration), and 15 files and folders of pages it compiled;
+  - 2 process accesses on `cmd.exe`, 1 registry event.
+- **Process ends** (ad hoc): the first `cmd.exe` ends at 00:31:37. `jjs.exe` and the last `cmd.exe` have no end
+  event before the recording stops at 00:49:19. `jjs.exe` makes one outgoing connection (651224).
+
+**What it shows before any rule.**
+- `[DISCLOSE]` **The programs after the entry are those of the second ActiveMQ recording:** `cmd.exe` 3, `jjs.exe`
+  1, `conhost.exe` 2, in the same order. One attack tool delivered both attacks with the same payload. Recordings
+  made with one tool are not independent in what follows the entry process. What differs between them is the entry
+  process and what the application itself does.
+- **Here what the application itself does is the exploit's own trace:** the settings file written twice and the
+  connections accepted. By the fixed definition these are the entry process's own events and cannot make a rule
+  "caught". Open point 1 of the entry above (a second count, "matched at the entry") matters more here than on
+  ActiveMQ, and is still the user's to fix before rules run.
+
+**Not read by the tool:** the Security and PowerShell logs (it reads the Sysmon export only) and the application's
+three log files.
+
+**The run, fixed now for when the split is fixed** (development: now; test: once, after the freeze):
+- Three generations from the report through the harness, web search off, `main` at a named commit, the report's page
+  saved; manifest `eval/r14/teamcity_manifest.jsonl`, case `r14-teamcity-cve-2023-42793`.
+- `eval/attack_on_recording.py` with the entry and the window above, `--baseline` the user's `BASE-00` Sysmon
+  export, `--pack`. No `--expert`: there is no corpus case.
+- Measures as the protocol fixes them. A rule's matches on the entry process's own events and on other events are
+  shown apart and listed.
+
+**Open, for the user:**
+1. **Development or test** for this recording, before anything is generated.
+2. **The entry process's own events** as a second count (open since the entry above).
+3. **The baseline** is shorter than this recording and has no TeamCity running, so it says nothing about a rule on
+   TeamCity's own behaviour. The 50 minutes of the server's ordinary running in this recording do: a rule's matches
+   there are listed as other events.
+4. **The Sysmon log's size:** export right after the attack or give the log more room, and note the times of the
+   clearing and of the export.
