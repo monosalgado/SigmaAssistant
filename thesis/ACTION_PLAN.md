@@ -523,8 +523,16 @@ rules, because the thesis must defend the tool (user chose it over our matcher).
           started before the recording; process access read by its source program; `on_entry` shown apart.
     - [ ] **Open (user):** do the entry process's own events count, as a second count beside "caught"? Fix before
           the next recording is read.
-    - [ ] **Open:** read the time window from the time an event was written (network and DNS events carry a time
-          about 36 minutes behind on the VM); before the first recording that needs a window.
+    - [x] **DONE 2026-11-15 (evening), `b6d0fba`:** the time window picks the processes the entry process started
+          inside it (and their descendants; all their events count) and is read from the time an event was written.
+          Needed by the TeamCity recording; both ActiveMQ recordings unchanged.
+    - [x] **2026-11-15 (evening) TeamCity (CVE-2023-42793), the first new attack, read before any rule:** Sysmon
+          176,545 events; 6 processes, 143 attack events, 97 counted inside the exploit task's window; the server's
+          own 27 events shown apart; report = Rapid7's analysis post (not in the corpus). Run fixed in the log.
+    - [ ] **Open (user), before anything is generated for TeamCity:** development or test? The user's local list
+          proposes "Test"; it is the first new attack recorded.
+    - [ ] **Open (user):** the baseline (25 min) is shorter than the TeamCity recording (75 min) and has no
+          TeamCity; the Sysmon log drops its oldest events (export right after the attack, or a larger log).
     - [ ] **Open:** the Security and PowerShell logs of a recording are not read by the tool.
 - **Report sets from 2026-11-12 (user: "around 80"):** gates use 86 in-scope cases, tuning 42 + confirmation set 2
   44 (numbers only on the 44); the held-out 45 stay out of the gates; confirmation set 3 (43) and the 46 in no set

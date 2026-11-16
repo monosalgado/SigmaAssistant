@@ -395,6 +395,21 @@ limitation in the log belongs here too.
     - Sysmon's file event records a file being created, not a write to an existing one: the 6 rules on the server
       writing its log could not have fired, whatever the server wrote.
 
+72. **The lab's attacks share one tool, and a recording keeps only what its log could hold** `[DISCLOSE]` `[DEMO]`
+    (2026-11-15 evening; log "the TeamCity recording"; CH6 §6.5t).
+    - Two attacks on two applications start the same programs after the entry process (`cmd.exe`, `jjs.exe`,
+      `cmd.exe`), because one attack tool delivers the same payload. A rule that catches that chain on one
+      recording catches it on the other for the same reason; the recordings are not independent tests of it. A
+      real attacker's payload differs.
+    - What is specific to each attack happens inside the application (TeamCity: its settings file written twice,
+      the connections it accepts). Those are the entry process's own events, which the fixed definition does not
+      count.
+    - The time window that separates the attack from the server's ordinary programs comes from the attack tool's
+      clock, and takes every process the server starts inside it as the attack's.
+    - With every kind of event recorded and nothing excluded, the Sysmon log holds about 25 to 75 minutes on this
+      VM before it drops its oldest events. An export made late loses the attack; the baseline (25 minutes) is
+      shorter than the TeamCity recording (75).
+
 ## Future work (collected, not prioritised)
 
 - Detonation-validated evaluation (R1/R2) with the lab's Metasploit Pro → Sysmon → EVTX →

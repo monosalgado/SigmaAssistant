@@ -1065,6 +1065,21 @@ log 2026-11-12 R14.3, 2026-11-15 R14.4). ActiveMQ is a design case: a demonstrat
 - `[DISCLOSE]` One attack, run once per recording, one VM; the second run starts fewer processes than the first (6
   against 8).
 
+## 6.5t The real-attack test on TeamCity: the recording read, no rule yet `[DEMO]` 2026-11-15
+The user's second lab attack (CVE-2023-42793), the first new one (log 2026-11-15 evening). Nothing here is a result
+on rules: whether the recording is development or test is the user's to fix first, and nothing is generated before.
+- **The recording:** Sysmon 176,545 events over 75 minutes, every kind; Security 13,202; PowerShell 200. The Sysmon
+  configuration is the baseline's.
+- **Attack events** (entry: the server, `java.exe`; window: the exploit task's 37 seconds): 6 processes, 143
+  events, 97 counted (`cmd.exe` 47, `jjs.exe` 50; one of them an outgoing connection, one a file creation).
+- **The server's own events inside the window, shown and never counted: 27.** They hold the exploit's own trace in
+  the application: its settings file written twice and 7 connections accepted.
+- **The server's ordinary running is in the recording too:** 82 other processes descend from it (2,075 events),
+  among them a `cmd.exe` every two minutes. A rule's matches there will be listed.
+- `[DISCLOSE]` The Sysmon log was not cleared before the attack and had dropped its oldest events (it begins at
+  23:34 while the other logs begin at 18:41); the server's start and the attack are inside what is left.
+- **Report:** Rapid7's analysis post; not in the corpus, so the only reference is Hayabusa's pack.
+
 ## 6.6 Smaller observations worth a sentence each
 - `[MEASURED]` **One report keeps defeating the analysis step** (`9a2d8b3e`, Check Point on CVE-2025-33053 / Stealth
   Falcon; ~40,000 characters): its analysis answer is cut on every attempt in **9 of the 27 runs** that include it, with

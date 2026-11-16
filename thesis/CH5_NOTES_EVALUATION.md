@@ -753,6 +753,24 @@ asks) or more cases; a projection from these 42 puts the run-to-run half-width o
     time they were written; the other kinds agree within 1 s. A time window must be read from the written time
     (open; no window used so far).
   - `[DISCLOSE]` The tool reads the Sysmon export only; the Security and PowerShell logs of a recording are not read.
+  - **Added with the first recording that needs a time window (log 2026-11-15 evening, TeamCity; tool `b6d0fba`):**
+    the window picks the processes, not the events. The attack's processes are those the entry process started
+    inside the window and every process descending from them; all their events count, whenever they were written.
+    A server starts ordinary programs all through a recording (TeamCity's a `cmd.exe` every two minutes), so
+    without a window almost every "attack event" would be ordinary (1,190 counted against 97). The window is read
+    from the time an event was written; this replaces the "open" of the clock bullet above. With no window nothing
+    changes: both ActiveMQ recordings give their counts again.
+  - `[DISCLOSE]` **What the window cannot see:** a process the attack starts through an ordinary child of the
+    server or after the window is not counted; an ordinary program the server starts inside the window would be.
+    The window's times come from the attack tool's clock (the user's note), not the VM's.
+  - `[DISCLOSE]` **The clock again:** on the TeamCity recording the network and DNS events are about 97 minutes
+    behind the time they were written (36 on ActiveMQ's second recording); the other kinds agree within 12 s.
+  - `[DISCLOSE]` **One attack tool, one payload:** the programs the TeamCity attack starts are those of ActiveMQ's
+    second recording (`cmd.exe` 3, `jjs.exe` 1, `conhost.exe` 2). Recordings made with one tool are not
+    independent in what follows the entry process; what differs is the entry process and what the application
+    itself does.
+  - `[DISCLOSE]` **The baseline** (25 minutes) is shorter than the TeamCity recording (75), against the protocol's
+    own requirement, and holds no TeamCity. Open (the user).
 
 ### Evaluation scope: Windows and Linux attacks `[DESIGN]` `[MEASURED]` (added 2026-10-19; the user's decision)
 From 2026-10-19 a case counts when its expert rule's log source is `product: windows` or `product: linux`
