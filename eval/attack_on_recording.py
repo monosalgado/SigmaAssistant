@@ -5,9 +5,13 @@ an attack the user ran in the lab. It makes R12.5's tool (`pack_on_recording`, t
 **Attack events** come from the recording alone, before any rule. The user names the entry process, the program the
 attack comes in through (its program name and a part of its command line, or the record number of its start). The
 attack events are the Sysmon events of every process descending from it through `ParentProcessGuid`, and the events
-of other kinds those processes made (their `ProcessGuid`, or `SourceProcessGuid` where an event has only that), inside
-the attack's time window when one is given. The entry process itself is not one. `conhost.exe` stays listed but does
-not count: Windows starts one for console programs, benign ones too.
+of other kinds those processes made (their `ProcessGuid`, or `SourceProcessGuid` where an event has only that). The
+entry process itself is not one. `conhost.exe` stays listed but does not count: Windows starts one for console
+programs, benign ones too.
+A time window (`--start`, `--end`, UTC) picks the processes, not the events: the attack's processes are those the
+entry process started inside the window and every process descending from them, and all their events count, whenever
+they were written. It is for a server that also starts ordinary programs during the recording. The window is read
+from the time an event was written.
 An entry process that started before the recording begins (a log cleared while the server runs) is read from the
 starts of the processes it started, which carry its program, command line and id. The entry process's own events of
 other kinds (a connection the server accepts) are not attack events; a rule's matches on them are shown apart
@@ -108,8 +112,11 @@ def _program(event: dict) -> str:
 
 
 def event_time(event: dict) -> Optional[str]:
-    """`YYYY-MM-DD HH:MM:SS` (UTC) from Sysmon's `UtcTime`, else from the event's `SystemTime`."""
-    raw = event.get("UtcTime") or event.get("SystemTime")
+    """`YYYY-MM-DD HH:MM:SS` (UTC): the time the event was written (`SystemTime`), else Sysmon's own `UtcTime`.
+
+    On the lab VM a network or DNS event's `UtcTime` is behind the time it was written by a constant (about 36 and
+    97 minutes in two recordings) while every other kind agrees within seconds, so one clock is read for a window."""
+    raw = event.get("SystemTime") or event.get("UtcTime")
     return str(raw).replace("T", " ")[:19] if raw else None
 
 
@@ -146,17 +153,18 @@ def entry_processes(events: list, image: str = None, cmdline: str = None, record
 
 
 def attack_events(events: list, entries: list, start: str = None, end: str = None) -> dict:
-    """The attack, from the recording alone: the events of the entry processes' descendants, inside the window."""
+    """The attack, from the recording alone: the events of the entry processes' descendants.
+
+    A time window picks the processes, not the events. A server starts ordinary programs all through a recording, so
+    with a window the attack's processes are those an entry process started inside it and every process descending
+    from them; all the events of those processes are the attack's, whenever they were written (a shell that ends
+    after the window, a connection written late). With no window every descendant is the attack's."""
     roots = {e["ProcessGuid"] for e in entries}
-    children = defaultdict(set)
+    children, started = defaultdict(set), {}
     for event in events:
         if event["EventID"] == 1:
             children[event.get("ParentProcessGuid")].add(event["ProcessGuid"])
-    tree, waiting = set(), list(roots)
-    while waiting:
-        for child in children[waiting.pop()] - tree - roots:
-            tree.add(child)
-            waiting.append(child)
+            started[event["ProcessGuid"]] = event
 
     def inside(event: dict) -> bool:
         if not start and not end:
@@ -164,20 +172,32 @@ def attack_events(events: list, entries: list, start: str = None, end: str = Non
         when = event_time(event)
         return bool(when) and (not start or when >= start[:19]) and (not end or when <= end[:19])
 
-    theirs = sorted((e for e in events if (e.get("ProcessGuid") or e.get("SourceProcessGuid")) in tree),
-                    key=lambda e: e["EventRecordID"])
-    picked = [e for e in theirs if inside(e)]
+    def descending(parents) -> set:
+        found, waiting = set(), list(parents)
+        while waiting:
+            for child in children[waiting.pop()] - found - roots:
+                found.add(child)
+                waiting.append(child)
+        return found
+
+    first = {child for root in roots for child in children[root] - roots if inside(started[child])}
+    tree = first | descending(first)
+
+    def maker(event: dict):
+        return event.get("ProcessGuid") or event.get("SourceProcessGuid")
+
+    everyone = descending(roots)
+    picked = sorted((e for e in events if maker(e) in tree), key=lambda e: e["EventRecordID"])
     rows = [{"record_id": e["EventRecordID"], "event_id": e["EventID"], "program": _program(e),
              "counts": _program(e).lower() != NOT_COUNTED} for e in picked]
     # The entry process's own events of other kinds: not attack events (the protocol), kept apart to be shown.
-    own = sorted(e["EventRecordID"] for e in events if e["EventID"] != 1 and inside(e)
-                 and (e.get("ProcessGuid") or e.get("SourceProcessGuid")) in roots)
+    own = sorted(e["EventRecordID"] for e in events if e["EventID"] != 1 and inside(e) and maker(e) in roots)
     return {"entries": sorted(e["EventRecordID"] for e in entries if e.get("EventRecordID") is not None),
             "entries_before_recording": sorted(e["named_by"] for e in entries if e.get("EventRecordID") is None),
             "processes": len(tree), "events": rows, "entry_events": own,
             "counted": [r["record_id"] for r in rows if r["counts"]],
             "conhost": [r["record_id"] for r in rows if not r["counts"]],
-            "outside_window": len(theirs) - len(picked)}
+            "outside_window": sum(1 for e in events if maker(e) in everyone - tree)}
 
 
 # --- one rule -------------------------------------------------------------------------------------------------------------
@@ -316,7 +336,8 @@ def main(argv: list = None) -> int:
     print(f"{evtx.name}: {len(events)} events {kinds}; entry process starts {attack['entries']}; entry processes "
           f"started before the recording, by the starts that name them {attack['entries_before_recording']}; "
           f"{attack['processes']} processes, {len(attack['events'])} attack events, {len(attack['counted'])} counted, "
-          f"conhost {attack['conhost']}, outside the window {attack['outside_window']}; the entry process's own "
+          f"conhost {attack['conhost']}, events of its other descendants (outside the window) "
+          f"{attack['outside_window']}; window {[args.start, args.end]}; the entry process's own "
           f"events (shown, never counted) {attack['entry_events']}")
     for event in attack["events"]:
         print(f"  {event['record_id']} event {event['event_id']} {event['program']}"

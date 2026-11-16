@@ -155,10 +155,56 @@ def test_the_entry_processs_own_events_are_listed_and_never_counted():
     assert windowed["entry_events"] == [60]
 
 
-def test_the_time_window_keeps_only_the_events_inside_it():
-    attack = attack_events(EVENTS, [SERVER], start="2026-11-20 09:00:00", end="2026-11-20 11:00:00")
+WINDOW = {"start": "2026-11-20 09:00:00", "end": "2026-11-20 11:00:00"}
+
+
+def test_the_time_window_picks_the_processes_the_entry_process_started_inside_it():
+    """R14.5 (TeamCity): a server starts ordinary programs all through a recording. The window says which of the
+    processes it started are the attack's; the processes descending from those follow."""
+    attack = attack_events(EVENTS, [SERVER], **WINDOW)
     assert attack["counted"] == [20, 22, 23, 24, 25] and attack["outside_window"] == 1
+    assert attack["processes"] == 3                                    # A, its conhost and C; not the later L
+    assert attack_events(EVENTS, [SERVER])["processes"] == 4           # no window: every descendant, as before
     assert attack["entries"] == [10]                                   # the entry process may have started earlier
+
+
+def test_an_attack_processs_events_count_whenever_they_were_written():
+    """The window picks processes, not events: a shell that ends after the window, a network event whose own clock
+    is behind (the lab VM's are, by a constant) and a program the shell starts later are still the attack's."""
+    events = EVENTS + [
+        _event(5, 26, "A", r"C:\Windows\System32\cmd.exe", time="2026-11-20 12:30:00.000"),
+        _event(3, 27, "C", r"C:\Windows\System32\whoami.exe", time="2026-11-20 08:22:40.000"),
+        _start(28, "D", "C", r"C:\Windows\System32\net.exe", "net user", time="2026-11-20 12:00:00.000")]
+    attack = attack_events(events, [SERVER], **WINDOW)
+    assert attack["counted"] == [20, 22, 23, 24, 25, 26, 27, 28] and attack["processes"] == 4
+    assert attack["outside_window"] == 1
+
+
+def test_a_process_started_inside_the_window_by_an_ordinary_child_is_not_the_attacks():
+    """A program the server started before the window is ordinary; what it does or starts during the window is too."""
+    events = EVENTS + [
+        _start(50, "M", "S", r"C:\app\worker.exe", "worker", time="2026-11-20 08:00:00.000"),
+        _start(51, "N", "M", r"C:\Windows\System32\cmd.exe", "cmd /c dir", time="2026-11-20 10:00:02.000"),
+        _event(11, 52, "M", r"C:\app\worker.exe", time="2026-11-20 10:00:03.000")]
+    attack = attack_events(events, [SERVER], **WINDOW)
+    assert attack["counted"] == [20, 22, 23, 24, 25] and attack["outside_window"] == 4       # 40, 50, 51, 52
+    assert attack_events(events, [SERVER])["counted"] == [20, 22, 23, 24, 25, 40, 50, 51, 52]
+
+
+def test_the_window_is_read_from_the_time_an_event_was_written():
+    """On the lab VM a network or DNS event's `UtcTime` is behind the time it was written by a constant; the other
+    kinds agree. One clock is read: the written time (`SystemTime`), and `UtcTime` where an event has no other."""
+    assert event_time({"UtcTime": "2026-11-20 08:22:40.000",
+                       "SystemTime": "2026-11-20T10:00:05.123456Z"}) == "2026-11-20 10:00:05"
+    behind = {**_event(3, 60, "S", r"C:\app\httpd.exe", time="2026-11-20 08:22:40.000"),
+              "SystemTime": "2026-11-20T10:00:05.000000Z"}
+    ahead = {**_event(3, 61, "S", r"C:\app\httpd.exe", time="2026-11-20 10:00:05.000"),
+             "SystemTime": "2026-11-20T08:00:00.000000Z"}
+    attack = attack_events(EVENTS + [behind, ahead], [SERVER], **WINDOW)
+    assert attack["entry_events"] == [60]
+    late_start = {**_start(70, "Q", "S", r"C:\Windows\System32\cmd.exe", "cmd /c x", time="2026-11-20 10:30:00.000"),
+                  "SystemTime": "2026-11-20T11:30:00.000000Z"}
+    assert 70 not in attack_events(EVENTS + [late_start], [SERVER], **WINDOW)["counted"]
 
 
 def test_an_event_without_a_time_is_outside_a_window_and_kept_without_one():
