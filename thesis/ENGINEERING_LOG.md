@@ -11721,3 +11721,48 @@ three log files.
    there are listed as other events.
 4. **The Sysmon log's size:** export right after the attack or give the log more room, and note the times of the
    clearing and of the export.
+
+## 2026-11-15 (evening) — R14, TeamCity is development (the user: "I want to generate the rules from the R7 post now"); the report's page saved and the manifest written before any generation; the run waits for the Spark
+
+**The split, fixed by the user before any generation.** The user asked what development and test mean; told: on a
+development recording the rules run now and are read rule by rule, and their failures may suggest changes; a test
+recording is not touched by a generated rule until the pipeline is frozen, then once; a recording used for
+development can never be a test recording. The user's answer: rules from the Rapid7 post now. **TeamCity is a
+development recording.**
+- The user's local list had proposed it as test. With TeamCity development, that list's alternation no longer holds
+  as written.
+- By the protocol's default (the order the new attacks are recorded: development, test, development, ...), the next
+  new attack recorded is **test**. The user may fix another split before that attack's first generation. Open.
+
+**The report's page, saved once** (`eval/snapshots/eea3a78001bbfa1e.html`, the harness's name for the URL; not in git,
+as every snapshot):
+- `https://www.rapid7.com/blog/post/ra-cve-2023-42793-analysis/`, status 200, 555,561 bytes. The pipeline's own
+  reader gives 31,627 characters of text.
+- Rapid7's `robots.txt` read before the page (status 200 for the pipeline's agent): it disallows `/impartner.html` and
+  some query-string URLs only; the post is allowed. (The slip of 2026-11-12, a page fetched before its robots check,
+  is not repeated.)
+- The page links no code. Its one GitHub link is an image. The PoC stage is served from saved snapshots only, so it
+  gets nothing, as for ActiveMQ. Images are not read on `main` (Change 56 is unmerged).
+- The report was not read for what it names before the generations; that reading comes with the result.
+
+**The manifest:** `eval/r14/teamcity_manifest.jsonl`, one case `r14-teamcity-cve-2023-42793`, outside
+`eval/manifest*.jsonl` like ActiveMQ's (the frozen-corpus test checks every file of that pattern). The harness needs a
+rule to score against: "Shell Process Spawned by Java.EXE", as for ActiveMQ. Its scores are not used. That rule is
+also in Hayabusa's pack, the reference here; no `--expert` run (entry above). The harness's loader reads the case:
+1 case, 31,627 characters.
+
+**The run, as the entry above fixed it, with its commands** (local script; it stops if the tunnel does not answer or
+another model is loaded on the Spark, and checks again before each generation; one request at a time):
+1. `eval/preflight.py`.
+2. Three generations, one after another: `eval/run_resilient.py -- --manifest eval/r14/teamcity_manifest.jsonl
+   --no-web-enrich --arm r14_teamcity_gen{1,2,3} --out eval/results/r14_teamcity_gen{1,2,3}.jsonl`; `main` at the
+   commit the run's log names.
+   - The pipeline's code (`backend/`) is the same as for the six ActiveMQ generations: unchanged since `7aec975`
+     (2026-11-12), which `4c8d3de` holds. The harness's one change since (`87db2a4`) is an option this run does not
+     use.
+3. `eval/attack_on_recording.py` with the entry process and window of the entry above, `--baseline` the user's
+   `BASE-00` Sysmon export, `--rows` the three generations, `--case r14-teamcity-cve-2023-42793`, `--pack`; local
+   result `EVTX Examples/results/r14-teamcity-gens-2026-11-15.jsonl`.
+
+**Open, for the user:** the split of the next new attack (test by the default); and, still, the entry process's own
+events as a second count. Until that is fixed, a rule's matches on them are shown beside "caught", never added to it.
