@@ -92,7 +92,14 @@ DIAGNOSIS_FIELDS = (
     "evidence_list",
     # Change 56: the article's images, what was read and placed, and which readings the PoC stage analysed.
     "image_reading",
+    # 2026-11-23 (the user: every step's output): the PoC step's notes, which the later steps are given; until now
+    # only their count (poc_snippets_found) was kept.
+    "poc_behavioral_indicators", "poc_attack_flow",
 )
+
+# 2026-11-23: what the pipeline looked up and showed the model (the similar Sigma rules and Sysmon notes the rule
+# writer is given, the ATT&CK techniques the analysis is given), as the pipeline returns them.
+RETRIEVED_KINDS = ("sigma", "mitre", "sysmon")
 
 
 # --------------------------------------------------------------------------
@@ -454,6 +461,8 @@ def _record_result(row: dict, result: dict, gold: dict) -> None:
         row["response_text"] = response_text
     metadata = result.get("pipeline_metadata") or {}
     row["pipeline"] = {k: metadata[k] for k in DIAGNOSIS_FIELDS if k in metadata}
+    retrieved = result.get("context") or {}
+    row["retrieved"] = {k: list(retrieved.get(k) or []) for k in RETRIEVED_KINDS}
     row["error"] = None
 
 

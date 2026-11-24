@@ -11766,3 +11766,42 @@ another model is loaded on the Spark, and checks again before each generation; o
 
 **Open, for the user:** the split of the next new attack (test by the default); and, still, the entry process's own
 events as a second count. Until that is fixed, a rule's matches on them are shown beside "caught", never added to it.
+
+## 2026-11-23 — Every step kept in the run file (the user: "I want to show every step done my AI assistant like each output made by the assistant"): the PoC step's notes and what the pipeline retrieved, tests first; fresh runs for both attacks; new recordings by the user
+
+**Why.** For the talk Dr. Simon asked for (meeting 2026-11-16) the user will write their own rules for both attacks,
+then show the assistant's rules with every step it took, compare the two, and show live which rules fire in Hayabusa
+on the VM. A run row kept the output of every model step but one: of the PoC step only the count of code pieces
+(`poc_snippets_found`, 22 in R14.3's ActiveMQ rows), not its notes (the behaviours it read in the code, the attack
+flow), which the later steps are given. It kept nothing of what the pipeline looked up and showed the model.
+
+**The change** (`eval/run_eval.py`; tests first, `tests/test_every_step_record.py`, 6 tests, 4 failed before it):
+- `DIAGNOSIS_FIELDS` adds `poc_behavioral_indicators` and `poc_attack_flow`, which the pipeline already returned.
+- Each row gets `retrieved`: the similar Sigma rules and Sysmon notes the rule writer is shown and the ATT&CK
+  techniques the analysis is shown, as the pipeline returns them; empty lists when none.
+- Still not kept: the log-source taxonomy and CWE text the rule writer is also shown (the pipeline does not return
+  them; keeping them would change `backend/`), the report's text after cleaning (rebuilt offline from the saved
+  snapshot), and the raw text of each model answer (what the steps parse from it is kept).
+- Measurement only: `backend/` is unchanged, and so are the rules. Suite: 1,381 pass.
+- Rows saved before today have neither field.
+
+**Fresh runs for both attacks** (the user today: "I want to re do everything, re run the attacks, get the logs and
+everything, and I want fresh runs for both attacks"). As the TeamCity run of 2026-11-15 fixed it: a local script,
+`eval/preflight.py` first; it stops if the tunnel does not answer or another model is loaded on the Spark, and checks
+again before each generation; one request at a time.
+- TeamCity: `eval/run_resilient.py -- --manifest eval/r14/teamcity_manifest.jsonl --no-web-enrich --arm
+  r14_teamcity_gen{1,2,3} --out eval/results/r14_teamcity_gen{1,2,3}.jsonl`, unchanged from 2026-11-15.
+- ActiveMQ: the same with `eval/r14/activemq_manifest.jsonl`, `--arm r14_activemq_gen{4,5,6}`, `--out
+  eval/results/r14_activemq_gen{4,5,6}.jsonl`: three more generations of R14.3's case, with every step kept.
+- `main` at this entry's commit; `backend/` unchanged since `7aec975`, as for R14.3.
+- **Closed until the user's rules exist.** The user writes their own rules first (from 2026-11-24). Until then the new
+  rows are not shown to the user; I check only that each run is CITABLE. ActiveMQ is not fully blind: the user has seen
+  R14.3's rules since 2026-11-12 (to be said in the talk); its three new generations are unseen.
+
+**New recordings** (the user re-runs both attacks in the lab and exports the logs; my part is the reading). Each is
+read before any rule runs on it, as R14.4 and TeamCity were. Both stay development recordings, `[DEMO]`, as before:
+both attacks and both reports have been seen. The earlier recordings (ActiveMQ of 2026-10-23 and R14.4's, TeamCity of
+2026-11-15) and their results stay as logged.
+
+**Not fixed here:** the comparison of the user's rules with the assistant's. Its plan goes in the log before anything
+is measured, once the user's rules and the new recordings exist.
