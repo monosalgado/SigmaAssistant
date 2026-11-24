@@ -11837,3 +11837,34 @@ run); the same pipeline code:
 - **Correction to the entry of 2026-11-23:** its rows "closed until the user's own rules exist" no longer holds; the
   user will see these rules in the browser. Whether the user's own rules are written before or after is the user's
   choice; if after, the talk says so.
+
+## 2026-11-24 — The six app runs `[DEMO]`: ActiveMQ and TeamCity three times each through the web app, web search off, every model call recorded; all six ended with rules; in all three TeamCity runs the PoC step's answer was not valid JSON, so its notes were dropped without a word
+
+**The run** (as the entry above fixed it; code `1c4f637`): preflight passed at 21:50 UTC (tunnel, model, context
+131,072 tokens, tests 1,390, smoke CITABLE). Then, one at a time (UTC, 2026-11-24): `activemq_run1` 21:50:35-21:52:04
+(89 s), `activemq_run2` 78 s, `activemq_run3` 92 s, `teamcity_run1` 94 s, `teamcity_run2` 97 s, `teamcity_run3` 99 s.
+- Each run made 5 model calls (PoC, attack vector, analysis, rule writing, review); none failed, was cut or was
+  refused; no run was regenerated. The web step searched nothing (0 sources; the key was blank).
+- Final rules (version 1): ActiveMQ 3, 3, 3; TeamCity 3, 4, 3. Sessions in the app: `b0ff858e`, `09e779db`,
+  `8e788c20` (ActiveMQ), `c69676d6`, `03fa59e6`, `b408260f` (TeamCity).
+- Files (local, `EVTX Examples/results/app-runs-2026-11-24/`): `calls.jsonl` (30 calls), each run's event stream
+  (`<run>.sse`), `run.log`, `preflight.log`, `app.log`; `rules/<run>/rule_<n>.yml`; `steps/<run>.md` and `.json`, made
+  by `extract_runs.py` (kept there). The calls are grouped by run at each PoC call, because `run.log` keeps whole
+  seconds and each review ended inside its run's last second; each group was checked against its run's times.
+
+**What the record shows** (read, not measured; no rule has run on a recording yet):
+- The attack-vector step describes both attacks as the reports do: ActiveMQ, an OpenWire packet of type 31 to port
+  61616, unauthenticated, CWE-502; TeamCity, a POST to the token endpoint ending in RPC2, then the debug API and
+  `internal.properties`.
+- **TeamCity: the PoC step's answer is not valid JSON in all three runs** (one value is a Java string concatenation
+  copied from the report's code), so the app passed on none of its notes ("0 behavioral indicators") and did not say
+  why. ActiveMQ's three PoC answers parse (9 notes each). A candidate defect, for the user.
+- ActiveMQ: all three runs have a rule for any connection to port 61616. Rule writing names `activemq.exe` in runs 2
+  and 3 (no such program runs on the lab's recordings, R14.3) and an attacker-side tool, `ActiveMQ-RCE.exe`, in run 1.
+- TeamCity: no run maps T1190. The rules read a web-server log (the lab records none), any `cmd.exe` start, or
+  `internal.properties`.
+- In run 1 of both attacks the review lists changes (e.g. "Changed process name matching to use |startswith") that
+  the rules it returned do not contain.
+
+**Next:** the user's new recordings and own rules; the comparison plan in the log before anything is measured; the
+step-by-step slides from run 1 of each attack (fixed in the entry above).
