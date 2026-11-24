@@ -21,6 +21,7 @@ import time
 import threading
 from collections import deque
 
+from backend.call_record import record_call
 from backend.telemetry import TELEMETRY, current_stage, extract_gemini_usage, extract_openai_usage
 from backend.token_count import count_tokens
 
@@ -398,6 +399,9 @@ class OllamaLLMClient(LLMClient):
                 operation="generate", latency_s=0.0, prompt_chars=len(prompt),
                 ok=False, error=error, refused=True,
             )
+            record_call(stage=current_stage(), model=self.model_name, messages=messages, answer=None,
+                        temperature=temperature, json_mode=json_mode, latency_s=0.0, ok=False, error=error,
+                        refused=True)
             raise PromptTooLarge(error)
 
         # Thinking per step: a listed stage thinks (the model's default), any other is sent `reasoning_effort: "none"`
@@ -423,12 +427,16 @@ class OllamaLLMClient(LLMClient):
                 # Recorded before re-raising so that a Spark outage is visible in the
                 # telemetry as a failed economy call, rather than appearing only as an
                 # unexplained extra Gemini call from the hybrid fallback.
+                latency = time.monotonic() - started
                 TELEMETRY.record(
                     backend="ollama", tier="economy", model=self.model_name,
-                    operation="generate", latency_s=time.monotonic() - started,
+                    operation="generate", latency_s=latency,
                     prompt_chars=len(prompt), ok=False,
                     error=f"{type(exc).__name__}: {exc}",
                 )
+                record_call(stage=current_stage(), model=self.model_name, messages=messages, answer=None,
+                            temperature=temperature, json_mode=json_mode, latency_s=latency, ok=False,
+                            error=f"{type(exc).__name__}: {exc}")
                 raise
 
             choice = response.choices[0]
@@ -438,14 +446,18 @@ class OllamaLLMClient(LLMClient):
             reasoning = getattr(choice.message, "reasoning", None)
             if reasoning:
                 usage["thinking_tokens"] = count_tokens(str(reasoning))
+            latency = time.monotonic() - started
             TELEMETRY.record(
                 backend="ollama", tier="economy", model=self.model_name,
-                operation="generate", latency_s=time.monotonic() - started,
+                operation="generate", latency_s=latency,
                 prompt_chars=len(prompt), response_chars=len(content or ""),
                 usage=usage, output_limited=cut,
                 cut_tail=(content or "")[-CUT_TAIL_CHARS:] if cut else None,
                 thinking_allowed=thinking_allowed,
             )
+            record_call(stage=current_stage(), model=self.model_name, messages=messages, answer=content,
+                        temperature=temperature, json_mode=json_mode, latency_s=latency, output_limited=cut,
+                        reasoning=str(reasoning) if reasoning else None)
             if not cut:
                 return content
         raise OutputLimitReached(

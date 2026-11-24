@@ -11805,3 +11805,35 @@ both attacks and both reports have been seen. The earlier recordings (ActiveMQ o
 
 **Not fixed here:** the comparison of the user's rules with the assistant's. Its plan goes in the log before anything
 is measured, once the user's rules and the new recordings exist.
+
+## 2026-11-24 — Every model call recorded word for word, opt-in (the user: "I want to see exactly each output of each pipeline to understand the thinking of the LLM, so we can include it also in the slides"); tests first; the six fresh runs go through the web app instead of the harness
+
+**Why.** The user wants the six fresh runs (entry of 2026-11-23) inside the web app ("I want the runs to be inside the
+sigma assistant, that when I open it on my browser I am able to see the generated rules") and each step's output as
+the model wrote it, for the slides. A session keeps each step's parsed output (`pipeline_metadata`) and the page shows
+part of it; the model's own words were saved nowhere (telemetry keeps counts only).
+
+**The change** (`backend/call_record.py`, three calls in `OllamaLLMClient.generate`; tests first,
+`tests/test_call_record.py`, 9 tests, which could not run before it):
+- Off unless `SIGMA_CALL_RECORD` names a file. Then each call to the local model appends one JSON line: time, step,
+  model, temperature, the messages sent, the answer as it came back, the model's thinking if it gave any, and whether
+  the call failed, was refused (Change 49) or was cut at the output limit.
+- The pipeline gets the same answer either way; a record that cannot be written is reported on the console and never
+  stops a call. Only the local model's client records; the Gemini clients are not used (`LLM_PROVIDER=ollama`).
+- Suite: 1,390 pass.
+
+**The six runs, through the web app**, in place of the harness runs the entry of 2026-11-23 fixed (that script was not
+run); the same pipeline code:
+- The app is started from `main` at this entry's commit with web search off (`OLLAMA_API_KEY` blank for this start;
+  `.env` unchanged; with the key set the app searches the web, as in October) and the record on, written to
+  `EVTX Examples/results/app-runs-2026-11-24/calls.jsonl` (local).
+- Six requests to `/analyze_stream`, one at a time, each a new session whose only input is the link: ActiveMQ
+  (`https://www.rapid7.com/blog/post/ra-cve-2023-46604-analysis/`) three times, then TeamCity
+  (`https://www.rapid7.com/blog/post/ra-cve-2023-42793-analysis/`) three times. Rules first (Change 46), no analyst
+  review: version 1 is the assistant's own. Before each request the Spark must have no other model loaded.
+- How they differ from the harness: the page is fetched live, not served from the saved snapshot; the record is the
+  session (`data/sessions.json`, local) plus the call record, not a run row.
+- **Run 1 of each attack is the one the slides show step by step**, fixed here, before any run.
+- **Correction to the entry of 2026-11-23:** its rows "closed until the user's own rules exist" no longer holds; the
+  user will see these rules in the browser. Whether the user's own rules are written before or after is the user's
+  choice; if after, the talk says so.
