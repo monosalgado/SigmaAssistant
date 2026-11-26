@@ -11868,3 +11868,33 @@ run); the same pipeline code:
 
 **Next:** the user's new recordings and own rules; the comparison plan in the log before anything is measured; the
 step-by-step slides from run 1 of each attack (fixed in the entry above).
+
+## 2026-11-26 — The prompts of run 1, read from the call record `[DEMO]`, ad hoc: what fills each prompt, and what the look-ups put in front of the model
+
+**Why.** For the talk the user asked for slides on "exactly which prompt is used for each pipeline" (local deck,
+slides 25-31). Read from the call record of the app runs of 2026-11-24 (`EVTX Examples/results/app-runs-2026-11-24/`,
+local). Every prompt as it was sent is now also a text file there: `prompts/<run>/<n>_<step>.txt`, 30 files.
+
+**What fills each prompt** (ActiveMQ run 1). A local script beside the runs, `prompt_parts.py`, matches each prompt
+against its template in `backend/pipeline/prompts.py` and splits it into the template's fixed text and the filled
+parts, which add up to the prompt's length; output `prompt_parts_run1.txt`. In characters:
+- PoC 5,600: fixed 2,142, the report's first 5 code pieces 3,458.
+- Attack vector 44,227: fixed 15,419 (with 3 invented examples), the report 20,566, step 1's notes 1,648, SigmaHQ's
+  log-source tables 6,594.
+- Analysis 41,493: fixed 4,922, the report 20,566, earlier answers 1,018, the 5 ATT&CK techniques looked up and the
+  tables 14,987.
+- Rule writing 36,271: fixed 8,526, earlier answers 5,524, looked-up material 22,221. Review 9,370: fixed 3,628,
+  earlier answers 5,742. **Neither of the two gets any part of the report.**
+
+**What the look-ups showed** (run 1 of each attack):
+- TeamCity: the analysis was shown 5 ATT&CK techniques (T1056.003, T1606, T1556, T1212, T1558.004); 4 of the 8 it
+  picked come from them (T1606.001 as a sub-technique). T1190 was not among them, and no TeamCity run picked it (entry
+  of 2026-11-24). ActiveMQ: shown T1190, T1659, T1205.001, T1205, T1041; it picked T1190 and T1041 from them.
+- TeamCity's attack-vector prompt says "No PoC behaviors extracted." where step 1's notes go (the invalid JSON of the
+  entry of 2026-11-24).
+- The rule writer's 3 SigmaHQ examples: for ActiveMQ, rules on SpEL, JNDIExploit and OGNL; for TeamCity, rules on WCE,
+  DseditGroup and a remote-account connection. CWE: ActiveMQ 499, 696 and 691 (not 502, which its step 2 named);
+  TeamCity 288, 305 and 603.
+
+**Reading:** ad hoc, one run per attack, from a local script that is not a committed tool, so nothing here is
+citable. It is a candidate for diagnosing the ATT&CK mapping: the look-up decides which techniques the model sees.
