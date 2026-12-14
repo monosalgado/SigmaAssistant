@@ -16,6 +16,7 @@ import pytest
 
 from eval.attack_on_recording import (
     across,
+    at_entry,
     attack_events,
     entry_processes,
     event_time,
@@ -24,6 +25,7 @@ from eval.attack_on_recording import (
     needed_event_ids,
     read_events,
     rule_sets,
+    score_with_entry,
 )
 
 
@@ -312,7 +314,7 @@ def test_a_generation_is_caught_by_a_rule_of_medium_or_higher_on_a_counted_event
                      ATTACK)
     assert out == {"rules": 3, "ran": 2, "not_testable": 1, "caught": True, "counted_matched": [20, 22],
                    "counted": 3, "earliest": 20, "below_medium_on_attack": 0, "rules_matching_baseline": 0,
-                   "rules_on_entry_events": 0}
+                   "rules_on_entry_events": 0, "matched_at_entry": False, "entry_matched": []}
 
 
 def test_a_match_below_medium_or_with_no_level_does_not_catch_and_is_shown():
@@ -324,10 +326,50 @@ def test_a_match_below_medium_or_with_no_level_does_not_catch_and_is_shown():
 
 def test_the_headline_is_caught_in_most_generations():
     assert across([{"caught": True}, {"caught": True}, {"caught": False}]) == \
-        {"generations": 3, "caught_in": 2, "caught_in_most": True}
+        {"generations": 3, "caught_in": 2, "caught_in_most": True, "matched_at_entry_in": 0,
+         "matched_at_entry_in_most": False}
     assert across([{"caught": True}, {"caught": False}, {"caught": False}])["caught_in_most"] is False
-    assert across([{"caught": True}]) == {"generations": 1, "caught_in": 1, "caught_in_most": True}
-    assert across([]) == {"generations": 0, "caught_in": 0, "caught_in_most": False}
+    assert across([{"caught": True}]) == {"generations": 1, "caught_in": 1, "caught_in_most": True,
+                                          "matched_at_entry_in": 0, "matched_at_entry_in_most": False}
+    assert across([]) == {"generations": 0, "caught_in": 0, "caught_in_most": False, "matched_at_entry_in": 0,
+                          "matched_at_entry_in_most": False}
+
+
+# --- the second count: matched at the entry (the user, 2026-11-27) ------------------------------------------------------
+
+def test_the_second_count_is_a_rule_of_medium_or_higher_on_the_entry_processs_own_events():
+    attack = {**ATTACK, "entry_events": [60, 62]}
+    high = judge(_result(ids=[5, 60]), "high", attack, present={1, 3}, needed=[3])
+    low = judge(_result(ids=[62]), "low", attack, present={1, 3}, needed=[3])
+    out = generation([high, low], attack)
+    assert out["matched_at_entry"] is True and out["entry_matched"] == [60]       # the low rule's 62 is left out
+    assert out["caught"] is False and out["rules_on_entry_events"] == 2           # both still shown
+    out = generation([low], attack)
+    assert out["matched_at_entry"] is False and out["entry_matched"] == []
+    assert at_entry([high]) is True and at_entry([low]) is False and at_entry([]) is False
+
+
+def test_the_second_count_is_reported_beside_caught_and_never_added_to_it():
+    attack = {**ATTACK, "entry_events": [60]}
+    catching = judge(_result(ids=[20]), "medium", attack, present={1}, needed=[1])
+    out = generation([catching], attack)
+    assert out["caught"] is True and out["matched_at_entry"] is False
+    gens = [{"caught": True, "matched_at_entry": False}, {"caught": False, "matched_at_entry": True},
+            {"caught": False, "matched_at_entry": True}]
+    assert across(gens) == {"generations": 3, "caught_in": 1, "caught_in_most": False, "matched_at_entry_in": 2,
+                            "matched_at_entry_in_most": True}
+
+
+def test_the_packs_rules_get_the_second_count_too():
+    attack = {**ATTACK, "entry_events": [60]}
+    rule = {"title": "T", "level": "high", "rule_file": None, "count": 4, "record_ids": [20, 21, 60, 99],
+            "no_record_id": 0}
+    row = score_with_entry("r-1", rule, attack)
+    assert row["on_attack"] == [20] and row["on_conhost"] == [21] and row["on_entry"] == [60]
+    assert row["other_events"] == 1                                                # 99; 60 is not "other"
+    assert at_entry([row]) is True
+    assert at_entry([score_with_entry("r-2", {**rule, "level": "informational"}, attack)]) is False
+    assert score_with_entry("r-3", rule, ATTACK)["on_entry"] == []                  # no entry events listed
 
 
 # --- the rule sets --------------------------------------------------------------------------------------------------------

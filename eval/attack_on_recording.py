@@ -17,6 +17,10 @@ starts of the processes it started, which carry its program, command line and id
 other kinds (a connection the server accepts) are not attack events; a rule's matches on them are shown apart
 (`on_entry`) and never make it "caught".
 
+**Matched at the entry** (the second count, the user's decision of 2026-11-27): a rule of level medium or higher
+matches one of the entry process's own events (inside the window, when there is one). It is reported beside "caught"
+for every set, the pack included, over the generations too, and is never added to it.
+
 **Caught** = a rule of level medium or higher matches a counted attack event (R12.5's definition). Hayabusa, with the
 settings R12.2 validated, gives the result; Zircolite (R11.3) runs the same rule as a cross-check. Each rule runs on
 its own. A rule that does not parse, that an engine cannot run, or whose Sysmon copy asks for a kind of event the
@@ -243,6 +247,20 @@ def judge(result: dict, level, attack: dict, present, needed, baseline: dict = N
             "on_entry": on_entry}
 
 
+def at_entry(rows: list) -> bool:
+    """The second count: a rule of level medium or higher matches one of the entry process's own events. Reported
+    beside `caught`, never added to it."""
+    return any(r.get("level") in CAUGHT_LEVELS and r.get("on_entry") for r in rows)
+
+
+def score_with_entry(rule_id: str, rule: dict, attack: dict) -> dict:
+    """`score` for a pack rule, with its matches on the entry process's own events (`on_entry`) taken out of its other
+    events, as `judge` does for a set's rule."""
+    row = score(rule_id, rule, attack)
+    on_entry = sorted(set(attack.get("entry_events") or []).intersection(rule["record_ids"]))
+    return {**row, "on_entry": on_entry, "other_events": row["other_events"] - len(on_entry)}
+
+
 def generation(rows: list, attack: dict) -> dict:
     ran = [r for r in rows if r["status"] == "ran"]
     hit = sorted({i for r in ran if r["level"] in CAUGHT_LEVELS for i in r["on_attack"]})
@@ -250,13 +268,18 @@ def generation(rows: list, attack: dict) -> dict:
             "counted_matched": hit, "counted": len(attack["counted"]), "earliest": hit[0] if hit else None,
             "below_medium_on_attack": sum(1 for r in ran if r["level"] not in CAUGHT_LEVELS and r["on_attack"]),
             "rules_matching_baseline": sum(1 for r in rows if (r.get("baseline_matched") or 0) > 0),
-            "rules_on_entry_events": sum(1 for r in ran if r.get("on_entry"))}
+            "rules_on_entry_events": sum(1 for r in ran if r.get("on_entry")),
+            "matched_at_entry": at_entry(ran),
+            "entry_matched": sorted({i for r in ran if r["level"] in CAUGHT_LEVELS for i in r.get("on_entry") or []})}
 
 
 def across(generations: list) -> dict:
-    """Over the generations of one report: caught in how many, and in most of them (2 of 3)."""
+    """Over the generations of one report: caught in how many, and in most of them (2 of 3); the same for the second
+    count, matched at the entry, kept apart."""
     hits = sum(bool(g["caught"]) for g in generations)
-    return {"generations": len(generations), "caught_in": hits, "caught_in_most": 2 * hits > len(generations)}
+    entry = sum(bool(g.get("matched_at_entry")) for g in generations)
+    return {"generations": len(generations), "caught_in": hits, "caught_in_most": 2 * hits > len(generations),
+            "matched_at_entry_in": entry, "matched_at_entry_in_most": 2 * entry > len(generations)}
 
 
 # --- the rule sets --------------------------------------------------------------------------------------------------------
@@ -374,9 +397,10 @@ def main(argv: list = None) -> int:
         rows_out += [{"set": label, "kind": group["kind"], **row} for row in rows]
         print(f"\n{group['kind']} {label}: {summary['rules']} rules, ran {summary['ran']}, not testable "
               f"{summary['not_testable']}; caught: {summary['caught']}; counted events matched "
-              f"{summary['counted_matched']} of {summary['counted']}; rules matching the baseline "
-              f"{summary['rules_matching_baseline']}; rules matching the entry process's own events "
-              f"{summary['rules_on_entry_events']}")
+              f"{summary['counted_matched']} of {summary['counted']}; matched at the entry (medium or higher on "
+              f"the entry process's own events): {summary['matched_at_entry']} {summary['entry_matched']}; rules "
+              f"matching the baseline {summary['rules_matching_baseline']}; rules matching the entry process's own "
+              f"events (any level) {summary['rules_on_entry_events']}")
         for row in rows:
             print(_show(row))
 
@@ -385,32 +409,41 @@ def main(argv: list = None) -> int:
     if generations:
         g = report["generations"]
         print(f"\nover the generations: caught in {g['caught_in']} of {g['generations']}; in most: "
-              f"{g['caught_in_most']}")
+              f"{g['caught_in_most']}. Apart, matched at the entry in {g['matched_at_entry_in']} of "
+              f"{g['generations']}; in most: {g['matched_at_entry_in_most']}")
 
     if args.pack:
         run = run_pack(hdir, args.binary, evtx, work / "pack.jsonl")
         pack = {"status": run["status"], "load": run["load"], "reason": run["reason"]}
         if run["status"] == "ran":
-            scored = sorted((score(rule_id, rule, attack) for rule_id, rule in run["rules"].items()),
+            scored = sorted((score_with_entry(rule_id, rule, attack) for rule_id, rule in run["rules"].items()),
                             key=lambda r: (LEVELS.index(r["level"]) if r["level"] in LEVELS else len(LEVELS),
                                            -len(r["on_attack"]), str(r["title"])))
             on_baseline = (run_pack(hdir, args.binary, baseline, work / "pack-baseline.jsonl") if baseline else None)
             base_rules = (on_baseline or {}).get("rules") if on_baseline and on_baseline["status"] == "ran" else None
             catching = [r for r in scored if r["level"] in CAUGHT_LEVELS and r["on_attack"]]
-            for row in catching:
+            at_entry_rows = [r for r in scored if r["level"] in CAUGHT_LEVELS and r["on_entry"]]
+            for row in catching + at_entry_rows:
                 row["baseline_matched"] = (base_rules.get(row["rule_id"], {"count": 0})["count"]
                                            if base_rules is not None else None)
+            keys = ("title", "level", "on_attack", "on_entry", "other_events", "baseline_matched")
             pack.update(rules_matched=len(scored), caught=caught(scored),
                         counted_matched=sorted({i for r in catching for i in r["on_attack"]}),
-                        catching_rules=[{k: r[k] for k in ("title", "level", "on_attack", "other_events",
-                                                            "baseline_matched")} for r in catching])
+                        catching_rules=[{k: r[k] for k in keys} for r in catching],
+                        matched_at_entry=at_entry(scored),
+                        entry_matched=sorted({i for r in at_entry_rows for i in r["on_entry"]}),
+                        entry_rules=[{k: r[k] for k in keys} for r in at_entry_rows])
             rows_out += [{"set": "pack", "kind": "pack", **row} for row in scored]
             print(f"\nHayabusa's own pack: loaded {run['load']['total_rules']}, after the channel filter "
                   f"{run['load']['enabled_after_channel_filter']}; rules that matched something {len(scored)}; "
-                  f"caught: {pack['caught']}; counted events matched {pack['counted_matched']}")
+                  f"caught: {pack['caught']}; counted events matched {pack['counted_matched']}; matched at the "
+                  f"entry: {pack['matched_at_entry']} {pack['entry_matched']}")
             for row in catching:
                 print(f"    {row['level']:9} attack {row['on_attack']} other {row['other_events']} baseline "
                       f"{row['baseline_matched']} | {str(row['title'])[:70]}")
+            for row in at_entry_rows:
+                print(f"    {row['level']:9} entry {row['on_entry']} other {row['other_events']} baseline "
+                      f"{row['baseline_matched']} | {str(row['title'])[:70]} (matched at the entry)")
         else:
             print(f"\nHayabusa's own pack: {run['status']} ({run['reason']})")
         report["pack"] = pack
