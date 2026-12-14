@@ -3,7 +3,8 @@
 Working notes for the system chapter. Not prose; the user writes the chapter. Started 2026-10-05 (user: "write the
 chapter 4 notes first"), describing the system **as it is in `main` at `c81c989`**, read from the code, not from
 memory. **Updated 2026-10-07 to `b62d115`** (Changes 42–46: the ATT&CK search query, the local web search, the web app's
-rules-first flow). Tags as in the other chapter notes: `[DESIGN]` a decision and its reason, `[MEASURED]` a number with its
+rules-first flow). **Updated 2026-12-14:** an opt-in record of every model call, the changes tried since November, and §4.9
+(the model must be replaced). Tags as in the other chapter notes: `[DESIGN]` a decision and its reason, `[MEASURED]` a number with its
 source, `[DISCLOSE]` something an examiner should hear from us first. "Change N" refers to the engineering log.
 
 ---
@@ -27,11 +28,11 @@ Two ways through the same stages:
 |---|---|---|
 | Web app | FastAPI backend, server-sent events for stage progress; plain-JavaScript front end; sessions and saved rules on disk; binds to `127.0.0.1` | `backend/main.py` (routes `/analyze_stream`, `/generate_stream`, `/sessions`, `/rules`, `/translate`, `/logsource_choices`), `frontend/` |
 | Pipeline | eight stage classes over one shared `context` dict; prompts in one module | `backend/pipeline/` (`orchestrator.py`, `stage_*.py`, `prompts.py`) |
-| Model | **every stage on `qwen3-coder:30b`**, served by Ollama on a DGX Spark, reached over an SSH tunnel (USF VPN); the client speaks Ollama's OpenAI-compatible API | `backend/llm_client.py` (`OllamaLLMClient`), `backend/tunnel.py` |
+| Model | **every stage on `qwen3-coder:30b`**, served by Ollama on a DGX Spark, reached over an SSH tunnel (USF VPN); the client speaks Ollama's OpenAI-compatible API. **To be replaced by a model made in the USA (2026-12-14, §4.9)** | `backend/llm_client.py` (`OllamaLLMClient`), `backend/tunnel.py` |
 | Retrieval | ChromaDB, local embeddings (`all-MiniLM-L6-v2`, 384-dim, CPU) | `backend/vector_store.py`, `data/chroma_db/` |
 | Validation | pySigma 0.11.23 core validators (deterministic) | `stage_review.py` |
 | Conversion | pySigma InsightIDR (LEQL) backend — the only backend installed — behind `/translate` | `backend/translation/` |
-| Telemetry | every model call records stage, tokens, latency, errors, cut answers (and the cut answer's last 2,000 characters, #7) | `backend/telemetry.py` (Change 13) |
+| Telemetry | every model call records stage, tokens, latency, errors, cut answers (and the cut answer's last 2,000 characters, #7). **Opt-in since 2026-11-24 (`SIGMA_CALL_RECORD`): every prompt and answer, word for word** | `backend/telemetry.py` (Change 13), `backend/call_record.py` |
 | Web search | Ollama's web search API (`POST ollama.com/api/web_search`, the user's free key in `.env`); each query's answer saved locally; only the query leaves the machine | `backend/web_search.py` (Change 45) |
 
 `[MEASURED]` Retrieval collections (2026-10-05): `sigma_rules` 3,104 (SigmaHQ's **main** rule set only),
@@ -86,6 +87,10 @@ rule joined the conditions of two different process starts that way and can neve
 **It does not see the report itself.** Everything it knows about the attack passes through stages 3–4. This is a
 deliberate anchor (earlier, rules picked up incidental strings from the page) and a measured bottleneck: of the human
 rules' values that are in the report, about a third were never passed on by any stage (CH6 §6.5c).
+`[DEMO]` **What fills the prompts** (ActiveMQ, run 1 of 2026-11-24; read ad hoc from the call record, log 2026-11-26, not citable):
+the rule writer gets 36,271 characters, of which 22,221 are looked-up material and 5,524 earlier answers; the review 9,370.
+Neither holds any part of the report. The ATT&CK look-up decides which techniques the model sees: for TeamCity T1190 was
+not among the 5 shown, and no run picked it.
 `[MEASURED]` The rule writer follows the payload signatures (196 of 257 used in `c36_yaml60`, summed from the
 coverage check's own record) and largely not the indicator list (35 of 609 reach the first rule where the log source
 is right, `diagnose_detection.py`); framing the indicators as "the strings the report gives" did not change that (Change 40,
@@ -141,6 +146,10 @@ using a rejected technique gets **one** rewrite; rejected strings found in a det
 | 41 | a separate evidence step copying the report's strings verbatim, checked by code, added to the payload signatures | passed the tuning gate, **not confirmed** on 60 fresh reports | CH6 §6.5c |
 | P-C | self-consistency: vote over several sampled analyses | shelved after a 2-case pilot (both unanimous and wrong) | log 2026-10-03 |
 | 43 | reword the 10-technique ceiling as "a limit, not a target" | failed its gate (S4 −0.035): shorter lists dropped right techniques too; the ceiling itself stays | CH6 §6.5e |
+| 50 | do not show the first log-source guess to later stages | the copying falls, the final pick does not get better | CH6 §6.5h |
+| 56 | read the article's images with a vision model | the reader is accurate, but only 6 of the experts' 113 missing values are in the images; no gain | CH6 §6.5q |
+| 64 | tell the rule writer to keep a path's folders | no clear gain in kept paths, none on the recordings | CH6 §6.5r |
+| model | `qwen3.6` with thinking; `qwen3-coder-next` | the first lost on log source and fields; the second looped, and broke YAML once the loops were fixed | CH6 §6.5i, log 2026-11-12 |
 
 ## 4.7 Known limits and open defects `[DISCLOSE]`
 
@@ -149,12 +158,29 @@ using a rejected technique gets **one** rewrite; rejected strings found in a det
 - Generation runs at T = 0.3 and review at 0.2; analysis stages at 0. Even at T = 0, answers vary between sessions on
   the shared server (P-B, CH6 §6.0c).
 - No image input on the local setup; no SIEM conversion beyond InsightIDR (Phase 0 option D).
+- **The system does not know which logs the analyst has,** and nothing says that a rule cannot run on them (CH7 73).
+- A PoC answer that is not valid JSON loses its notes without a word (all three TeamCity runs of 2026-11-24).
+- A rule with one key written twice passes our checks, and Hayabusa's converter refuses it (log 2026-11-27).
+- Defect 20: the checker raises on a Sigma correlation rule. The pipeline has never written one (log 2026-11-28).
 - Web search (Change 45): free-account limits; pages found today for older reports can carry later knowledge; the
   digest can follow pages about another topic of a multi-topic report (seen in the live check); some kept "strings"
-  are plain words that happen to be in the page. Its effect on the rules: the two-arm run, paused (2026-10-06).
+  are plain words that happen to be in the page. Measured 2026-10-18: not claimed to improve the rules
+  (CH6 §6.5f).
 
 ## 4.8 Size `[MEASURED]` (2026-10-05; updated 2026-10-07)
 
 Backend ~8,080 lines with the front end (`backend/*.py`, `backend/pipeline/*.py`, `frontend/script.js`); the largest
 files are the front end (1,305), orchestrator (787), prompts (625; five unused prompts deleted, H8). Tests: 80 files,
-**841 passing**, all offline (2026-10-07).
+**841 passing**, all offline (2026-10-07). **2026-12-14:** 9,258 lines by the same count (Python 7,842, front end 1,416);
+tests: 131 files, **1,398 passing**.
+
+## 4.9 The model must change `[DESIGN]` `[DISCLOSE]` (2026-12-14)
+
+**The rule** (Dr. Simon, via the user): no model from a country of concern such as China; a model made in the USA. So
+`qwen3-coder:30b` goes (log 2026-12-14 "After the talk"; ACTION_PLAN R15). Nothing has changed or run yet.
+- **Where it sits:** the model of every stage, and the file that counts tokens before a request is sent (Qwen's tokenizer). The
+  image reader of Change 56 was a Qwen too, but it was never merged.
+- **What stays:** the search in the knowledge base. Its small model, `all-MiniLM-L6-v2`, is built on Microsoft's MiniLM.
+- **Proposed, not decided:** `gpt-oss:120b` (OpenAI) against `gemma4:26b` (Google). Both run on the lab's Spark.
+- **What the design makes easy:** the model is one setting, and every stage uses the same client. **What it makes hard:** the
+  prompts were tuned on one model for three months, so a new model starts with instructions written for another.

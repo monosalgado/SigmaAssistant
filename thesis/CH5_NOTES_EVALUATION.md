@@ -748,7 +748,8 @@ asks) or more cases; a projection from these 42 puts the run-to-run half-width o
     shown apart (`on_entry`) and never make it "caught". The first recording still gives R12.5's counts.
   - `[DISCLOSE]` **The entry process's own events are not attack events.** With network events recorded, they
     include the connections the server accepts. A rule that matches only those is "not caught" by the fixed
-    definition. Whether to report them as a second count is open (the user's decision).
+    definition. **Decided 2026-11-27 (the user): a second count, "matched at the entry",** is reported beside "caught" and
+    never added to it. It needs a rule of level medium or higher on one of those events, inside the time window.
   - `[DISCLOSE]` **Clock:** on the user's VM the network and DNS events carry a time about 36 minutes behind the
     time they were written; the other kinds agree within 1 s. A time window must be read from the written time
     (open; no window used so far).
@@ -765,12 +766,65 @@ asks) or more cases; a projection from these 42 puts the run-to-run half-width o
     The window's times come from the attack tool's clock (the user's note), not the VM's.
   - `[DISCLOSE]` **The clock again:** on the TeamCity recording the network and DNS events are about 97 minutes
     behind the time they were written (36 on ActiveMQ's second recording); the other kinds agree within 12 s.
+    Cause, found on the recording of 2026-12-12: those events do not count the time the VM was paused. The offset
+    equals the clock jumps logged on waking, and a restart clears it. The time they were written is right.
   - `[DISCLOSE]` **One attack tool, one payload:** the programs the TeamCity attack starts are those of ActiveMQ's
     second recording (`cmd.exe` 3, `jjs.exe` 1, `conhost.exe` 2). Recordings made with one tool are not
     independent in what follows the entry process; what differs is the entry process and what the application
     itself does.
   - `[DISCLOSE]` **The baseline** (25 minutes) is shorter than the TeamCity recording (75), against the protocol's
-    own requirement, and holds no TeamCity. Open (the user).
+    own requirement, and holds no TeamCity. **Decided 2026-12-12 (the user): no baseline with the servers in use will be
+    recorded.** It is a stated limit (CH7 73).
+
+### Twelve attacks: 6 to tune, 6 to test `[DESIGN]` (added 2026-12-14; Dr. Simon, via the user)
+- **At least 12 recorded attacks.** SigmaAssistant is tuned on 6 and tested once on the other 6. ActiveMQ and TeamCity have been
+  seen, so they are tuning; of the 10 new ones, 4 are tuning and 6 the test. This replaces the alternating split of R14.
+- **Proposed, not decided:** the 6 are drawn at random from the 10 names before SigmaAssistant reads any report, so nobody can say
+  that the easy ones were chosen.
+- **The test is run once,** with everything frozen: model, prompts, code. Nothing is changed after it.
+- `[DISCLOSE]` **Six attacks cannot give a rate.** Exact 95% intervals (Clopper-Pearson): 6 of 6 caught means between 54% and
+  100%, 3 of 6 between 12% and 88%, 0 of 6 between 0% and 46%. Say "caught 4 of 6", never "67%".
+
+### Network logs: Wireshark, Zeek, sigma-cli, Zircolite `[DESIGN]` `[DEMO]` (in use since 2026-12-12; added 2026-12-14)
+**Why:** Sysmon does not record a web request, so SigmaAssistant's web rules could not be tested before (CH7 73).
+**Existing software only** (the user, 2026-12-12: "Easier to defend"). Ours are two settings files, no tool.
+1. **Wireshark** on the VM records the network traffic during the attack.
+2. **Zeek 9.0.2** reads that file and writes logs, among them one line for each web request (`http.log`).
+3. **sigma-cli 4.1.2** (SigmaHQ's converter, with pySigma's SQLite backend) converts the rule. `eval/zeek_fields.yml`
+   translates the field names: `cs-method` to `method`, `c-ip` to `id.orig_h`.
+4. **Zircolite 4.6.0** runs the converted rule on Zeek's log. `eval/zircolite_zeek.yaml` keeps Zeek's field names.
+- **Where the names come from:** Sigma's own field list for web server logs (c = client, s = server, cs = client to server).
+- **Checked first on a made-up capture** (log 2026-12-12): rules looking for `.exe` find 0 requests without the translation and 2
+  with it; the control finds 0 both times.
+- `[DISCLOSE]` **It fails in silence.** Without the translation a rule finds nothing and no message says so. Zircolite also drops
+  characters such as `_` from field names unless the settings file keeps them. So a 0 counts only after the control rule works.
+- `[DISCLOSE]` Zeek has one field for the whole address; Sigma's web server names have two. A rule that uses the wrong one of the
+  two still matches here and would fail on another web log (CH6 §6.5u).
+- Windows logs go to Zircolite directly. Hayabusa is the second engine for them, and the one that runs on the attacked machine.
+
+### Correlation rules, tested by hand `[DESIGN]` `[DEMO]` (2026-12-02 to 2026-12-13; added 2026-12-14)
+The question came from Dr. Simon. SigmaAssistant writes no correlation rules; these tests say what such a rule could do.
+Results: CH6 §6.5v.
+- **The method:** two existing rules are joined by one more document that asks for both within a time window, in any order or in
+  order. Windows of 10 s, 1 min and 5 min. The plan is in the log before each run, with the two rules alone and another recording
+  as controls.
+- **Two engines, two meanings of a window:** Hayabusa gives one alert without its events; Zircolite looks back from each event,
+  can give several alerts for one moment, and lists the events it joined. So only Zircolite's alerts can be scored.
+- `[DISCLOSE]` The joining parts were written after reading the recordings. They are tests, not results of SigmaAssistant.
+- `[DISCLOSE]` Sigma's specification asks for `group-by` in this type of rule: the value both events must share. The TeamCity rule
+  has one (`c-ip`). The rule that joins Zeek and Sysmon has none, because its two logs share no value: Zircolite runs it and
+  joins by time only (log 2026-12-14).
+
+### Changing the model: how the comparison will be made `[DESIGN]` `[UNMEASURED]` (added 2026-12-14)
+**Why it changes:** CH4 §4.9. Nothing has been run. The plan goes in the log before the first run.
+- **Before any score, a probe:** JSON answers, how much the model thinks, its speed, our longest prompt.
+- **The comparison:** the same code and the same 42 tuning reports for each candidate, plus the two recorded attacks. The measures are
+  those used so far. The rule for choosing is written before the run.
+- **Then the prompts are tuned for the chosen model,** on the tuning reports and the 6 tuning attacks only.
+- **What the old numbers are for:** they are the history of the development, and a reference for the new model on the same 42
+  reports. They are not results of the final system.
+- **What each model may already know** is written beside its result: `gpt-oss:120b` until June 2024, `gemma4:26b` until January 2025
+  (their makers' pages, read 2026-12-14). Test attacks published later are the fair ones (CH7 77).
 
 ### Evaluation scope: Windows and Linux attacks `[DESIGN]` `[MEASURED]` (added 2026-10-19; the user's decision)
 From 2026-10-19 a case counts when its expert rule's log source is `product: windows` or `product: linux`
@@ -835,8 +889,11 @@ never-run in-scope cases. Linux (19) is reported descriptively.
 | Pick and detection diagnosis | `alternative_logsources.py`, `ranking_effect.py`, `diagnose_detection.py`, `count_example_copies.py` |
 | Rule evaluator | `eval/rule_matcher.py`, validated 132 of 136 (`validate_matcher.py`) — 2026-10-04 |
 | Synthetic replay | `event_builder.py`, `replay.py`, `validate_replay.py` — failed V4, not used (2026-10-05) |
+| Recorded logs: engines | Zircolite 134 of 138 and Hayabusa 133 of 137 on SigmaHQ's recordings (`validate_zircolite.py`, `validate_hayabusa.py`) — 2026-10-19, 2026-11-03 |
+| Recorded logs: attacks | `eval/attack_on_recording.py`; ActiveMQ 3 recordings, TeamCity 2; all development — 2026-11-12 to 2026-12-12 |
+| Other readings | rule health, path use, the hand-off funnel (`rule_health.py`, `path_use.py`, `handoff_funnel.py`) — 2026-11 |
 
-`[MEASURED] 2026-09-24` Full suite **253 passed**, fully offline.
+`[MEASURED] 2026-09-24` Full suite **253 passed**, fully offline. 2026-12-14: **1,398 passed**.
 
 `[DISCLOSE]` Changes 1–3 (pySigma validation, RAG exemplar format, full-corpus ingestion)
 landed **before** the harness existed, so their effect on quality is **unmeasured**.
@@ -858,6 +915,8 @@ Write them as defects identified by code audit, not as improvements.
       A5 (single prompt vs pipeline).
 - [ ] R1/R2 detonation — depends on the contributions agreed with the professor. The evaluator for it is built and
       validated (2026-10-04); the synthetic substitute failed validation (2026-10-05), so real logs are the route.
+      **In progress as R14:** 2 of 12 attacks recorded; false alarms in ordinary use will stay unmeasured (2026-12-12).
+- [ ] **The new model** (R15): everything that will be a final result has to be run again on it.
 - [ ] S6 backend compilability — cheap, not built.
 - [ ] **Simulated analyst (plan 5.3)** `[DESIGN]` (added 2026-09-27) — Change 34 made it
       implementable without new pipeline code: `generate_after_review(saved analysis, review)`

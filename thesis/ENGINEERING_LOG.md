@@ -11898,3 +11898,1547 @@ parts, which add up to the prompt's length; output `prompt_parts_run1.txt`. In c
 
 **Reading:** ad hoc, one run per attack, from a local script that is not a committed tool, so nothing here is
 citable. It is a candidate for diagnosing the ATT&CK mapping: the look-up decides which techniques the model sees.
+
+## 2026-11-27 — The talk's Hayabusa package for the VM (both attacks), fixed before the live run; a SigmaAssistant rule that writes one key twice passes our checks and cannot be converted
+
+**Why.** The user: "I need your help to run my rules and also run the rules from my Sigma Assistant on hayabusa on
+the VM. And also to run the rules for the jetbrains attack." The run is live, during the talk, on the VM. The user
+follows their own guide for the attacks; nothing about the attacks is here.
+
+**The package** (`EVTX Examples/hayabusa-talk-package.zip`, local). It is built by
+`EVTX Examples/hayabusa-talk/build_talk_package.py`, a local script, not a committed tool.
+- One folder per rule set, converted as for the 11-08 package: Yamato's converter `7999fa1`, one rule per run,
+  through `eval/validate_hayabusa.convert_rules`.
+- Also in the package: Hayabusa's config from pack `97b3fd90c`; `MANIFEST.txt` (each rule's source, SHA-256 and
+  copies); `RUN_ON_VM.txt`.
+- **ActiveMQ:** the user's 2 rules; SigmaAssistant's 3 app runs of 2026-11-24 (3 rules each); and, as reference, the
+  experts' rule "Shell Process Spawned by Java.EXE" as Hayabusa's own pack converts it.
+- **TeamCity:** SigmaAssistant's 3 app runs (3, 4 and 3 rules). The user has not written their TeamCity rules yet; a
+  new package adds them.
+- **Checked on the Mac:** every converted file loads in Hayabusa 4.3.1. Each set ran with `-A` on the recording's
+  one-event System log, so nothing was matched against an attack.
+
+**Not converted:**
+- TeamCity's 4 web-server rules (1, 2 and 1 per run): Hayabusa reads Windows event logs only.
+- TeamCity run 3's rule 2 (the candidate defect below).
+- No Security-log copy is made for the file rules, nor for the user's process rule: its `ParentCommandLine` has no
+  equivalent in event 4688.
+
+**The user's two files have no `id`.** The user: "I don't care about the id." The converter needs one, because it
+hashes it. So each file is converted from a copy whose only difference is a fixed id made from its file name. The
+files themselves are unchanged.
+
+**The live run, fixed now:**
+- Per set: Hayabusa 4.3.1's live analysis with the 11-08 flags, and `--timeline-start` set right before each attack
+  (`--time-offset 1h` if it was not set).
+- The JSON-lines results come back to `EVTX Examples/results/hayabusa-vm-<date>/`.
+- Read on the Mac as a demonstration, rule by rule, in three groups: detections on the attack's processes (R14's
+  definition); on the server's own events (R14.4's `on_entry`, kept apart); and elsewhere.
+- R14.4's open question, a second count "matched at the entry", is still the user's to decide.
+
+**A candidate defect, found while converting.**
+- TeamCity run 3's rule 2 writes `CommandLine|contains` twice in one selection. YAML does not allow the same key twice
+  in one map.
+- Our pipeline reads rules with PyYAML, which keeps only the last value (`'POST'`). So `validate_rule_text` returns no
+  issue at all.
+- The converter reads with ruamel.yaml and refuses the file, so the rule cannot run in Hayabusa.
+- Not fixed; for the user.
+
+## 2026-11-27 — R14.4's open question decided by the user: a second count, "matched at the entry", beside "caught"; tool change, tests first
+
+**The decision.** The user: "the server events are important to catch the attacks. The importance is that something
+fires when we run compare it to the logs, it doesn't matter if it the attack events or the server own events. If
+something fires, it is important. Add the second count".
+
+This closes open question 1 of R14.4. It is fixed now, before the new recordings exist.
+
+**The definition, from the next recording on:**
+- **Caught** is unchanged: a rule of level medium or higher matches a counted attack event.
+- **Matched at the entry:** a rule of level medium or higher matches one of the entry process's own events. With a
+  time window, only those inside it count.
+- **Both are reported for every set,** Hayabusa's own pack included, and over the generations ("in how many, and in
+  most"). The two are never added together.
+- **The baseline matches stay beside both.** They are what tells a rule that fires on the server's ordinary traffic
+  from one that fires only during the attack.
+
+**The tool** (`eval/attack_on_recording.py`):
+- `at_entry` (the second count) and `score_with_entry` (the pack's rows get `on_entry`, as a set's rows already did).
+- `generation` adds `matched_at_entry` and `entry_matched`; `across` adds `matched_at_entry_in` and
+  `matched_at_entry_in_most`.
+- The pack's summary lists its rules matching at the entry, with their baseline matches.
+- Tests first: 3 new tests in `tests/test_attack_on_recording.py`, and 2 existing tests extended to the new keys.
+  Suite: 1,393 pass.
+
+**Checked on the recording of 2026-11-15** (development; only the experts' rule and the pack, both already measured
+there). The tool gives R14.4's attack events again: 6 processes, 139 attack events, 93 counted, the same 6 events of
+the entry process. It gives R14.4's catches again: the experts' rule on 453331; the pack on 453331 and 453600.
+- New on that recording: neither the experts' rule nor any pack rule of level medium or higher matches the server's
+  own events.
+- SigmaAssistant's six earlier generations did, through the port rule (R14.4: 6 of 6).
+
+**For the new recordings:** the user notes each attack's start and end time (UTC). The window then keeps "matched at
+the entry" to the attack itself. The baseline should have the servers in ordinary use, so that a rule matching any
+connection to the broker shows its noise.
+
+## 2026-11-28 — Where `jjs.exe` comes from, ad hoc `[DEMO]`: no report, rule or SigmaAssistant step names it; on the TeamCity recording it is not TeamCity's Java either
+
+The user asked: "jjs.exe is specifically to this attack or what ? that is explained on the PoC analysis or we know
+that because we look at the logs ?" Read once, on the two recordings of 2026-11-15 (ActiveMQ's second, TeamCity's)
+and the saved texts. Nothing measured, no rule run.
+
+**Where the name appears** (case ignored; "jjs" and "Nashorn"):
+- Rapid7's two analyses as saved (`eval/snapshots/309551d9f5cd9ab1.html` ActiveMQ, `eval/snapshots/eea3a78001bbfa1e.html`
+  TeamCity): neither word.
+- The six app runs of 2026-11-24, rules and step files: neither.
+- Our copy of SigmaHQ (`data/sigma`) and the two Hayabusa packages built for the VM: no rule names `jjs`.
+- It is known from the recordings only.
+
+**What the recordings show** (Sysmon's process start fields):
+- Both run the same `jjs.exe`: Java 8's JavaScript shell (Temurin, "OpenJDK Platform 8", file version 8.0.5040.1),
+  from a Java 8 installed in the user's own folder. ActiveMQ: started at 453529; TeamCity: 650570.
+- Its parent is the first `cmd.exe` the server starts (453331; 650505). That command line names `jjs.exe` itself,
+  with no folder: the attack's command asks for it.
+- ActiveMQ's broker runs on that same Java 8.
+- TeamCity runs on its own Java, `C:\TeamCity\jre` (Amazon, OpenJDK 17.0.7). Java 17 has no `jjs`: OpenJDK removed it
+  in Java 15 (JEP 372). The `jjs.exe` that ran on the TeamCity recording is the Java 8 installed for ActiveMQ on the
+  same VM.
+- In both, `jjs.exe` starts one `cmd.exe`, makes one outgoing connection (454165; 651224) and creates one file, Java's
+  performance-data file in the temporary folder.
+- Baseline BASE-00: no `jjs.exe` event. Neither server ran in it, so this says nothing about noise.
+
+**What follows:**
+- `[DISCLOSE]` The chain `cmd.exe`, `jjs.exe`, `cmd.exe` belongs to the attack tool's payload, not to either
+  vulnerability. On the TeamCity recording it also depends on the VM: a TeamCity machine with only its own Java has no
+  `jjs.exe` to run. A rule on the chain tests the tool and the VM, not TeamCity.
+- CH7 item 72 gets this as a bullet.
+
+## 2026-11-28 — The user's TeamCity rule checked, development `[DEMO]`: as written neither our checks nor the converter can read it (an empty `tags:` line); its category reads Sysmon event 2, which no recording holds; the two writes it aims at are event 11
+
+The user: "I created my own sigma rule for the jetbrain attack, it is inside Own Rules TeamCity. I want to flag
+something suspicious, when the java.exe modifies internal.properties. Can you check it ?" The folder now holds only
+the user's `rule_1.yml` (sha256 45c636333cac…); the three old SigmaAssistant files are gone. Checked, not changed, not
+measured: the comparison runs on the new recordings, under a plan written before it.
+
+**As written:**
+- Our checks (`validate_rule_text`) give an error: "Could not parse as a Sigma rule: 'NoneType' object is not
+  iterable". The converter refuses it the same way, so the package cannot carry it. The message names no line.
+- The cause is the empty `tags:` line, which reads as nothing instead of a list. A scratch copy without that line
+  gives only the warning all of the user's rules give (no identifier). The package gives the empty `id:` a working
+  id, as for the ActiveMQ rules.
+
+**Read without that line** (the scratch copy):
+- `file_change` is Sysmon event 2, "file creation time changed". The converter makes one copy, for `EventID: 2` in
+  Sysmon's channel, and none for the Security log.
+- Hayabusa 4.3.1 loads it and gives 0 alerts on the TeamCity recording and 0 on BASE-00.
+- No recording holds event 2: TeamCity 0 of 176,545 events, ActiveMQ's second 0 of 4,293, BASE-00 0 of 146,523.
+  The lab's Sysmon configuration names seven kinds (process start, network, image load, process access, file
+  creation, registry, DNS), not event 2. Process end is not named either and is recorded, so the configuration alone
+  does not say event 2 cannot appear.
+
+**What the TeamCity recording holds for the rule's aim** (Sysmon event 11, `file_event`):
+- Two writes to `C:\ProgramData\JetBrains\TeamCity\config\internal.properties`, both by TeamCity's own
+  `java.exe` (`C:\TeamCity\jre\bin\java.exe`): 650413 at 00:29:56 and 651274 at 00:30:25 UTC (11-16), inside the
+  attack's window. No other write to that file in the recording.
+- The rule's two conditions (`Image|endswith`, `TargetFilename|endswith`) hold for both. They are the entry
+  process's own events, so a match would count as "matched at the entry", not "caught".
+
+**Told the user;** the rule is theirs to change. The VM package is not rebuilt: it waits for the user's version.
+
+## 2026-11-28 — The user's TeamCity rule, saved and checked again, development `[DEMO]`: it fires on both writes to `internal.properties` (the server's own events, inside the attack's window) and nowhere else; the VM package rebuilt with it
+
+The user: "saved it, check it again". The saved file (sha256 4743168c6a0bf704…) differs from the one checked earlier
+today in two lines, both the user's: `tags:` now holds a CVE tag, and the category is `file_event`. Checked, not
+changed; development, not the comparison.
+
+**Tag forms first** (the user asked "the tag can be a cve ? it can be anything ?"; scratch copies, example values that
+are not the rule's):
+- Our checks know seven tag groups: `attack` (checked against ATT&CK), `car`, `cve`, `d3fend`, `detection`, `stp`,
+  `tlp`. Another group, or the wrong form inside `cve`, is a warning; a tag with no dot is an error.
+- The converter and Hayabusa 4.3.1 load every form tried. Hayabusa's verbose output puts ATT&CK tactics in
+  MitreTactics, techniques in MitreTags, and every other tag in OtherTags.
+
+**The saved rule:**
+- Our checks: only the warning all of the user's rules give (no identifier). No key written twice.
+- Converter: one copy, for Sysmon (`EventID: 11`), none for the Security log (file events have no copy there).
+  Hayabusa loads it.
+- Hayabusa on the TeamCity recording: 2 alerts, level high: 650413 (00:29:56 UTC) and 651274 (00:30:25 UTC), both
+  TeamCity's `java.exe` writing `C:\ProgramData\JetBrains\TeamCity\config\internal.properties`. The tag is in OtherTags.
+- Hayabusa on ActiveMQ's second recording: 0. On BASE-00: 0 (neither server ran in it, so this says nothing about
+  noise).
+- Both matches are events of the entry process (the process of record 558907), inside the window 00:29:48 to
+  00:30:25. By the tool's definitions that is "matched at the entry", not "caught". Read from the events, not by the
+  tool: its change of 2026-11-27 is not committed.
+- `[DISCLOSE]` The user wrote the rule after reading what this recording holds (the two writes were in the answers of
+  today). So these matches show the rule works as meant; they do not test it. The new recordings do, and the
+  comparison plan must say so.
+
+**The VM package** rebuilt with `--teamcity-mine "EVTX Examples/Own Rules TeamCity"`: 9 sets, every file loads in
+Hayabusa on the Mac; `teamcity\my-rules` holds the rule's one Sysmon copy (working id 301fe97b-…, as for the user's
+ActiveMQ rules); 59 files in the zip. The build script now writes its build date into the run sheet and the manifest
+(both said 2026-11-27).
+
+## 2026-11-28 — The user's two ActiveMQ rules in Hayabusa on every recording, development `[DEMO]`: rule_2 fires once on each ActiveMQ recording, on the attack's first step; rule_1 nowhere
+
+The user: "the rules that I wrote for activeMQ, none fire ? I know the first one doesn't fire because I can't look
+into the network package but what about the other ?" Run once, ad hoc, with the copies the VM package holds
+(`talk-rules/activemq/my-rules`, built today: rule_1's Sysmon and Security copies, rule_2's Sysmon copy), Hayabusa
+4.3.1 on the Mac, every log of each recording. The user's files unchanged (sha256 2637e05b69ba474c…, 5718ef2ac2b5cc1c…).
+
+| recording | rule_1 | rule_2 |
+|---|---|---|
+| ActiveMQ, first (10-23, Sysmon only) | 0 | 1: record 17660, 23:35:03 UTC |
+| ActiveMQ, second (11-15, all its logs) | 0 | 1: record 453331, 20:13:26 UTC |
+| TeamCity (all its logs) | 0 | 0 |
+| BASE-00 (all its logs) | 0 | 0 |
+
+- **rule_2's two matches are the same step:** the broker's `java.exe` starting `cmd.exe`, the attack's first program.
+  17660 is the first record of R12.5's attack; 453331 is the event the experts' rule catches (R14.4). On the 11-15
+  recording it is a counted attack event at level high: by the tool's definition "caught". Read from the events, not
+  by the tool.
+- **rule_1:** neither Sysmon's network event nor the Security log's (its copy reads event 5156, with `DestPort` and
+  `NetworkPayload`) holds a payload, so it cannot match. Slide 14 says so.
+- **Noise: unmeasured.** The 11-15 recording covers 7 minutes (20:10:10 to 20:17:06). The broker's only events in it are
+  the attack's 6 (20:13:26 to 20:13:27), and the one program it starts is the attack's. The TeamCity recording holds no
+  event of the broker, and neither server ran in BASE-00. The new baseline, with the broker in use, is where its noise
+  would show.
+- `[DISCLOSE]` The user wrote rule_2 after both ActiveMQ recordings had been read with them: development, not the test.
+
+## 2026-11-28 — Correction to today's entries on the TeamCity rule; the deck's slide 26
+
+- **Correction.** "None for the Security log (file events have no copy there)" means the converter makes no
+  Security-log copy of a `file_event` rule. Windows' Security log can hold file-access events (4663) where
+  object-access auditing is set; the converter does not map `file_event` to them, so the rule reads Sysmon only.
+- **The deck** (local, not in git) gains slide 26: the user's TeamCity rule, read whole from its file at build time,
+  as slides 14 and 15 read the ActiveMQ rules (the user: "we are missing the slide of the rule I wrote for
+  jetbrains"). 47 slides; no result on it, as on 14 and 15.
+
+## 2026-11-28 — The user's rules' results on the talk's slides and run sheet (both local); TeamCity's own log matches the two alerts
+
+The user: "I want to add what my rules fire and demonstrate on the live demo."
+- **The deck** (local): slides 14, 15 and 26 now say what each rule fired on in Hayabusa on our recordings, from
+  today's runs above. rule_1: none. rule_2: one alert in each ActiveMQ recording (17660, 453331). The TeamCity rule:
+  two alerts (650413, 651274). The notes carry the limits: the user wrote each rule after the recordings were read
+  with them, the baseline had neither server running, and these are development checks, not the test.
+- **Checked for the notes** (ad hoc). On the October recording the broker starts at 22:45:15 UTC (17528). It starts
+  one program, the attack's `cmd.exe` at 23:35:03 (17660), about 50 minutes later. The TeamCity rule on the October
+  recording: 0 alerts (that recording holds no file events).
+- **TeamCity's own log** names two edits of `internal.properties`, at 16:29:56.653 and 16:30:25.395 VM local time
+  (UTC-8). Those are the two alerts' times to the millisecond, both "by user with id=1", with "External process is
+  launched" at 16:30:05 between them.
+- **The VM package's run sheet** (rebuilt, 59 files, every set loads) now quotes what the user's rules gave on our
+  recordings, as Hayabusa's summary prints it, and adds an on-screen command for the TeamCity rule (tried on the Mac
+  with the recording). For ActiveMQ it advises showing the summary only, because the alert line prints the attack's
+  whole command line (checked on the Mac).
+
+## 2026-11-28 — The talk deck: a title slide and an agenda in front (49 slides); two corrections, slides 35 and 40; the baseline re-checked
+
+The user: "The first slide I would like to add it and then an agenda. Also, make the two small fixes." I found both
+fixes while reviewing the deck at the user's question ("If you are a professor ... do you think the slides are
+good?"). The user decided against two other slides I suggested:
+- a slide on how rules are tested ("the professor already know what Hayabusa is");
+- a comparison slide (the user tests the rules live on the VM).
+
+- **The deck** (local). Two new slides in front:
+  - slide 1: the talk's title, with both CVEs, the presenter and "Lab meeting" (no date: the talk's date is not set);
+  - slide 2: an agenda in four parts (ActiveMQ, TeamCity, SigmaAssistant, live demo).
+
+  Every slide after them moved up by two, to 49 slides. The old title slide is now the ActiveMQ opener (slide 3),
+  without its date line.
+- **Correction, slide 35** (step 4's prompt; was 33). The excerpt showed the line "Path and query-string are distinct
+  fields" under instruction 3. In `RULE_GENERATION` it belongs to instruction 5 (FIELD VALIDITY), as the slide's card
+  said. The excerpt now quotes instruction 5's first line above it. Instruction 2b's quote is shorter, to make room.
+- **Correction, slide 40** (ActiveMQ step 3; was 38). "JavaScript: the bug is in Java" became "JavaScript: its own
+  reason is “Java-based deserialization”". That is the model's reason for T1059.007 in run 1's step-3 answer.
+  Checked today: the step-3 prompt as sent holds no "JavaScript", "T1059.007", "jjs" or "Nashorn". The notes add
+  that our lab's payload did run a script through jjs, but the model saw only the report.
+- **Checked:**
+  - the fit check passes;
+  - the old and new slide text differ only in these places;
+  - Keynote renders of slides 1–4, 35 and 40 look right.
+- **The VM run sheet** named slide 14 for rule_1; it now says slide 16. Package rebuilt: 59 files, every set loads.
+- **The baseline, re-checked** at the user's question ("We already have a baseline").
+  - `EVTX Examples/Baseline EVTX/` holds BASE-00 only: 2026-11-15, 18:47:37–19:07:56 UTC by its markers; its Sysmon
+    log runs 18:41:04–19:06:22 with 146,523 events.
+  - Neither server ran. No event names `java.exe` as program or parent. No command line names ActiveMQ, TeamCity or
+    Catalina. No file event names `internal.properties`.
+  - All three of the user's rules need a server's `java.exe`, so BASE-00 cannot show whether they fire on a server's
+    normal work. The slides' notes already say the baseline had neither server running.
+
+## 2026-11-28 — Sigma correlation rules, at the user's question (ad hoc): none in our SigmaHQ copy, none written by the model, and our rule checker raises on one instead of reporting it
+
+The user: "how important is this: https://sigmahq.io/docs/meta/correlations.html to be included in my sigma
+assistan[t]". I read SigmaHQ's page once. A correlation rule refers to base rules by name or id. There are eight
+types: event_count, value_count, temporal, temporal_ordered, value_sum, value_avg, value_median and value_percentile.
+The page calls the feature "still fairly new", and support differs by backend.
+
+Checked here:
+- **Our SigmaHQ copy** (`data/sigma`, 2026-02-16): 0 correlation rules among 3,829 rule files. Our copy of Hayabusa's
+  rule pack has none either.
+- **The model's output:** no rule with a `correlation:` block in the 124 result files in `eval/results/`, or in the
+  six app runs of 2026-11-24.
+- **Our checker** (`validate_rule_text`, backend/pipeline/stage_review.py):
+  - pySigma 0.11.23 parses correlation rules (`SigmaCorrelationRule`), but `validate_rule_text` assumes every rule
+    has a detection part.
+  - Both tests raise `AttributeError: 'SigmaCorrelationRule' object has no attribute 'detection'` at line 414:
+    SigmaHQ's own brute-force example (a base rule plus an event_count rule), and the correlation part alone.
+  - The review stage calls it without a `try`, so a run whose rules held a correlation block would stop instead of
+    flagging the rule. This has never happened in a run (see the line above). Candidate defect, not fixed.
+- **Recommended to the user:** keep correlations out of the measured system and name them as future work. The reasons:
+  - the reference set has nothing to score them against;
+  - the weak step is the single-event rules a correlation would be built from;
+  - our recording matcher reads one event at a time.
+
+## 2026-11-29 — Hayabusa 4.3.1 runs Sigma correlation rules (ad hoc); our measurement cannot score them
+
+The user proposed "none of our tools read these types of rules" as a reason to leave correlations for future work.
+Checked first:
+- **Hayabusa's own rule pack** (the one our Hayabusa 4.3.1 uses) ships three correlation rules: password guessing and
+  spraying on Security 4625/4648, as one event_count and two value_count rules.
+- **A test on the baseline** (BASE-00 Sysmon, 146,523 events). I wrote one neutral test rule per type in the scratchpad.
+  Each counts or links any process start (event 1) and any file write (event 11) on one computer:
+  - event_count: 20 or more starts in 1 minute;
+  - value_count: 10 or more programs in 5 minutes;
+  - temporal: a start and a write within 10 s;
+  - temporal_ordered: a start, then a write, within 10 s.
+
+  Hayabusa needed an `author` and a `date` on every rule. With them it loaded all four rules, as "Correlation rules:
+  4", and fired on each: event_count 8, value_count 4, temporal 51, temporal_ordered 39 alerts. Every one of those
+  alerts carries no single record number.
+- **So the user's sentence is wrong for Hayabusa. What does hold:**
+  - our measurement judges an alert by the one event it points to ("caught", "matched at the entry"), and sets alerts
+    without one aside;
+  - our rule checker raises on a correlation rule (entry of 2026-11-28);
+  - the SigmaHQ copy we score against holds no correlation rule.
+
+  Told the user.
+
+## 2026-11-29 — No new attack recordings for now: the user's Metasploit Pro licence has expired; the rules' results stay development, and the demo as the VM run sheet has it cannot run
+
+The user: "Bad news, the metasploit pro license expired so I can[’t] recreate the attacks on my VM".
+
+What this undoes:
+- **The new recordings** of the entry of 2026-11-23 will not come for now. The entries of 2026-11-28 counted on them to
+  test the user's rules on recordings the user had not read ("The new recordings do, and the comparison plan must say
+  so"). Without them, every result of the user's rules is on a recording read while the rules were written:
+  development `[DEMO]`, not a test. For SigmaAssistant's rules nothing changes: the entry of 2026-11-23 already kept
+  the new recordings as development, since both attacks and both reports had been seen.
+- **The live demo as the VM run sheet has it** cannot run. The sheet notes a start time right before each attack, then
+  runs Hayabusa on the VM's live logs from that time; with no attack there is nothing of it to find. Whether the demo
+  reads the saved recordings instead is the user's call. Nothing changed yet.
+- **The comparison plan** is still not written. It now has only the recordings we have.
+
+What stays:
+- Every recorded event in the slides comes from a saved recording: ActiveMQ of 2026-10-23 and 2026-11-15, TeamCity of
+  2026-11-15, BASE-00. None was waiting on a new recording.
+- A baseline with both servers in normal use needs no attack, so it is still possible. It is the only new recording
+  that would add a measurement: the rules' noise on the servers' own work, which no recording shows today (BASE-00 has
+  no `java.exe`, entry of 2026-11-28).
+
+## 2026-11-29 — Plan, fixed before any run: every rule set of the talk package in Hayabusa on the Mac, on every recording, for a demo without the VM (the user: "yes, on the mac. Don't correct slide 2, this is just in case my professor need it")
+
+The meeting moved to next Monday and the licence may be solved by then, so the VM run sheet stays as it is and
+slide 2 is not changed (user). This is the fallback: Hayabusa on the Mac reads the saved recordings. `[DEMO]`,
+development, descriptive: not the comparison and not a test (entry above).
+
+- **Program:** Hayabusa 4.3.1 for Mac, the copy `eval/validate_hayabusa.py` uses. The VM sheet's command without
+  `-l` and `--timeline-start`: `dfir-timeline -d <recording folder> -r <set> -c <the package's config> -w -p verbose
+  -t jsonl -C -U -K -o <file>`, with `-f` for the October file.
+- **Rule sets:** the nine of the package built 2026-11-28 21:49 (`EVTX Examples/hayabusa-talk/talk-rules/`), as they
+  are:
+  - ActiveMQ: the user's two, SigmaAssistant's runs 1 to 3 of 2026-11-24 (three each), the experts' rule.
+  - TeamCity: the user's one, SigmaAssistant's runs 1 to 3.
+  - By the package's MANIFEST, four TeamCity rules read a web server log and were not converted, and run 3's rule_2
+    could not be read. They are in no set. Hayabusa's own pack is not run.
+- **Recordings:**
+  - ActiveMQ of 2026-10-23 (`recordings/activemq-cve-2023-46604-sysmon.evtx`, Sysmon only);
+  - ActiveMQ of 2026-11-15 (`ActiveMQ Attack/`, five logs);
+  - TeamCity of 2026-11-15 (`TeamCity Attack (Case 6)/`, three logs);
+  - BASE-00 (`Baseline EVTX/`, five logs).
+
+  Every set on every recording: 36 runs, one at a time.
+- **Kept per run:** Hayabusa's output file and screen output, and the run's time. Per alert: the rule, level,
+  channel, event ID, record number and time.
+- **Read per alert,** against the attack events the tool wrote down at the time (committed outputs):
+  - Sources: 10-23 from `attack-on-recording-activemq-check-2026-11-12.jsonl`; 11-15 ActiveMQ from R14.4's
+    `r14-activemq-rec2-main-1114-gens-2026-11-15.jsonl`; TeamCity from `r14-teamcity-attack-events-2026-11-15.jsonl`.
+  - Sysmon alerts, by record number, fall in one of five groups:
+    - a counted attack event ("caught" at medium or higher, R12.5's definition);
+    - the attack's `conhost.exe`;
+    - the server's own events (shown apart, never "caught");
+    - the server's start;
+    - any other event.
+  - Alerts from Windows' own logs carry that log's numbers. They are read by time and program against the attack's
+    Sysmon events.
+  - On BASE-00 every alert is on ordinary activity. BASE-00 has no server, so it says nothing about the servers' own
+    work.
+- **Expected for the user's rules** (entries of 2026-11-28): ActiveMQ rule_2 once on each ActiveMQ recording (17660,
+  453331); rule_1 never; the TeamCity rule twice on TeamCity (650413, 651274); nothing elsewhere. Any difference is
+  reported as it is.
+- **Not done:** no rule changed, nothing generated, no Spark, no score for the thesis.
+- **Where:**
+  - Results in `EVTX Examples/results/hayabusa-mac-2026-11-29/`, local only: they hold the VM's names and the
+    attack's command lines.
+  - The sheet in `EVTX Examples/hayabusa-talk/RUN_ON_MAC.txt`.
+
+## 2026-11-29 — The fallback demo on the Mac, run as planned `[DEMO]`: the user's three rules as logged; SigmaAssistant's ActiveMQ rules fire only on the broker's own connections; two of its TeamCity rules match any `cmd.exe`, so they also fire on normal use; the experts' rule catches both attacks and fires on TeamCity's routine work
+
+Run as the entry above fixed it: 36 runs, all with exit code 0, none longer than 1.1 s. Hayabusa loaded every
+file of every set; on the October file (Sysmon only) it enabled only the Sysmon copies. Each alert was read against
+the attack events written down at the time. Results are local, in `EVTX Examples/results/hayabusa-mac-2026-11-29/`
+(`runs.jsonl`, `alerts-read.jsonl`, `summaries-read.json`). The scripts are in the scratchpad, not in the repository.
+
+| set | ActiveMQ 10-23 | ActiveMQ 11-15 | TeamCity | BASE-00 |
+|---|---|---|---|---|
+| ActiveMQ: the user's | 1 | 1 | 0 | 0 |
+| ActiveMQ: SigmaAssistant run 1 | 0 | 4 | 30 | 0 |
+| ActiveMQ: SigmaAssistant run 2 | 0 | 4 | 0 | 0 |
+| ActiveMQ: SigmaAssistant run 3 | 0 | 4 | 0 | 0 |
+| ActiveMQ: the experts' rule | 1 | 2 | 116 | 0 |
+| TeamCity: the user's | 0 | 0 | 2 | 0 |
+| TeamCity: SigmaAssistant run 1 | 88 | 6 | 131 | 18 |
+| TeamCity: SigmaAssistant run 2 | 88 | 6 | 133 | 18 |
+| TeamCity: SigmaAssistant run 3 | 0 | 0 | 2 | 0 |
+
+What each set fired on:
+- **The user's rules: as logged on 2026-11-28, no difference.**
+  - ActiveMQ rule_2 fires on the attack's first `cmd.exe` in each ActiveMQ recording (17660; 453331). That is a
+    counted attack event at level high: "caught". rule_1 fires nowhere.
+  - The TeamCity rule fires on the two writes to `internal.properties` (650413, 651274). These are the server's own
+    events, inside the window.
+- **SigmaAssistant's ActiveMQ runs 1 to 3:**
+  - On the 11-15 recording, only each run's rule_1 (port 61616) fires, 4 times. Two alerts are the broker's own
+    connections in Sysmon (453963, 453968): the server's own events, never "caught". The other two are Security 5156
+    events of `java.exe`, within a second of them. No rule of the three runs fires on a counted attack event.
+  - On the October recording (no network or file events) nothing fires.
+  - On TeamCity, run 1's rule_3 (any `.log` file written by `java.exe`) fires 30 times. These are TeamCity's
+    `java.exe` writing its own logs, outside the window.
+- **SigmaAssistant's TeamCity runs:**
+  - Run 1's rule_2 and run 2's rule_3 are each `Image|endswith: '\cmd.exe'` and nothing else.
+    - On TeamCity they fire 131 times each. Six alerts are the attack: its three `cmd.exe` (650505, 650549, 650954;
+      "caught") and their three Security 4688 events. The other 125 are `cmd.exe` starts outside the window. Of the
+      62 in Sysmon, 56 were started by TeamCity's `java.exe`.
+    - They also fire on BASE-00: 9 processes, each in Sysmon and in Security, 18 alerts.
+    - On the October recording: the attack's three `cmd.exe`, plus 85 others from the VM's log back to 2025-12-15.
+    - On the 11-15 ActiveMQ recording: the attack's three `cmd.exe`, in both logs, 6 alerts.
+  - Run 2's rule_4 and run 3's rule_3 (`internal.properties`) fire on the same two writes as the user's rule, and
+    nowhere else.
+- **The experts' rule** catches both ActiveMQ attacks (17660; 453331, plus its Security 4688) and the TeamCity
+  attack's first `cmd.exe` (650505, plus its Security 4688).
+  - On TeamCity it also fires 114 times outside the window, 57 in each log: shells started by TeamCity's `java.exe`.
+  - They come at about 11 every 10 minutes: of the 57 in Sysmon, 35 before the attack and 22 after it.
+  - Among them are TeamCity's routine commands: a disk-space listing of its data folder (22), `docker --version`,
+    `docker info` and `podman info` (10 each), two clean-ups of the build agent's temporary folder, and one agent
+    upgrade.
+- **BASE-00:** only the two any-`cmd.exe` rules fire, on a desktop app installing and updating itself.
+
+What this shows, and what it does not:
+- Development `[DEMO]`, descriptive. Every recording was read while these rules were written, or before. This is
+  not the comparison and not a test.
+- The TeamCity recording holds about an hour of the server's own work before the attack and about 20 minutes after
+  it. So it shows some of the noise on a server's work, which BASE-00 cannot: the user's rule and SigmaAssistant's
+  `internal.properties` rules stay quiet there; the generic rules do not. One recording of one hour is not a
+  false-positive rate.
+- Alerts in the Security log are matched to Sysmon events by time and program, not by a shared number.
+
+**The sheet:** `EVTX Examples/hayabusa-talk/RUN_ON_MAC.txt` (local).
+- Its 12 command lines were then run verbatim in `zsh`, with results in `EVTX Examples/results/hayabusa-mac-demo/`.
+  Every count is as the sheet says, the on-screen command shows the two alert lines, and the loop prints the nine
+  totals.
+- The VM sheet and slide 2 are unchanged.
+
+## 2026-12-02 — After the professor's meeting (relayed by the user), ad hoc `[DEMO]`: Sysmon cannot see ActiveMQ's message; which log sources could; SigmaAssistant's two broker-log rules aim at the one line its report quotes, on a log that cannot show it, with text that does not match it
+
+The user, after the meeting: the professor "was concerned about the sysmon logs" and asked whether another log source
+could read the network payload (ActiveMQ). The user's view: "the sigma assistant is creating not bad rules, but they
+don't have the proper log source to fire." The professor also wants the attacks recreated with the free Metasploit;
+the user does that. The user asked me to try correlation rules on the TeamCity attack (next entry).
+
+Checked, ad hoc, nothing measured:
+- **What SigmaAssistant read.** The report all three ActiveMQ app runs read (Rapid7's analysis, runs of 2026-11-24)
+  says ActiveMQ does not log every request. It quotes the one warning line the public PoC left in the broker's own log
+  (`data\activemq.log`) after a successful attack: the broker reports that the attacker's connection failed with
+  Windows' socket error "An established connection was aborted by the software in your host machine". Rapid7's
+  post of 2023-11-01 shows the same kind of line. Neither says whether it also appears when an ordinary connection
+  drops.
+- **Runs 2 and 3 each wrote a rule for that line (rule_3).** Both are `file_event` (Sysmon event 11) rules with
+  `Image|endswith: '\activemq.exe'` and `TargetFilename|endswith: '\activemq.log'`, plus text:
+  - run 2: `Details|contains: 'connection failure'`;
+  - run 3: `TargetFilename|contains: 'connection was aborted by software'` and `EventData|contains:
+    'ExceptionResponse'`.
+- **Why they cannot fire on any log source as written:**
+  - Sysmon's file event records which program wrote which file, not what it wrote.
+  - The broker runs as `java.exe`; there is no `activemq.exe` on the server.
+  - Neither text is in the quoted line: 'connection failure' is not there, and 'aborted by software' lacks the
+    report's 'the'.
+  - With the broker's own log as the source, the idea would fit. The rules as written would still miss.
+- **So the user's sentence holds for the idea, not for these rules.** The evidence the model picked is real and sits
+  in another log, but the rule text loses it on the way (log, program and text). This is the 2026-11-11 funnel's
+  finding again: the analysis understands; the rule writing is the problem.
+- **Log sources that show more, and whether Sigma has them** (our SigmaHQ copy, 2026-02-16):
+  - an application's own log: `category: application`, 64 rules, 5 of them for Java applications, none for ActiveMQ;
+  - web proxy (55 rules) and web server (82);
+  - Zeek's network logs: `product: zeek`, 24 rules.
+  - The message itself (ActiveMQ's binary protocol on port 61616) is read only by packet-inspecting IDS signatures,
+    outside Sigma. Snort's rule documentation lists one for the ExceptionResponse command carrying a Java class name;
+    IPS vendors list their own (SonicWall, Juniper, Trend Micro).
+  - None of these sources is in our recordings, and Hayabusa reads Windows event logs only.
+- **No broker log from our lab was saved.** `EVTX Examples/results/2026-10-23/activemq.log` is Zircolite's own run
+  log from that day, not the broker's.
+
+## 2026-12-02 — Plan, fixed before any run: Sigma correlation rules on the TeamCity recording, as a test (the user: "look more into correlation rules and for example try them for the jetbreans attack, it could work for that")
+
+Why: the runs of 2026-11-29 show two signals on the TeamCity recording.
+- The settings-file write: the user's rule fires twice, both inside the attack's window, on the server's own events.
+- A shell started by Java: the experts' rule fires 116 times, and 114 of those are TeamCity's routine shells.
+
+A correlation fires only when both happen on one computer within a time span.
+
+**Who wrote what.** The correlation part is mine, as a test. It is neither the user's rule nor SigmaAssistant's.
+- Base A is the user's TeamCity rule, unchanged (sha256 4743168c…). Its empty id is replaced by a fixed test id in the
+  copy only, as the talk package did.
+- Base B is SigmaHQ's "Shell Process Spawned by Java.EXE" (dff1e1cc…, our copy of 2026-02-16), unchanged.
+
+**The six sets.** One file per set: the correlation first, then A, then B. Every part has an author and a date. Each
+uses `group-by: Computer` and level high.
+- temporal (A and B, in any order), with timespans 10 s, 1 m and 5 m;
+- temporal_ordered (A, then B), with the same three.
+
+10 s is SigmaHQ's own example for an exploit chain; 1 m and 5 m are wider.
+
+**Checks first.** A alone and B alone, converted the same way. Expected: 2 and 116 on TeamCity, as on 2026-11-29. If
+either differs, stop and find why before reading any correlation alert.
+
+**Runs.**
+- Conversion: our converter (7999fa1), one file per run (`eval/validate_hayabusa.convert_rules`).
+- Hayabusa 4.3.1 for Mac, with the run sheet's flags: `dfir-timeline -d/-f … -r <set> -c talk-rules/config -w -p
+  verbose -t jsonl -C -U -K -o`.
+- Recordings:
+  - TeamCity;
+  - ActiveMQ 11-15;
+  - ActiveMQ 10-23, which holds Sysmon process events only, so A cannot fire there;
+  - BASE-00.
+- 8 sets × 4 recordings = 32 runs.
+
+**How alerts are read.** A correlation alert has no single record number, so our measuring tool cannot score it
+(2026-11-29). Each alert is read by its time instead.
+- "At the attack": it falls inside the attack's window (00:29:48–00:30:25 UTC), widened by the rule's timespan on both
+  sides.
+- "Elsewhere": every other alert.
+- Kept per alert: rule, level, time, channel, and the counts Hayabusa gives.
+
+**Expected, from what is already known.**
+- A fires only on TeamCity, at 00:29:56 and 00:30:25. The attack's shell is at 00:30:05.
+- So no rule that needs A can fire anywhere but around the attack: 0 elsewhere for all six.
+- The 10 s rules depend on the 9-second gap between the first write and the shell. The ordered 10 s rule can pair
+  only the first write.
+- Wider spans may also pair the writes with TeamCity's routine shells (about one a minute). Those alerts would still
+  fall around the attack.
+
+**What it cannot show.**
+- The case a correlation is for: an admin who changes an internal setting on purpose writes the same file, and no
+  recording has one.
+- It is development: the rules were written after reading this recording. It is one recording, not a rate.
+
+**Where.** Rules go in `EVTX Examples/hayabusa-talk/correlation-test/` (local). Results go in `EVTX
+Examples/results/correlation-test-2026-12-02/` (local, because they name the VM).
+
+## 2026-12-02 — Correction to the plan above, before any run: the correlation sets run with their Sysmon copies only; the converter's Security-log copy of each correlation lost base A
+
+Found while checking the converted files, before any run:
+- For each correlation file, the converter (7999fa1) wrote two copies.
+  - The Sysmon copy holds the correlation plus both bases, as written.
+  - The Security-log copy holds the correlation plus base B only. Base A (a file write) has no Security-log
+    equivalent, so the converter left it out without a message. The correlation now lists B's copy alone.
+- That Security-log copy is no longer the rule the plan describes. It would link any Java-started shell with nothing
+  else.
+- So the six correlation sets run with their Sysmon copies only. The checks run as planned: A has a Sysmon copy only,
+  and B has both copies, as on 2026-11-29.
+- One extra run, added here before any run and outside the six: the Security-log copy of the ordered 10 s set, on
+  the TeamCity recording only. It shows what Hayabusa does with the converter's copy.
+- `convert_rules` reads one YAML document per file, so it cannot take a file with several. The correlation files go
+  through the same converter command, run directly, as in the test of 2026-11-28.
+
+## 2026-12-02 — The correlation test, run as planned with the correction above `[DEMO]`: each of the six correlations fires once on the TeamCity recording, at the attack, and nowhere else; the checks match 2026-11-29
+
+Runs: 32, plus the one extra. All ended with exit code 0. Hayabusa loaded every rule: each correlation set as one
+correlation plus two rules it refers to. Results are local, in `EVTX Examples/results/correlation-test-2026-12-02/`
+(`runs.jsonl` and one folder per recording). The scripts are in the scratchpad, not in the repository.
+
+| set | TeamCity | ActiveMQ 11-15 | ActiveMQ 10-23 | BASE-00 |
+|---|---|---|---|---|
+| check: A alone (the user's rule) | 2 | 0 | 0 | 0 |
+| check: B alone (the experts' rule) | 116 | 2 | 1 | 0 |
+| each of the six correlations | 1 | 0 | 0 | 0 |
+
+- **The checks are as on 2026-11-29**, so the conversion did not change either base.
+- **The six alerts.**
+  - Each is stamped 2026-11-16 00:29:56.653 UTC, the time of the first settings write. Each carries that event's log
+    and number (Sysmon, 11).
+  - None has a record number or a list of the events it joined.
+  - Hayabusa's `Count` is 1 for the two 10 s rules and 2 for the four 1 m and 5 m rules. Hayabusa does not say what it
+    counts; the wider spans hold both writes.
+- **By the plan's reading:** all six alerts fall inside the attack's window itself, so all six are "at the attack".
+  None is "elsewhere".
+- **The extra run.** Hayabusa loaded the converter's Security-log copy of the ordered 10 s set: one correlation that
+  now refers to one rule. It fired 0 times on TeamCity.
+
+What this shows, and what it does not:
+- **On this recording**, linking the settings write with a Java-started shell keeps the one moment of the attack.
+  It drops the 114 routine shells that the experts' rule fires on alone.
+- **No gain over the user's rule can be shown here.** The user's rule alone was already at 2, both at the attack.
+  Showing a gain needs a recording in which an admin changes an internal setting on purpose.
+- **The span made no difference here**, from 10 s to 5 min. TeamCity starts a routine shell about once a minute, so a
+  wide span could join an admin's change to a routine shell. A 10 s span relies on the program starting within 10 s;
+  the attack tool took 9 s.
+- **The alert does not show that it joined the attack's shell.** Our scoring would need the by-time reading of the
+  plan to count it.
+- **Tooling:**
+  - `convert_rules` reads one YAML document per file.
+  - The converter leaves out, without a message, a base rule with no Security-log copy. It keeps a correlation over
+    what remains, and Hayabusa loads it.
+- **Limits:** development. The correlation part is my test, written after reading this recording. It is one
+  recording, not a rate.
+
+## 2026-12-11 — Plan, fixed before any run: the correlation test of 2026-12-02 in Zircolite, to see what it reports for each correlation alert; Sysmon logs only
+
+The user: "I want to continue investigating about expanding the log source ... Also, make a deeper research into the
+correlation rules."
+
+**Why.** Hayabusa's correlation alerts carry no record number and no list of the events they join, so our scoring
+cannot count them (2026-12-02). Our local Zircolite has commit c32f2ef (2026-10-19), Python 3.14.6, SQLite 3.53.3,
+pySigma 2.0.1 and pySigma's SQLite backend 2.1.1. Its documentation says:
+- every correlation alert carries the events behind it (`event_ids`, `evidence`);
+- each window looks back over `[t − timespan, t]` from each event's time, and every moment that qualifies is its own
+  alert;
+- it runs all eight correlation types from Sigma YAML, without our converter;
+- it also reads JSON, CSV, XML and Auditd logs, which matters for the log-source question.
+
+**Rules.** The same Sigma files as 2026-12-02, unchanged (`EVTX Examples/hayabusa-talk/correlation-test/sigma/`).
+Zircolite reads them natively with the pipelines `sysmon` and `windows-logsources`, as in our October commands.
+
+**Runs.** Each recording gets eight runs: check-A alone, check-B alone, and each of the six correlation files on its
+own (each file holds its own copies of A and B). The recordings are the Sysmon log only of TeamCity, ActiveMQ 11-15,
+ActiveMQ 10-23 and BASE-00. 32 runs, with `--limit -1`.
+
+**How alerts are read.** From each correlation alert's evidence, only these are kept: record number, event ID, time,
+the program's file name and the written file's name. Command lines and host names are not printed.
+- An alert "joins the attack" when its evidence holds a settings write (650413 or 651274) and the attack's first
+  `cmd.exe` (650505).
+- An alert "joins the clean-up only" when its evidence holds the second write (651274) with another shell.
+- Any other alert is "elsewhere".
+
+**Expected.**
+- Checks, Sysmon only:
+  - A: 2 on TeamCity (650413, 651274) and 0 on the other recordings.
+  - B: 58 on TeamCity (650505 plus 57 routine), 1 on ActiveMQ 11-15 (453331), 1 on ActiveMQ 10-23 (17660), 0 on
+    BASE-00.
+- Correlations:
+  - only on TeamCity;
+  - the 10 s rules: one alert, joining the first write and 650505;
+  - wider spans: possibly more alerts, since each qualifying moment is its own alert. Some may join the clean-up write
+    with TeamCity's routine shells.
+
+**What it cannot show.** The same limits as 2026-12-02: no legitimate settings change is recorded; this is
+development; one recording.
+
+**Where.** Results go in `EVTX Examples/results/correlation-zircolite-2026-12-11/` (local, because the evidence holds
+the VM's name and the attack's command lines).
+
+## 2026-12-11 — The correlation test in Zircolite, run as planned `[DEMO]`: every alert lists the events it joined; the 10 s rules join exactly the first settings write and the attack's first `cmd.exe`; with 5 minutes and any order, TeamCity's routine shells alone complete the rule
+
+32 runs, all with exit code 0, each 0 to 4 s. Results are local, in
+`EVTX Examples/results/correlation-zircolite-2026-12-11/` (per recording: the output, the log and the console). The
+reading is in `alerts-read.json`; the scripts are in the scratchpad.
+
+**Checks, Sysmon only, as expected.**
+
+| check | TeamCity | ActiveMQ 11-15 | ActiveMQ 10-23 | BASE-00 |
+|---|---|---|---|---|
+| A (settings write) | 2 (650413, 651274) | 0 | 0 | 0 |
+| B (Java-started shell) | 58 | 1 (453331) | 1 (17660) | 0 |
+
+**Correlations.** None fires outside TeamCity. On TeamCity:
+
+| rule | alerts | events behind them | what the alerts join |
+|---|---|---|---|
+| any order, 10 s | 1 | 2 | 650413 (the first write) and 650505 (the attack's first `cmd.exe`) |
+| write first, 10 s | 1 | 2 | the same two |
+| any order, 1 m | 3 | 4 | all three hold the same two; the third also holds a routine shell (651320) |
+| write first, 1 m | 3 | 2 | the same two each time (00:30:05, 00:30:25, 00:30:53) |
+| any order, 5 m | 9 | 14 | see below |
+| write first, 5 m | 8 | 2 | the same two; new alerts keep coming until 00:34:53 as routine shells arrive |
+
+- **Each alert lists the events it joined.** Our scoring can therefore read a correlation alert by its events, as the
+  plan required. Hayabusa cannot do this (2026-12-02).
+- **Any order, 5 m: TeamCity's own work completes the rule.** The first alert comes at 00:29:56, the moment of the
+  first write. Its window (00:24:56–00:29:56) holds the write and five routine shells (648793, 649058, 649104,
+  649150, 650006), and no attack program. This rule would fire on any change of that setting on this server,
+  attack or not.
+- **The same rules give different counts in the two tools.**
+  - Hayabusa gives 1 alert per rule, stamped at the first write, with no events.
+  - Zircolite gives 1 to 9 alerts, stamped at the event that completes the rule, with every event listed.
+  - Its window looks back from each event, and each moment that qualifies is a new alert.
+- **Limits.** Development: the correlation part is my test, written after reading this recording. It is one
+  recording, and it holds no legitimate settings change.
+
+## 2026-12-12 — Zeek rules and the field translation, ad hoc (the user: "how would a sigma rule ... look like if it is going to be for zeek"): SigmaAssistant's menu offers Zeek's web log with two field names that Zeek's log does not use
+
+Checked, ad hoc, nothing measured:
+- **Sigma's official taxonomy** (v2.1.0, 2025-08-02) lists field names for web server logs (`cs-uri-query`,
+  `cs-method`, `cs-user-agent` ...) and proxy logs (`c-uri`, `c-useragent` ...). It lists Zeek's log types but gives no
+  Zeek field names.
+- **SigmaHQ's three Zeek web rules mix names.** Two use the proxy style (`c-uri`, `c-useragent`); one uses Zeek's own
+  (`uri`, `user_agent`, `method`, `host`). Zeek's documentation of its web log (`http.log`) names `method`, `uri`,
+  `host`, `user_agent`, `status_code`, `id.orig_h` and `id.resp_h`.
+- **SigmaAssistant's menu** (`backend/pipeline/sigma_logsource_table.json`, built from SigmaHQ) offers `zeek/http` with
+  the fields `resp_mime_types`, `c-uri`, `c-useragent`, `host` and `id.resp_h`. A rule written from it would look for
+  `c-uri` and `c-useragent`, which Zeek's web log does not have. Without a translation it would never match.
+- **Not seen in practice.** In the latest main run (`eval/results/c64_A-main.jsonl`, 2026-11-14, 86 cases, 435
+  rules), no rule uses Zeek: 416 use a Windows source, 16 web server, 2 proxy, 1 other.
+- **The translation.** In Sigma's tools, a "pipeline" file maps field names and log sources. Zircolite 4.6.0 ships
+  `sysmon`, `windows-logsources` and `windows-audit`. No ready-made Zeek pipeline was found: the PyPI names
+  pySigma-pipeline-zeek, -corelight and -proxy do not exist, and a search found none.
+
+Nothing changed. If Zeek enters the thesis, two things are needed: a small Zeek pipeline (both name styles to Zeek's
+own), and the menu's field names for `zeek/http` checked.
+
+## 2026-12-12 — Zeek installed on the Mac (the user: "Yes, install it") and checked on a made-up capture: a web-server rule matches Zeek's log only through a translation table, and Zircolite needs a setting to keep Zeek's field names
+
+**Installed.** Zeek 9.0.2 with Homebrew, plus 22 new helper packages (Node and Python 3.15 among them). Homebrew also
+updated six shared libraries: ca-certificates, readline, sqlite, lz4, xz and zstd.
+- Zircolite's Python now uses SQLite 3.55.0. The correlation runs of 2026-12-11 used 3.53.3.
+- Python 3.14.6 and the project's own Python did not change. Zircolite still runs.
+
+**The test capture** (synthetic, ad hoc, no measurement): 22 packets I wrote, using addresses reserved for
+documentation. It holds one browser and one web server on port 8111, and four requests: a page, `tool.exe`,
+`tool.exe?version=2`, and a form post. Files are in `EVTX Examples/zeek-test/` (local).
+- Zeek read it with `zeek -C -r test.pcap LogAscii::use_json=T LogAscii::json_timestamps=JSON::TS_ISO8601`.
+- It recognised web traffic on port 8111 from its content, and wrote one line per request.
+- `uri` holds the whole address, including the part after `?`.
+
+**The translation.** `eval/zeek_fields.yml` is new: a small pySigma pipeline file that turns the web-server and proxy
+names into Zeek's. It covers the names SigmaAssistant's menu lists for `zeek/http`.
+- Zircolite's `-p` takes installed pipelines only. So the rules were first converted with pySigma's SQLite backend
+  (2.1.1, in Zircolite's environment), then given to Zircolite.
+- **Found:** without a mapping, Zircolite drops every character that is not a letter or digit from field names, so
+  `user_agent` became `useragent`. A rule on `user_agent` then found nothing, and no message said so. Its config file
+  can map names; with Zeek's names mapped to themselves, they are kept.
+
+**Result** (rules looking for `.exe`, plus one for `.dll` as a control):
+
+| rule written with | without the translation | with it |
+|---|---|---|
+| web-server names (`cs-uri-query`, `cs-method`) | 0 | 2 |
+| proxy names (`c-uri`, `c-useragent`), as in SigmaAssistant's menu | 0 | 2 |
+| Zeek's own names (`uri`) | 2 | 2 |
+| control, `.dll` | 0 | 0 |
+
+**Open.** The conversion, the config and the run were done by hand in the scratchpad. If Zeek is used on the new
+recordings, they become a small committed tool, tests first.
+
+## 2026-12-12 — Decided (the user): existing software only, no tool of our own, for the network logs; Zircolite as the main rule runner
+
+The user: "I don't want to build our own things, I think is better for the defence if we already use a software that is
+out there. Easier to defend. So lets use zircolite." This replaces the "small committed tool" left open in the entry
+above.
+
+The chain for a new recording, all existing software:
+- **Wireshark** on the VM records the network traffic during the attack and saves it as pcapng. Zeek 9.0.2 reads
+  that format (checked today on the test capture, converted to pcapng).
+- **Zeek** on the Mac turns the capture into logs.
+- **sigma-cli**, SigmaHQ's own converter, converts the rules with the translation table (`eval/zeek_fields.yml`) and
+  pySigma's SQLite backend. Not installed yet; awaiting the user's OK.
+- **Zircolite** runs the rules, with a config that keeps Zeek's field names.
+- Ours are two configuration files only: the table and the list of names for Zircolite.
+
+Windows logs go to Zircolite directly, without Zeek. Hayabusa stays for the live demo: it reads the logs of a running
+Windows machine (`-l`), while Zircolite works on saved files.
+
+Open, to propose separately: the results so far came from Hayabusa and our own matcher. With Zircolite as the main tool
+they would need re-running, and our measuring tool would only count which of Zircolite's matches are the attack's.
+
+## 2026-12-12 — sigma-cli installed (the user: "yes, install it"); the Zeek chain runs on existing software end to end
+
+- **Installed:** sigma-cli 4.1.2, SigmaHQ's converter, in its own folder `../sigma-cli` (its own Python environment,
+  35 MB), with pySigma 2.4.0 and the SQLite backend 2.1.1.
+- **Checked on the made-up capture of today:**
+  - `sigma convert -t sqlite -f zircolite -p eval/zeek_fields.yml` gave the same queries as the earlier script.
+  - Zircolite ran them on Zeek's log with a 12-line settings file, `eval/zircolite_zeek.yaml` (`-c`). It takes its
+    defaults for everything else. The three `.exe` rules found 2 requests each, and the `.dll` control none.
+- **The chain, with nothing of ours but two settings files:** Wireshark, Zeek, sigma-cli, Zircolite.
+- **The user is making the new recordings.** A checklist for them, about recording only, is in `EVTX Examples/
+  RECORDING_CHECKLIST_2026-12.md` (local). It adds a network capture, the applications' own logs, and a baseline in
+  which an admin changes one TeamCity internal setting on purpose.
+- When they arrive: read each one first, and fix the comparison plan in this log before any rule runs.
+
+## 2026-12-12 (evening) — R14.6: the user's new ActiveMQ recording, read before any rule runs (the user: "The new logs and the pcap file is in the folder of EVTX Examples"); the cause of the Sysmon clock offset found; the plan for the rules fixed here
+
+**The recording** (`EVTX Examples/ActiveMQ Dec 12/`, made by the user with the free Metasploit Framework; local, not in
+git). The extracted files are identical to those in the zip (11 of 11, by checksum).
+
+| file | holds | written (UTC, 12 December) |
+|---|---|---|
+| Sysmon | 906,547 events, no gap in the record numbers | 18:30:35 to 23:45:46 |
+| Security | 71,285 events | (from 15 November) to 23:45:48 |
+| PowerShell operational | 1,075 events | (from 15 November) to 23:46:06 |
+| System | 302 events | (from 15 November) to 23:31:44 |
+| network recording (pcapng) | 161 packets, none lost, none cut | 23:42:30 to 23:42:49 |
+| ActiveMQ's own log | 154 lines | 23 October, 29 November and 12 December |
+
+- The user's notes give start 23:10:42 and end 23:45:48. "Windows PowerShell" and the Sysmon settings file did not come.
+- With the log's size raised to 1 GB, Sysmon holds 5 h 15 min. In November about 250 MB held 25 to 75 minutes.
+- ActiveMQ's log is saved for the first time. It also covers the recording of 2026-10-23.
+
+**The attack, from the recording alone.** Four rounds. In each, the server's `java.exe` starts `cmd.exe`, which runs
+`certutil.exe` to download a program, and then starts that program.
+
+| round | first connection to port 61616 | `cmd.exe` starts | the downloaded program |
+|---|---|---|---|
+| 1 | 23:11:58 | 23:12:07 | never written to its folder, never started; the logs read do not say why |
+| 2 | 23:21:18 | 23:21:38 | runs 23:21:39 to 23:31:57 |
+| 3 | 23:36:13 | 23:36:19 | runs 23:36:19 to 23:42:39 |
+| 4 | 23:42:44 | 23:42:44 | runs 23:42:44 to 23:45:17 |
+
+- The server was started at 23:09:19, stopped at 23:17:49 and started again at 23:18:12.
+- **By the definition of 2026-11-12** (entry process `java.exe` with `activemq` in its command line; starts at records
+  2496995 and 2529692): 15 processes, 757 events, 100 of them `conhost.exe`'s, **657 counted**. By round: 163, 174, 162
+  and 158. By kind: process start 11, network 11, process end 11, image load 503, process access 7, file 10, registry
+  103 (kind 12: 46; kind 13: 57), name lookup 1.
+- **The server's own events: 198.** 27 are inside the rounds (7, 7, 7, 6): 19 network connections, 4 process accesses,
+  4 registry. The other 171 are its two starts and its stop.
+
+**`[DISCLOSE]` What differs from November's recordings.**
+1. **The attacker's program chain.** November's was `cmd.exe`, `jjs.exe`, `cmd.exe`. This one is `cmd.exe`,
+   `certutil.exe`, a downloaded program. Every rule run below was written before this chain was seen.
+2. **The attack tool ran on the same VM.** In November it ran on another machine. So the Sysmon log also holds the
+   attacker's side: 18 processes of the tool's console with 889 events. A defender's log would not hold them. A rule's
+   matches on them are listed apart, never as caught and never as false alarms.
+3. **The four rounds are repeats** of one tool with one setting, minutes apart, so they are not four independent attacks.
+4. **The network recording covers round 4 only,** and it kept three ports only (61616, 8080, 4444). It holds nothing but
+   the attack, so it cannot show false alarms.
+
+**What the network recording shows, read with Zeek 9.0.2** (8 connections, 4 web requests; `EVTX Examples/ActiveMQ Dec
+12/zeek/`):
+- **The server itself downloads an XML file, twice:** two requests with a Java user agent, answered with a file of type
+  `application/xml` (668 bytes).
+- **`certutil` downloads a Windows program, twice:** user agents `Microsoft-CryptoAPI/10.0` and `CertUtil URL Agent`,
+  file type `application/x-dosexec` (7,680 bytes).
+- Both were plain http.
+- **The attack's own message** (129 bytes, to port 61616) holds the class name `ClassPathXmlApplicationContext` and a web
+  address as readable text in the raw recording. **Zeek's logs do not show it:** only a connection to port 61616, its
+  size, and no protocol name. That is what was expected on 2026-12-11, now seen on our own recording.
+- The program's later traffic on port 4444 is not readable.
+- **The clocks of the two recordings agree.** Round 4: XML request 23:42:44.141 (Zeek), `cmd.exe` starts 23:42:44.364
+  (Sysmon), `certutil` starts .430 (Sysmon) and asks for the program .498 (Zeek), the program starts .779 (Sysmon).
+
+**ActiveMQ's own log** has one warning line for each connection of the attack tool: 11 in the 4 rounds on 12 December
+(3, 3, 3 and 2; "Transport Connection to: ... failed"). It does not name the class or the web address. On 23 October it
+has 4.
+
+**The clock offset of Sysmon's network and name-lookup events: the cause is found.** It is the VM being paused, not the
+VM being turned off as noted before.
+- On 12 December the offset was 46 s, then about 1 s after a restart (19:26), then 1,836 s, then 11,692 s.
+- The System log holds the clock jumps that VMware Tools makes when the VM wakes: +47.7 s (18:28:48), and after the
+  restart +1,835.4 s (20:12:08) and +9,855.7 s (23:07:42). The last two add to 11,691.1 s.
+- So: those two kinds of event do not count the time the VM was paused; a restart clears the offset, and the next pause
+  brings it back. The logged times are right. November's two offsets (about 36 and 97 minutes) fit this but cannot be
+  checked: their System logs were cleared, or not saved.
+
+**The plan, fixed now; no rule has run on this recording.**
+- **Tool:** Zircolite 4.6.0 (the decision of 2026-12-12). Windows rules on the Sysmon export with `--pipeline sysmon
+  --pipeline windows-logsources`. Web rules on Zeek's `http.log`, converted with sigma-cli and `eval/zeek_fields.yml`.
+  Hayabusa 4.3.1 runs the same Windows rules as a cross-check. Our own code only counts which matches are the attack's.
+- **Rules, unchanged, all written before this recording:**
+  - the user's two (27 November; sha256 `2637e05b`, `5718ef2a`);
+  - SigmaAssistant's three app runs of 24 November (9 rules);
+  - R14.3's three generations of 12 November (11 rules) and `main`'s three of 14 November (9 rules), as in R14.4;
+  - the experts' "Shell Process Spawned by Java.EXE".
+- **References:** every rule of our SigmaHQ copy (`dc3880459`) under `rules/windows` whose log source is a category, on
+  the Sysmon export; every rule under `rules/web` and every Zeek http rule, on `http.log`.
+- **A control on `http.log`:** SigmaAssistant's four TeamCity web rules of 24 November. Expected: none matches.
+- **Measures:** per rule set, caught (a rule of level medium or higher on a counted attack event) and in how many of the
+  4 rounds. Beside it and never added: matched at the entry (the server's own events inside the rounds). Apart: matches
+  on the attacker's side, on the server's own events outside the rounds, and on everything else.
+- **On `http.log`:** which of the 4 requests each rule matches.
+- **What I expect, from reading the recording and the rules:**
+  - the experts' rule and the user's rule_2: the 4 `cmd.exe` starts, so 4 of 4 rounds;
+  - the user's rule_1: nothing, because it asks for a field no Sysmon event has;
+  - SigmaAssistant's nine port rules: the server's 11 accepted connections and the attack tool's 11, so matched at the
+    entry and not caught;
+  - its process rules: nothing. Its file rules: nothing, except that app run 1's rule_3 (any `.log` file written by
+    `java.exe`) may match the server's start. I have not looked up those file names;
+  - R14.3's proxy rule, which could not run before: nothing, because it holds the report's example address.
+  - No expectation for the two SigmaHQ references.
+- **Not read:** the Security and PowerShell logs, as in R14.4.
+- ActiveMQ is a design case, so this stays development, `[DEMO]`. What is new: the recording was made after every rule
+  above was written.
+
+## 2026-12-12 (evening) — R14.6 `[DEMO]`, the result on the new ActiveMQ recording: the user's rule_2 and the experts' rule catch all 4 rounds with no other match; SigmaAssistant's rules catch none; on the network log one expert rule fires, and the first SigmaAssistant web rule that could run finds nothing
+
+**The run**, as fixed in the entry above. Zircolite 4.6.0; results, scripts and rule copies in `EVTX Examples/results/
+activemq-2026-12-12/` (local).
+- **Each rule ran on its own.** Given all together, Zircolite loaded 20 of 30 rules: it drops a rule whose search is
+  the same as another's, and SigmaAssistant's nine port rules are one search. That first run was thrown away.
+- **Cross-check:** Hayabusa 4.3.1 found the same events for all 31 Windows rules. The user's two rules have an empty
+  `id`, which its converter needs, so it got copies with an id filled in (as in the talk package of 27 November).
+
+**Windows rules on the Sysmon export** (906,547 events):
+
+| rules | caught | in how many of the 4 rounds | matched at the entry | any other match |
+|---|---|---|---|---|
+| the user's rule_2 | yes, 4 events: each round's `cmd.exe` | 4 | no | 0 |
+| the user's rule_1 | no, 0 matches | 0 | no | 0 |
+| the experts' "Shell Process Spawned by Java.EXE" | yes, the same 4 events | 4 | no | 0 |
+| SigmaAssistant, app runs of 24 November (3 runs) | 0 of 3 | 0 | 3 of 3, in all 4 rounds | 0 |
+| SigmaAssistant, R14.3 (3 generations) | 0 of 3 | 0 | 3 of 3, in all 4 rounds | 0 |
+| SigmaAssistant, `main` of 14 November (3 generations) | 0 of 3 | 0 | 3 of 3, in all 4 rounds | 0 |
+
+- SigmaAssistant's nine port rules each match 22 events: the server's 11 accepted connections, and the attack tool's
+  own 11, which are on this log only because the tool ran on the same VM.
+- Its other 19 Windows rules match nothing. App run 1's rule_3 did not match the server's start either.
+- **Every expectation written before the run held.**
+- Round 1's program never started, and both catching rules still found the round: they look at the server starting a
+  shell, not at what the shell then does.
+
+**Web rules on Zeek's `http.log`** (4 requests):
+- **SigmaHQ: 1 of 45 fires.** "Suspicious User Agent" (a proxy rule, level high) matches `certutil`'s second request,
+  by its user agent. 38 of the 45 converted; the other 7 search for a word anywhere in a log line, which this
+  conversion does not support. Left out: 3 Apache and Nginx rules, for other servers' logs.
+- None matches the server's own two downloads of the XML file.
+- **SigmaAssistant's proxy rule** (R14.3, generation 2), which could not run in November: 0 matches. It looks for the
+  address in the report's example, and the real address is random.
+- **The control:** the four TeamCity web rules, 0 matches.
+- `[DISCLOSE]` One rule, one attack. It shows that the right log is not enough when the rule copies an example value. It
+  does not show how often that happens.
+
+**Reference, SigmaHQ's Windows rules on the Sysmon export:** 2,051 rules; 25 matched something; five match a counted
+attack event, all of level medium or higher, and none of the five matches anything else.
+
+| expert rule | level | rounds | looks at |
+|---|---|---|---|
+| Shell Process Spawned by Java.EXE | medium | 4 | the server starting a shell |
+| Suspicious Download Via Certutil.EXE | medium | 4 | the attacker's program |
+| Suspicious File Downloaded From Direct IP Via Certutil.EXE | high | 4 | the attacker's program |
+| Legitimate Application Writing Files In Uncommon Location | high | 4 | the attacker's program |
+| Legitimate Application Dropped Executable | high | 3 (not round 1) | the attacker's program |
+
+**Ad hoc, after these results, not in the plan:** the same 2,051 rules on the two earlier ActiveMQ recordings and on
+BASE-00.
+- The attack events came out as before (139 events, 93 counted; 11 events, 9 counted).
+- At level medium or higher, 15 November is caught by two rules ("Shell Process Spawned by Java.EXE", "Potential JLI.dll
+  Side-Loading") and 23 October by the first one only. None of December's `certutil` rules matches there. The recording
+  of 23 October holds process events only, so a file or image-load rule could not match on it.
+- **So of 2,051 expert rules, one catches all three recordings,** the one about the server's behaviour. The rules about
+  the attacker's program catch only the recording with that program. The user's rule_2 catches all three as well (1, 1
+  and 4 events), with 0 matches on BASE-00. SigmaAssistant's ten process rules match nothing on any of the four.
+- On BASE-00 none of the five matches. That baseline has no server running, so it says little about false alarms.
+
+**What each log saw in round 4** (UTC, 23:42; the clocks agree):
+
+| time | step | log that shows it |
+|---|---|---|
+| 44.104 | the tool checks the server | Zeek and Sysmon (a connection), ActiveMQ's log (a warning, 44.125) |
+| 44.138 | the attack's message, 129 bytes | Zeek and Sysmon: a connection only; readable in the raw recording |
+| 44.141 | the server downloads the attacker's XML file | **Zeek, with the file's type** |
+| 44.364 | the server starts a shell | Sysmon |
+| 44.498 | `certutil` downloads the program | Zeek, with the file's type; Sysmon shows the command |
+| 44.779 | the program starts | Sysmon |
+| 44.789 | it connects back to the attacker | Zeek and Sysmon (a connection; the content is not readable) |
+
+**Limits.**
+- The server had no ordinary clients, and the network recording holds only the attack's ports. So false alarms are still
+  unmeasured on both sides. That is what the baseline with the servers in use is for.
+- The four rounds repeat one setting, so 4 of 4 is one result seen four times, not four results.
+- The user saw November's recordings before writing rule_2; this is its first recording made afterwards.
+
+**Open.**
+1. The TeamCity recording and the baseline (the user). For both: no port filter in the network recording, and a restart
+   of Windows after any pause of the VM. The checklist is updated.
+2. Proposed: one correlation rule across the two logs, the server's XML download (Zeek) followed by its shell (Sysmon).
+   They are 0.22 s apart here. Not built.
+
+## 2026-12-12 (evening) — R14.6: the user's new TeamCity recording, read before any rule runs (the user: "I got the team city logs too"); a routine shell of the server falls inside the attack; the plan for the rules fixed here
+
+**The recording** (`EVTX Examples/TeamCity Dec 12/`, the free Metasploit Framework, on the same VM; local, not in git).
+All 26 extracted files are identical to those in the zip.
+
+| file | holds | written (UTC) |
+|---|---|---|
+| Sysmon | 921,090 events, no gap in the record numbers | 12 December 18:27:38 to 13 December 00:05:39 |
+| Security, PowerShell operational, System | 70,691, 929 and 299 events | from 15 November |
+| network recording (pcapng) | 4,559 packets, none lost, none cut | 00:03:12 to 00:05:19 |
+| TeamCity's own logs | server, activities and 15 others | 29 November and 12 December |
+
+- The user's notes give start 23:59:20 and end 00:05:41. Not there: `catalina.out`, "Windows PowerShell", the Sysmon
+  settings file.
+- **It shares the earlier part of the day with the ActiveMQ recording.** The VM went back to a saved state in between, so
+  745,434 events (to 20:23:24 UTC) are the same in both. New here: 81,921 events. The two are not separate samples of
+  ordinary use.
+- **The clock cause holds on this recording too.** Sysmon's network and name-lookup events are 14,619 to 14,622 s
+  behind. The clock jumps logged on waking since the last restart are 1,835.4 s and 12,783.4 s, together 14,618.8 s.
+
+**The attack, one round** (00:03 UTC, 13 December; request addresses are left out on purpose):
+
+| time | step | log that shows it |
+|---|---|---|
+| 12.730 | the attack tool checks the server | Zeek |
+| 34.418 | it gets an access token | Zeek; TeamCity's log, indirectly |
+| 35.481 | it changes a TeamCity setting; the file is written at 35.556 | Zeek, TeamCity's log, Sysmon (the file) |
+| 37.949 | **a routine shell of TeamCity itself** (it lists a folder about every 2 minutes) | Sysmon |
+| 46.690 | it sends the command; the server starts `cmd.exe` at 46.711 | Zeek, TeamCity's log, Sysmon |
+| 46.860 | `certutil` downloads a program, twice | Zeek, Sysmon |
+| 47.105 | the program starts, and connects back | Sysmon, Zeek (a connection) |
+| 47.132 | it puts the setting back; the file is written at 47.137 | Zeek, TeamCity's log, Sysmon (the file) |
+| 47.255 | it deletes the token | Zeek |
+
+**The attack's events, by the definition of 2026-11-15** (entry process: the server's `java.exe`, start 2491924):
+- **`[DISCLOSE]` One window cannot do it here.** A window over the whole attack would also take the routine shell of
+  37.949. In November no routine shell fell inside the window, by chance.
+- So, fixed now: the attack's process is the one TeamCity's own log names as started for a user (46.705). It is the only
+  program the server starts between 46 and 48 s (record 2528903). Its 4 processes have 204 events, 25 of them
+  `conhost.exe`'s, **179 counted**.
+- **The server's own events, for "matched at the entry":** from 34 to 48 s, 45 events. They are 8 connections, 4 process
+  accesses, 2 registry events and 31 files, with the two writes of `internal.properties` (2523555 and 2529482). Those
+  are the only two in the whole recording.
+- The server starts 22 other programs, 3 of them routine shells (00:01:37, 00:03:37, 00:05:38).
+- The attack tool's own side, on the same VM: 9 processes, 453 events. Listed apart, as for ActiveMQ.
+- The programs after the server are those of today's ActiveMQ recording, with the same download address. The two attacks
+  are not independent in what follows the server.
+
+**The network recording** (Zeek: 30 connections, 1,046 web requests):
+- 10 requests by the attack tool to TeamCity, 2 by `certutil`.
+- **1,034 requests by TeamCity to itself,** all between 00:03:16 and 00:03:25, when it compiles its pages after a start.
+  This is ordinary traffic, so a rule's false alarms can be counted on it. It is one kind of traffic, in 9 seconds.
+- The recorder kept three ports only (8111, 8080, 4444).
+
+**The plan, fixed now; no rule has run on this recording.** Tools as in the ActiveMQ plan of today: Zircolite, each rule on
+its own; sigma-cli with `eval/zeek_fields.yml` for `http.log`; Hayabusa as the cross-check.
+- **Rules, unchanged, all written before this recording:**
+  - the user's TeamCity rule_1 (28 November; sha256 `4743168c`);
+  - SigmaAssistant's three app runs of 24 November: 6 Windows rules and 4 web rules;
+  - the experts' "Shell Process Spawned by Java.EXE".
+- **The six correlation test rules of 2026-12-02,** unchanged. They are mine, not the user's. They join the user's rule
+  with the experts' shell rule.
+- **References:** the same 2,051 Windows rules and 45 web rules of SigmaHQ as today. It has no rule for this exploit; its
+  rules that name TeamCity are about the tools of two threat actors.
+- **Controls:** the user's two ActiveMQ rules here; the user's TeamCity rule and SigmaAssistant's 6 Windows rules on
+  today's ActiveMQ recording.
+- **Measures:** caught (level medium or higher, on a counted attack event); beside it, matched at the entry; then other
+  matches, split into the server's routine work, the attack tool's side and everything else. On `http.log`: which of
+  the attack's 12 requests, and how many of TeamCity's own 1,034. For a correlation: whether an alert joins a settings
+  write with the attack's own shell.
+
+**What I expect, from reading the recording and the rules:**
+- **The user's rule:** both settings writes, so matched at the entry, not caught. Nothing else.
+- **The experts' shell rule:** 4 matches, the attack's shell and the 3 routine ones.
+- **SigmaAssistant:**
+  - two rules match any `cmd.exe`: caught, with every other `cmd.exe` of the day as well;
+  - two match the settings file: both writes, matched at the entry;
+  - one asks for a kind of event the recording does not hold, one for a word that is not in the command: nothing;
+  - **the four web rules, which can run for the first time:** each finds the one request it is about, if this tool uses
+    the report's addresses. I have not compared them. None on TeamCity's own 1,034.
+- **The correlations** (worked out from the times above; write first at 35.556, the attack's shell 11.2 s later):
+
+  | rule | alerts | joining a write with the attack's shell |
+  |---|---|---|
+  | write first, 10 s | 1: the write and the **routine** shell | 0 |
+  | any order, 10 s | 2 | 1, through the second write |
+  | write first, 1 min | 3 | 2 |
+  | any order, 1 min | 3 | 2 |
+  | write first, 5 min | 4 | 3 |
+  | any order, 5 min | 5 | 3 |
+
+  In November the shell came 9 s after the write, so 10 s was enough. If this holds, the 10 s rule that looked best then
+  now fires for the wrong reason.
+- **The references:** the same expert rules as on today's ActiveMQ recording, because the payload is the same.
+- **The controls:** nothing from the user's rules; SigmaAssistant's two `cmd.exe` rules fire on ActiveMQ too.
+
+**Not read:** the Security and PowerShell logs. TeamCity is development (2026-11-15), so this stays `[DEMO]`. The server
+ran for 7.5 minutes here, against about an hour in November, so its ordinary work is measured on less time.
+
+## 2026-12-12 (evening) — R14.6 `[DEMO]`, the result on the new TeamCity recording: SigmaAssistant's four web rules run for the first time and each finds its request, with no match on TeamCity's own 1,034; the user's rule finds both settings writes and nothing else; the 10-second correlation fires on a routine shell
+
+**The run**, as fixed in the entry above; results, scripts and rule copies in `EVTX Examples/results/teamcity-2026-12-12/`
+(local). Zircolite 4.6.0, each rule on its own. Hayabusa 4.3.1 found the same events for the 9 Windows rules both can
+read. It refuses the tenth, SigmaAssistant's run 3 rule_2, which writes one key twice (known since 2026-11-24);
+Zircolite silently uses the second value.
+
+**On the network log** (1,046 web requests: the attack's 12, TeamCity's own 1,034):
+
+| rule | matches | on TeamCity's own requests |
+|---|---|---|
+| SigmaAssistant, run 1, rule_1 | 1: the attack tool gets its token | 0 |
+| SigmaAssistant, run 2, rule_1 | 1: the same request | 0 |
+| SigmaAssistant, run 2, rule_2 | 1: the attack tool sends its command | 0 |
+| SigmaAssistant, run 3, rule_1 | 1: the token request | 0 |
+| SigmaHQ's 45 web rules: "Suspicious User Agent" | 1: `certutil`'s second request | 0 |
+
+- **These four rules could not run on any earlier recording:** there was no web log. With one, all four work, and each
+  of the three app runs finds the attack at least once, at its first harmful step.
+- **The user's idea of 2026-12-02** ("not bad rules, but they don't have the proper log source to fire") holds for TeamCity:
+  4 of 4. It did not for ActiveMQ's one web rule, which copied an example value. Five web rules, two attacks.
+- `[DISCLOSE]` The 1,034 requests are one kind of traffic, TeamCity compiling its pages, in 9 seconds. Nobody was using
+  the server. False alarms from people at work are still unmeasured, for example an administrator making a token.
+
+**On the Sysmon export** (921,090 events):
+
+| rules | caught | matched at the entry | other matches |
+|---|---|---|---|
+| the user's TeamCity rule_1 | no | yes, both settings writes | 0 |
+| the experts' "Shell Process Spawned by Java.EXE" | yes, the attack's shell | no | 3: TeamCity's routine shells |
+| SigmaAssistant, run 1 | yes, by a rule on any `cmd.exe` | no | 15 of that rule's 16 matches: 3 routine, 2 of the attack tool, 10 other |
+| SigmaAssistant, run 2 | yes, by the same kind of rule | yes, both settings writes | the same 15 |
+| SigmaAssistant, run 3 | no | yes, both settings writes | 0 |
+
+- The user's rule and SigmaAssistant's two settings-file rules find the same two events. The user's also asks for
+  `java.exe`.
+- **Controls, as expected:** the user's ActiveMQ rules match nothing here, and the user's TeamCity rule nothing on today's
+  ActiveMQ recording. SigmaAssistant's two `cmd.exe` rules match 15 events there (4 of the attack, 4 of the tool, 7
+  other): they say nothing about which attack it is.
+- **Reference, SigmaHQ's 2,051 Windows rules:** six match the attack. Five are those of today's ActiveMQ recording; the
+  sixth is "Suspicious Process By Web Server Process" (high). The two that look at the server's shell also match the 3
+  routine shells. The four about `certutil` match nothing else.
+
+**The six correlation test rules.** The number of alerts and their times are as expected for all six (1, 2, 3, 3, 4, 5).
+
+| rule | alerts | alerts that list a write with the attack's shell: expected | found |
+|---|---|---|---|
+| write first, 10 s | 1 | 0 | 0 |
+| any order, 10 s | 2 | 1 | 1 |
+| write first, 1 min | 3 | 2 | **0** |
+| any order, 1 min | 3 | 2 | 2 |
+| write first, 5 min | 4 | 3 | **0** |
+| any order, 5 min | 5 | 3 | 3 |
+
+- **The 10-second rule that was exact in November is wrong here.** Its one alert joins the settings write with TeamCity's
+  routine shell, 2.4 s later. The attack's shell comes 11.2 s after the write (9 s in November), so it is missed. The
+  log of 2026-12-02 had noted that a 10 s span relies on the program starting within 10 s.
+- **My expectation did not hold for the two wider "write first" rules.** Each of their alerts lists only the first pair
+  that fits, the write and the routine shell. Someone opening the alert would look at the wrong program.
+- **What it means:** "a settings write, then any shell of Java" is a weak pair on TeamCity, because the server starts such
+  a shell on its own about every 2 minutes (here 120 and 121 s apart). A window that long or longer always finds one.
+  A window tuned on one recording did not carry over to the next.
+- The user's rule alone gives the same two moments with no window to choose.
+
+**Limits.** Development, `[DEMO]`. One round. The server ran 7.5 minutes. The tool ran on the same VM. The payload is the
+ActiveMQ recording's, so what the expert rules on `certutil` find is not new evidence. The user and I had read November's
+recording of this attack; SigmaAssistant read only the report.
+
+**Open.**
+1. The baseline with both servers in use (the user): the last recording missing, and the only one that can measure false
+   alarms from ordinary use. No port filter.
+2. SigmaAssistant's web rules are written with web-server field names. They need the table `eval/zeek_fields.yml` to
+   run on Zeek's log. Whether SigmaAssistant should know which logs the analyst has is a Change of its own (logged
+   earlier today, not planned).
+3. Proposed: a correlation that uses the network log instead of the shell. Not built.
+
+## 2026-12-12 (evening) — The talk's slides updated with the network log and the new results (the user: "can we update them and talk about zeek and this changes on the log source and the new results"); no baseline will be recorded (the user); two checks made for the slides, one of them a limit of today's TeamCity result
+
+**No baseline (the user's decision).** "we are not going to have a baseline because I don't know how to use activemq or the
+jetbrains thing. I just start the server and run the attack on metasploit."
+- So false alarms from ordinary use stay unmeasured for every rule about these two servers. It becomes a stated limit, on
+  the talk's last slide and in the chapter notes, not an open task.
+- What stands in for it, and only partly: the servers' own work inside the recordings (TeamCity's routine shells, its
+  1,034 requests to itself) and BASE-00, where neither server ran.
+
+**The deck** (`EVTX Examples/presentation/`, local, not in git): 61 slides. Slides 1 to 49 keep their numbers.
+- **New, 50 to 61:** what Zeek is, how a Sigma rule reads the network log, the translation table, whether any log sees the
+  attack's message, what each log saw, the change of the attacker's program, the results of both attacks, the
+  correlation that failed, and what we can and cannot say.
+- **Changed because the new recordings change what they said:** 2 (agenda), 14, 15, 17, 18, 27, 28, 46, 49; notes only on 1
+  and 16. The user's rule files are read at build time and were not touched.
+- Checked: every text fits its box, and all 61 slides were rendered and read.
+
+**Two checks made for the slides (ad hoc, after the results).**
+1. **Without the translation table** SigmaAssistant's four TeamCity web rules run on Zeek's log and find nothing (0 of 4),
+   with no warning from any tool. With it, 4 of 4.
+2. **`[DISCLOSE]` The table also covers a mistake in those four rules.**
+   - They put the whole address in `cs-uri-query`, which on a web server's log is the part after the question mark. Zeek
+     keeps the whole address in one field (`uri`), and the table sends both names there.
+   - On a log that keeps the two apart, the four rules would find nothing: none of the attack's requests has a TeamCity
+     address after a question mark.
+   - SigmaHQ's own rules often do the same: of its 83 web-server rules, 65 use `cs-uri-query`, and 48 of these hold an
+     address in it (counted by a pattern: a value that starts with "/").
+   - So "4 of 4" holds for Zeek's log with this table. It is not a result about web-server logs in general.
+- **The table against SigmaHQ's own former settings for Zeek** (`legacy-sigmatools`, `splunk-zeek.yml`, read today): 10 of
+  our 13 names are there, all with the same translation. The other 3 are not there.
+
+## 2026-12-12 (evening) — The live demo for the talk: the rules run on the Mac, on the two new recordings `[DEMO]` (the user: "I need a place to show that the rules fire. either here in the mac or on the windows vm")
+
+**Why the Mac.** It is the only place that runs every rule. Hayabusa on the VM reads Windows logs only, so it cannot run
+SigmaAssistant's web rules. The Mac also does not depend on the attack working on the day.
+
+**What it is** (`EVTX Examples/live-demo/`, local, not in git): a menu with five steps, `demo.command`, and a one-page
+sheet, `DEMO_SHEET.md`. The menu only starts Zircolite (and sigma-cli for the web rules), prints which rules fired from
+Zircolite's own result file, and opens the page Zircolite makes (`--package`, its offline viewer). The rule files are exact
+copies.
+
+| step | rules | fired |
+|---|---|---|
+| 1 | ActiveMQ, the user's two | rule 2: 4 times; rule 1: no |
+| 2 | ActiveMQ, SigmaAssistant's run 1 (three) | rule 1 (the port): 22 times; the other two: no |
+| 3 | TeamCity, the user's | 2 times |
+| 4 | TeamCity, SigmaAssistant on the Windows log (run 1's two, and the settings-file rules of runs 2 and 3) | 9 times, no, 2 times, 2 times |
+| 5 | TeamCity, SigmaAssistant's four web rules on Zeek's log | once each |
+
+- Steps 1 to 4 cover the minutes around the attack: 23:09 to 23:46 for ActiveMQ, 23:58 to 00:06 for TeamCity. So the
+  rule on any `cmd.exe` shows 9 there and 16 on the whole recording (today's result). The others are the same.
+- **Checked:** every step, about 10 seconds each, also with the network blocked; every page opens from its folder in
+  Chrome in under a second; a failing run falls back to a page saved beforehand; step 5 once in a real terminal.
+- **Not checked:** the double-click from Finder, and the November sheet for Hayabusa on the VM with the free Metasploit.
+- The talk's slides 1 (notes), 2 and 52 now say the demo runs on the recordings.
+- `[DISCLOSE]` The attacks are replayed from the recordings; the rules run live.
+
+## 2026-12-12 (evening) — What would make the user's ActiveMQ rule_1 fire, tested ad hoc on scratch copies `[DEMO]` (the user: "which changes can we make so my rule 1 can fire ?"); nothing adopted, the user's file untouched
+
+rule_1 asks for a connection to port 61616 whose content holds two words, `ExceptionResponse` and
+`ClassPathXmlApplicationContext`. It has never matched, for two reasons already known (2026-11-27): no log we have keeps the
+content, and the first word is never sent.
+
+**A log with the content can be made.** Zeek has a built-in event for the content of chosen ports. A settings file of about
+25 lines in Zeek's own language (`openwire_text.zeek`, local) writes every message sent to port 61616 to a log of its own,
+with the message's text and the number it marks itself with. On the ActiveMQ recording of today (round 4) it gives one
+line: 129 bytes, number 31, the class name in the text, the word `ExceptionResponse` not in it.
+
+**Three versions on that log** (sigma-cli with two names translated, Zircolite):
+
+| version | matches |
+|---|---|
+| rule_1 as it is | 0 |
+| without the word `ExceptionResponse` | 1, the attack's message |
+| with the number 31 in place of the word | 1, the attack's message |
+
+- So both changes are needed: the new log, and the word taken out or replaced by the number. The number keeps the rule's
+  own idea, an error report that names this class.
+- The changed version finds nothing on Zeek's ordinary connection log. On the TeamCity recording the new log is not even
+  written, because nothing talks to port 61616.
+- **What it would add:** a rule on the message itself. It would see the attack before any program starts, and also an attack
+  that starts none, which the rules on Sysmon cannot (talk, slide 18).
+- `[DISCLOSE]` One message, no ordinary client of the broker in the recording: false alarms are not measured. It reads only
+  traffic that is not encrypted. Another class with the same effect would get past it. And any version written now is
+  written after the recordings were read, so it is not tested by them.
+- An intrusion detection system such as Suricata is the ready-made way to the same content. Not installed, not tried.
+
+**Open (the user):** whether to write a version 2. The rule is theirs to write; the log, the translation and a demo step
+would be mine.
+
+## 2026-12-13 — The live demo shows the programs themselves, and the web app can be shown with the six saved runs (the user: "I want to have the run on the terminal or where those run. Also, have the sigma assistant live where the rules are"); one rehearsal run of the app `[DEMO]`, ad hoc
+
+**The Terminal demo** (`EVTX Examples/live-demo/demo.command`, local). It now prints each command and leaves the program's
+own screen visible; before, it hid that screen and showed only a summary. Six steps, in the order of the talk. The last
+lines, "What fired", still come from a small script (`show.py`) that reads Zircolite's result file; it now also says what
+each caught event was and when.
+
+| step | what runs | fired |
+|---|---|---|
+| 1 | Zircolite: ActiveMQ, the user's two rules | rule 2: 4 times; rule 1: no |
+| 2 | Zircolite: ActiveMQ, SigmaAssistant's run 1 (three) | rule 1 (the port): 22 times; the other two: no |
+| 3 | Zeek: ActiveMQ, round 4 | no rules: the connection with the 129-byte message, then the four downloads |
+| 4 | Zircolite: TeamCity, the user's rule | 2 times |
+| 5 | Zircolite: TeamCity, all six Windows rules of the three runs | 9, no, 9, 2, no, 2 |
+| 6 | Zeek, then sigma-cli, then Zircolite: the four web rules | once each |
+
+- Step 5 had four of the six Windows rules. The other two are in now, so the demo shows the same rules as the app. Run 2's
+  rule 3 has the same search as run 1's rule 2; Zircolite loads such a pair once, and the screen says so.
+- The counts are those of 2026-12-12 in the same minutes.
+
+**The web app** (`backend/`, two small changes, tests first: 5 new, 1,398 pass; the pipeline is not touched):
+- The list on the left showed the first 30 characters of what was asked. For a link that is only the site, so the six runs
+  had the same name. Now a session is named by the CVE in the question, else by the page's own name, else by its first
+  words, and a name that comes back is numbered (`session_list` in `review_sessions.py`).
+- `SIGMA_SESSIONS_FILE` can name another file for the saved sessions. The demo uses a copy with only the six runs of
+  2026-11-24; the real file is not read or written.
+- The welcome text still said that the app stops before it writes the rules. It has not since Change 46. Corrected.
+- `live-demo/sigmaassistant.command` starts the app with web search off, says whether the model server answers, and opens it.
+
+**The rehearsal run** (the TeamCity report through the app, web search off, 16:07:58 to 16:09:31 local time, 93 seconds;
+`EVTX Examples/results/app-run-2026-12-13/`). It wrote three rules. Run on the recording of 12 December:
+- The web rule matched 1 of the 1,046 web requests, the one that skips the login. So in all four app runs on this report
+  one web rule finds the attack.
+- The two Windows rules matched nothing: both ask for a program called `TeamCity.exe`, and the server runs as `java.exe`.
+- `[DISCLOSE]` One more run on a report used many times: development, not a test.
+
+**Checked:** all six steps through the menu in a real terminal, also with the short program path Finder gives; the saved
+pages; the app's start, stop and second start; a run with no model server (it ends in about a second with a message); the
+page without the outside sites. Its two scripts come from the internet: after one visit the browser keeps them, but on a
+first visit without internet the page stays empty.
+**Not checked:** the double-click from Finder, and a run during which the connection is lost.
+
+## 2026-12-13 — The talk's slides, read one by one with the user: slide 5 removed, slides 4 and 5 made clearer (the user: "what is the graph ?"; "I don't think we need slide 5"; "I don't understand what step 2 means")
+
+- **Slide 4, "What is ActiveMQ?"** The picture named programs but not what moved between them. Each arrow now carries an
+  example message, the two sides are named, and the door (port 61616) is where the messages come in. The vulnerability is
+  one sentence at the bottom.
+- **The old slide 5, "The vulnerability in one sentence", is out.** Its other facts are in slide 4's notes; the fixed
+  versions are on slide 12.
+- **The new slide 5, "The attack in five steps"**, has a second line under each step that says why it works. Step 2 now
+  says what "build" means: ActiveMQ builds whatever the first box of the error report names, and checks only afterwards.
+- The deck has 60 slides, and every slide after the old 5 moved down by one. So the slide numbers in older entries are the
+  old ones. The demo sheet has the new numbers. The November sheets for Hayabusa still say slide 16 for rule_1: it is 15.
+- Checked: the text of all the other slides is the same as before, every page number is right, and all 60 were looked at
+  in Keynote.
+
+## 2026-12-13 — The talk's slides, second pass: the slide on how the attack tool reports success removed (the user: "I think we don't need slide 13. lets delete that")
+
+- **Out:** "In our lab: how we knew it worked" (the session, the call-back). Its one needed fact, that the attack was run
+  with Metasploit, is now one sentence on the next slide, "What our lab recorded".
+- **Slide 14** (rule_1) said "In Hayabusa: no alert". Nothing before it explains Hayabusa, and the live demo uses
+  Zircolite, so it now says "On our recordings". The same in the notes of slides 14, 15 and 26. The results are the same
+  ones.
+- The deck has 59 slides. rule_1 is slide 14, rule_2 slide 15, the TeamCity rule slide 26. The demo sheet has the new
+  numbers. Both removed slides are kept as code in `removed_slides.txt` beside the deck (local).
+- Checked: the rest of the text is the same, every page number is right, the three rule files are unchanged.
+
+## 2026-12-13 — Can Zeek see the class name in the ActiveMQ message? Yes, with a six-line signature `[DEMO]`, ad hoc (the user: "is it possible on zeek to see if it contains ClassPathXMLApplicationContext ?"); a slide of mine that said otherwise corrected; the talk's slides, third pass
+
+**The test** (Zeek 9.0.2, the two network recordings of 12 December):
+- Zeek's usual logs do not hold the name: 0 lines in the five logs of the ActiveMQ recording.
+- A signature of six lines (this name, in traffic to port 61616) matches once on the ActiveMQ recording, at the attack's
+  message, and not at all on the TeamCity recording.
+- The text log of 2026-12-12 gives the same answer again: one message, the class name in it, `ExceptionResponse` not.
+- `[DISCLOSE]` One message, no ordinary client, traffic not encrypted; development. Not adopted: the user will not write a
+  version 2 of rule_1 now.
+
+**Corrected:** the slide "Can any log see the attacker's message?" (2026-12-12) said that reading the message needs an
+intrusion detection system, "we do not have one". That was too strong: Zeek can look inside when it is told which word to
+find. The slide, its notes, and the notes of rule_1's slide say so now; the usual logs still get a "No".
+`LOG_SOURCES_AND_CORRELATIONS_2026-12-02.md` has a new section 11.
+
+**The slides** (58 now):
+- "What a rule on Sysmon can catch" (Huntress's and SigmaHQ's rules) is out (the user). Its limit is on the second rule's
+  slide: "no program, no alert". What it said about the two published rules is in that slide's notes.
+- TeamCity, slides 17 and 19: the picture and the five steps drawn like ActiveMQ's, with a word on every arrow and a second
+  line that says why.
+- rule_1 is slide 14, rule_2 slide 15, the TeamCity rule slide 25. The demo sheet has the new numbers. The removed slides
+  are in `removed_slides.txt` (local).
+
+## 2026-12-13 — A 30-minute version of the talk, built around the pipeline (the user: "I only have 30 minutes ... The important part for the professor is to see the whole pipeline. From understanding the PoC, to the rule, to the attack and to the analysis")
+
+- **The short version** (`ActiveMQ_and_TeamCity_30min.pptx`, local; `build_30min_deck.py`): 15 slides, and 7 extra ones for
+  questions after them. It takes its slides from the long version (58 slides, kept), so a correction there reaches both.
+- **Its thread** is four steps: understand the PoC, write the rule, run the attack, analyse. Every slide shows at the top which
+  step it is in. New slides: the pipeline, the lab, the live demo, and the results of both attacks on one page (the numbers of
+  2026-12-12, none new).
+- **Time:** the words to say are in the notes, 1,158 of them, about 10 minutes at 115 words a minute (a count, not a
+  rehearsal). The plan (`EVTX Examples/PLAN_30_MIN.md`, local) gives 12 minutes to the slides, 10 to the live demo, 3 to the
+  results and 5 to questions.
+- **The attack on the VM** is an option, if the professor asks: the plan says which demo steps it replaces and how the user's
+  rule is shown afterwards (Hayabusa on the VM, the November sheet). `[DISCLOSE]` That part has not been tried on the VM with
+  the free Metasploit; the user was asked to try it.
+- The demo sheet's slide numbers are now those of the short version.
+
+## 2026-12-13 — Two correlations on rare events, the plan before any run `[DEMO]`, ad hoc (the user: "Dr Simon is going to ask me about the correlation rules, and about zeek")
+
+**Why.** The correlation of 2026-12-02 (settings write, then a Java shell, 10 s) was wrong on December's recording, because
+TeamCity starts such shells by itself. The talk says a better pair exists on the network log, "not tested yet".
+
+**The two rules** (mine, for this test; not the user's and not SigmaAssistant's as a whole). Both ordered:
+- **T1, one log.** Zeek's web log, TeamCity: SigmaAssistant's run 1 rule 1 (the request for an admin key), then its run 2 rule 2
+  (the request that runs a program), from the same machine. Windows: 10 s, 1 min, 5 min.
+- **T2, two logs.** ActiveMQ: in Zeek's web log, a Java program downloads an XML file (a small test rule of mine); then in
+  Sysmon, the user's rule_2, unchanged (ActiveMQ's Java starts a program). Window: 10 s. Not grouped by machine: Zeek names the
+  server by its address and Sysmon by its name.
+
+**How.** Existing software only: sigma-cli and Zircolite 4.6.0, both logs in one database for T2, the recordings of 12
+December, the same minutes as the demo. Controls: T1 on ActiveMQ's web log, T2 on TeamCity's two logs.
+
+**What I expect,** worked out from the known times:
+- T1: 0 alerts with 10 s (the two requests are 12.3 s apart), 1 with 1 min, 1 with 5 min, each joining the attack's two
+  requests. Control: 0.
+- T2: alerts only in round 4, the only one with a network recording, joining the download with the program start 0.22 s later.
+  Control: 0.
+
+**What it can show:** that the tools run such rules, and what else they join. `[DISCLOSE]` Both pairs were chosen after reading
+these recordings, so this does not test them.
+
+## 2026-12-13 — The two correlations on rare events, the result `[DEMO]`, ad hoc: both run on existing software and join exactly the attack; one of them joins Zeek and Sysmon
+
+As planned in the entry above. Everything came out as expected.
+
+| rule | recording | alerts | what the alert joins |
+|---|---|---|---|
+| T1 (Zeek), 10 s | TeamCity | 0 | the two requests are 12.3 s apart |
+| T1, 1 min and 5 min | TeamCity | 1 each, the same one | the attack's request for the key and its request that runs a program |
+| T1, all three windows | ActiveMQ (control) | 0 | |
+| T2 (Zeek + Sysmon), 10 s | ActiveMQ | 1 | Java's XML download (23:42:44.141) and `java.exe` starting `cmd.exe` (23:42:44.364), round 4 |
+| T2 | TeamCity (control) | 0 | |
+
+Beside T2, its halves alone on the same events: the XML download 2 times (the server asks twice), the user's rule_2 4 times
+(all rounds; the network recording covers round 4 only).
+
+**How T2 joins two logs:** Zircolite wrote the Sysmon minutes as JSON lines (`--keepflat`); that file and Zeek's web log went
+into one database (`--unified-db`), with one settings line that gives both logs the same time field (`both_logs.yaml`, local).
+
+**What it says.** A window only fails when the joined events are common: with two rare requests, 1 and 5 minutes give the same
+single alert. Two logs can be joined with software that exists. It needs the same clock in both (they agree here; in November
+Sysmon's network times were behind) and, with more than one server, a way to match Zeek's address to Sysmon's name; here there was
+one server, so T2 groups by nothing.
+
+`[DISCLOSE]` Both pairs were chosen after reading these recordings, and the single rules already found the attacks without
+other matches, so no gain is shown. One attack of each kind. The joining parts are mine; the halves are SigmaAssistant's two web
+rules, the user's rule_2 and one small test rule.
+
+**In the talk:** a new slide, "Two correlations that work", after the one that failed (long version 59 slides, short version among
+the extra slides, with Zeek and correlations first); an optional step 7 in the live demo that runs both; a sheet of questions and
+answers on the two subjects (`EVTX Examples/QUESTIONS_DR_SIMON.md`, local). Files: `EVTX
+Examples/results/correlation-network-2026-12-13/` (local).
+
+## 2026-12-13 — The talk explains how a rule reads Zeek's log, and the demo's menu says which log each option reads (the user: "how did my rules on the teamcity attacked fired, if they were not done for zeek"; "I would like to show that about zeek"; "What is the option 3, I don't understand")
+
+- **New slide 13 in the short version,** right before the live demo: the data (pcap, Zeek, `http.log`) and the rule (`rule.yml`,
+  sigma-cli, `rules.json`) take two paths and meet in Zircolite. The rule stays the same, only the names change. It also says that
+  the user's own rules read Sysmon, not Zeek.
+- The short version has 16 slides and 10 extra ones (18 to 27). The plan, the demo sheet and the question sheet have the new
+  numbers; each was checked against the slide titles.
+- **The demo:** the menu names the log each option reads. Option 3 runs no rules: it shows the ActiveMQ attack as Zeek saw it, and
+  now ends with three lines in plain words, made from Zeek's own lines (the message of 129 bytes, the XML download, the Windows
+  program). No result changed.
+
+## 2026-12-13 — The demo's screens of options 3, 6 and 7 rewritten (the user, on a picture of option 3: "this is what I don't understand")
+
+Option 3 printed two `jq` commands and their columns without a word on what the numbers mean. Now only the commands of the
+programs themselves are printed (Zeek, sigma-cli, Zircolite). Option 3 lists three events of the ActiveMQ attack, each with what
+Zeek wrote below it; option 6 shows one rule before and after the translation; option 7 shows the joining rule as text. Read from
+the same files as before, no result changed. All seven options tested again in a real terminal.
+
+## 2026-12-13 — A printed script for the 30-minute talk (the user: "lets go through the 30 minute slides one by one, and exactly what I would do. on the live demo and everything")
+
+- `EVTX Examples/SCRIPT_30_MIN.pdf` (local; `presentation/build_script.py`), 7 pages: what to open before, each slide with its
+  picture and words, the demo key by key, the answers, the attack on the VM, and what to do if something fails. The words are read
+  from the short deck's own script, so paper and slides are the same.
+- **Checked before writing it down:** the app keeps a pasted link when "+ New analysis" is pressed (on a separate copy of the app);
+  the time of every demo option until its answer (9, 9, 0.2, 8, 8, 1 and 0.6 seconds); Keynote's keys on Apple's support page. The user
+  has opened both demo files by double-click.
+- **Not checked:** leaving and returning to the slides in Keynote during a presentation, with a projector, and the attack on the VM.
+
+## 2026-12-14 — A package to run the Windows rules of both attacks with Hayabusa on the VM (the user, 90 minutes before the talk: "make a package to run the rules on hayabusa and show Dr Simon the rules that fire on the windows VM")
+
+- **`EVTX Examples/vm-demo.zip`** (local, 11 MB): the user's three rules, SigmaAssistant's Windows rules (ActiveMQ run 1; TeamCity
+  runs 1 to 3), the two December recordings, and a small menu that starts Hayabusa 4.3.1. It reads the VM's own log after a new attack
+  (the last 10 minutes), or the recordings. The screen is Hayabusa's own; the list at the end only counts its results per rule.
+- **The rules** are the copies converted on 2026-11-28 (the source files have not changed since, same checksums), Sysmon copies only.
+  Not in it: SigmaAssistant's TeamCity run 3, rule 2 (one key written twice, so the converter refuses it), and its four web rules,
+  which need the network log and stay with Zeek on the Mac.
+- **The recordings** are cut to the minutes of the attacks: whole 64 KB blocks copied byte for byte, only the file header written
+  again. Checked: the alerts are the same as on the full recordings (same record numbers and times).
+- **Checked on the Mac `[DEMO]`,** from the unzipped package, with the options read from the menu's own file: ActiveMQ, the user's rule_2 4
+  times and SigmaAssistant's rule_1 22 times; TeamCity, the user's rule 2 times, SigmaAssistant's rules 9, 9, 2 and 2 times. Zircolite gave the
+  same numbers on 2026-12-13, so two programs agree. On the whole recordings (5.5 hours) the user's rules fire only on the attacks.
+- **Not checked:** the menu itself, because this Mac has no PowerShell; only its quotes and brackets, and the commands it
+  runs. The user tries it on the VM before the talk. The old way, plain commands to paste, is in the sheet as a fallback.
+- The printed script, the plan and the demo sheet now say what runs on the VM and what runs on the Mac. The slides did not change.
+
+## 2026-12-14 — The Hayabusa menu works on the VM (the user's report: "all work")
+
+Asked whether options 3, 4 and 1 of `vm-demo` work there, the user answered "all work", about an hour before the talk. This closes
+the "not checked" point of the entry above. Options 1 and 2 after a new attack are not confirmed yet.
+
+## 2026-12-14 — Where the correlation rules' names come from, and one gap (the user: "c-ip is something from the sigma documentation or how did we know we had to use it like that")
+
+- `c-ip` is in Sigma's official field list for `category: webserver`
+  (sigmahq.io/sigma-specification/specification/sigma-appendix-taxonomy.html). Our table translates it to Zeek's `id.orig_h`.
+- **Gap:** Sigma's correlation document (v2.1.0) lists `group-by` as required for `temporal` and `temporal_ordered` (its text also says
+  "optionally" once). The TeamCity test rule has it (`c-ip`). The ActiveMQ test rule, which joins Zeek and Sysmon, has none: Zircolite
+  runs it and joins by time only, but strictly it is not complete. An alias alone does not solve it, because Zeek's event holds an
+  address and Sysmon's a computer name. Both logs would need one shared value. Not changed before the talk; told the user.
+
+## 2026-12-14 — After the talk (the user: "it went good"): 12 real attacks, 6 to tune and 6 to test, and a model made in the USA instead of Qwen; nothing changed or run yet
+
+**Decided in the meeting, in the user's words:**
+- "I need to be able to recreate at least 12 attacks, I have 2 already … I will tune my sigma assistant on 6 and test it on the
+  other 6."
+- "I can't use qwen anymore. I can't use any model from countries of concern like China. Basically models from USA."
+
+**The attacks (R14).** ActiveMQ and TeamCity are development recordings since November, so they are in the tuning six. The 10 new
+ones give 4 for tuning and 6 for the test. Not decided yet: how the 6 are picked (proposed: at random, before SigmaAssistant reads
+any of the 10 reports).
+
+**Where Qwen is in the system** (read in the code today):
+1. The model of every step: `OLLAMA_MODEL`, and the defaults in `backend/llm_client.py` (lines 559 and 583) and `eval/preflight.py`.
+2. The file that counts tokens before a request is sent: Qwen's tokenizer (`backend/token_count.py`, checked by
+   `eval/run_eval.py`).
+3. The image reader of Change 56 (`qwen3.6`), on a branch that was not merged.
+
+The search in the knowledge base is not affected: `all-MiniLM-L6-v2` is built on Microsoft's MiniLM (its Hugging Face cards).
+
+**What it means for the numbers.** Every measured result in CH5 and CH6 was made with `qwen3-coder:30b`, and the prompts were tuned on
+it. `[DISCLOSE]` They stay as the history of the development; the final results must come from the new model.
+
+**USA models that fit the lab's Spark** (119 GB; read today on the makers' pages and on Ollama's):
+
+| Ollama tag | Maker | Size | Kind | Knowledge until | Tokens per second on a DGX Spark with Ollama | Chinese models named as a training source on its card |
+|---|---|---|---|---|---|---|
+| `gpt-oss:120b` | OpenAI | 65 GB | 117B, 5.1B active, text | June 2024 | 41.1 and 42.1 | none |
+| `gemma4:26b` | Google | 16-19 GB | 25.2B, 3.8B active, text and images | January 2025 | 49.6 and 52.7 | none |
+| `gemma4:31b` | Google | 19-20 GB | 30.7B dense, text and images | January 2025 | 9.7 | none |
+| `muse-glimmer:30b` | Meta | 18 GB | about 29.6B dense, text and images | January 2026 | not found | none |
+| `granite4.2:30b` | IBM | 18 GB | 30B dense, text | not stated | not found | none |
+| `nemotron-3.5-super:120b` | NVIDIA | 80-90 GB | 120B, 12B active, text and images | data up to December 2025 | not found (Nemotron 3 Super: 16.4) | Qwen, DeepSeek, GLM, Kimi, MiniMax |
+
+- Speeds are other people's tests (Ollama's blog, 2025-10; a user on NVIDIA's forum, 2026-08; Exxact, 2026-05). Ours with
+  `qwen3-coder:30b`: median 54 (Change 58).
+- **Proposed, not decided:** `gpt-oss:120b` against `gemma4:26b`. Both are fast enough there because few of their parameters work at a
+  time. The dense 30B models run at about 10 tokens per second, and Nemotron's own card names Chinese sources.
+- **Open risk:** users report that `gpt-oss` with Ollama sometimes breaks JSON answers. Three of our steps need JSON, so this is the
+  first thing to probe.
+- **For a fair test:** neither model should know an attack published after January 2025, so such attacks are the best ones for the
+  test six.
+
+Sources: huggingface.co/openai/gpt-oss-120b; developers.openai.com/api/docs/models/gpt-oss-120b; huggingface.co/google/gemma-4-26B-A4B-it;
+huggingface.co/meta-models/Muse-Glimmer-30B; huggingface.co/ibm-granite/granite-4.2-30b;
+huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16; ollama.com/library (tag pages); ollama.com/blog/nvidia-spark-performance;
+forums.developer.nvidia.com/t/379766; exxactcorp.com/blog/benchmarks/benchmarking-local-ai-agents-on-nvidia-dgx-spark.
+
+**Also today:** a clean-up of the project folders is proposed (ACTION_PLAN, H8) and waits for the user's yes. Nothing was moved or
+deleted.
+
+## 2026-12-14 — The clean-up (the user: "Yes, clean up"): 3 GB of copies in the Trash, `EVTX Examples/` sorted by attack
+
+**To the macOS Trash, not deleted for good:**
+- the unzipped December recordings (2.1 GB). Their zips stay and hold the same 37 files (SHA-256);
+- the unzipped November recordings of TeamCity and of the VM without an attack (512 MB). Zipped first: 7 of 7 and 8 of 8 files
+  identical, 31 MB;
+- the unzipped `vm-demo` and `hayabusa-vm-package` (191 MB; same files as their zips);
+- the result pages and runs of the talk's demo on the Mac (189 MB), which the demo makes again;
+- `../Old-Projects`, Hayabusa's download zip, one empty folder of the lab, 24 old test runs of `eval/preflight.py`.
+
+**Sorted:** 55 moves. The 3,304 files of `EVTX Examples/` and `thesis/` have the same content as before, and the user's three rules
+are unchanged (2637e05b, 5718ef2a, 4743168c). Six private lab files left `thesis/` for `EVTX Examples/lab-notes/`, which git ignores, so they
+cannot be published by mistake.
+
+**Where things are now** (older entries of this log keep the old names; the full table is in `EVTX Examples/README.md`):
+
+| Old name in `EVTX Examples/` | New place |
+|---|---|
+| `ActiveMQ Attack`, `ActiveMQ Dec 12`, `recordings/activemq-…evtx` | `attacks/01-activemq/recordings/` 2026-11-15, 2026-12-12, 2026-10-23 |
+| `TeamCity Attack (Case 6)`, `TeamCity Dec 12` | `attacks/02-teamcity/recordings/` 2026-11-15, 2026-12-12 |
+| `Own Rules ActiveMQ`, `Own Rules TeamCity` | `attacks/…/my-rules/` |
+| `Baseline EVTX` | `baseline/BASE-00.zip` |
+| `presentation`, `live-demo`, `vm-demo.zip`, `hayabusa-talk`, the talk's script, plan and questions | `talk-2026-12-14/` |
+| `rules`, `rules-hayabusa`, `zeek-test`, `hayabusa-vm-package.zip`, `recordings/sysmon.evtx` | `archive/` |
+| `results/…` | `attacks/…/results/`, `talk-2026-12-14/results/` (both attacks), `archive/results/` |
+
+**The demo on the Mac** now takes its two recordings out of the zips at the start (4 seconds) and removes the copies when it is closed
+with q. The slide builder and the package builder read the new places.
+
+**Checked afterwards:** the seven demo options give the same results as before the talk (1 of 2 rules, 1 of 3, 1 of 1, 4 of 6, 4 of 4, and
+1 alert for each correlation); SigmaAssistant's start file opens the six saved runs; the slide builder makes the same 59 slides, word for
+word; the tests pass (1,398). One fault found and fixed on the way: the demo made no result pages when the `pages` folder was missing.
+**Not checked:** the menu of `vm-demo.zip` on the VM, which did not change.
+
+## 2026-12-14 — The thesis notes brought up to date (the user: "Are we up to date on github ? and for the notes for me when I will write the paper for my defence"); two outdated statements corrected
+
+The log was complete. The notes were not: the defence questions stopped on 2026-10-05, chapter 4 on 2026-11-11, and the outline was
+from 2026-09-09.
+
+- **Corrected:**
+  - CH5 called two questions open that the user had decided: the second count "matched at the entry" (2026-11-27) and the baseline with
+    the servers in use (dropped, 2026-12-12).
+  - CH7 73 said only an intrusion detection system can see ActiveMQ's message. Zeek can, with a six-line signature (2026-12-13).
+  - Three headings of CH6 still said "run pending" or "not merged" (6.5f, 6.5h, 6.5j); their text was right.
+- **Added:** CH4 §4.9 (the model must change) and the changes tried since November; CH5 on the twelve attacks, the network-log chain, the
+  correlation tests and the comparison of models; CH6 §6.5v (correlation rules); CH7 75 to 77 (the model, six test attacks, what a model
+  may already know); the standards, tools and models to cite; in the outline, which notes to write each chapter from and what changed in
+  the claims; about 20 questions and answers for the defence (local file).
+- No new measurement. The only new numbers are exact intervals for six attacks (Clopper-Pearson, 95%): 6 of 6 is 54% to 100%, 3 of 6 is
+  12% to 88%, 0 of 6 is 0% to 46%.

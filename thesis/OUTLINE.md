@@ -7,6 +7,34 @@ Status legend: `[ ]` not started · `[~]` partial · `[x]` done
 
 ---
 
+## Status on 2026-12-14 — read this first, the rest of this outline is from September
+
+**Where to write each chapter from:**
+
+| Chapter | Write it from | State of the notes |
+|---|---|---|
+| 1 Introduction, 2 Background | this outline | no notes yet; the claims below must be settled first |
+| 3 Related work | `LITERATURE_NOTES.md` | up to date; entries marked VERIFY were not read in full |
+| 4 System design | `CH4_NOTES_SYSTEM.md` | up to date; §4.9 says what the new model changes |
+| 5 Evaluation method | `CH5_NOTES_EVALUATION.md` | up to date |
+| 6 Results | `CH6_NOTES_RESULTS.md` | up to date, but all numbers are from the old model; the final results do not exist yet |
+| 7 Limitations | `CH7_NOTES_LIMITATIONS.md` | up to date, 77 points |
+| 8 Conclusion | | after the final results |
+| Any number, any date | `ENGINEERING_LOG.md` | complete to 2026-12-14 |
+
+**What changed in the claims since September:**
+- **Claim 1 (tested on real attacks)** is now the main one, in a smaller form: 12 attacks in the lab, 6 to tune and 6 to test. Not
+  Metasploit Pro any more, and no false-alarm rate from ordinary use.
+- **Claim 2 (cost and quality, local against cloud)** has no data: everything runs on one local model. Drop it or keep it as future
+  work (the user decides).
+- **Claim 3 (a model trained on security text)** was dropped in September and is not in the thesis (the user, 2026-09-25).
+- **New, not in the old list:** how to test such a system honestly: plans fixed before each run, changes removed when they did not
+  help, and weak results reported. The notes support this better than any single score.
+- **The model:** made in the USA, no Qwen (CH4 §4.9).
+- **The ablation table below** was never run. It waits until the new model works.
+
+---
+
 ## 0. Positioning problem (read this first)
 
 **SIGMERGE** (Cai et al., USENIX Security 2026) covers nearly the same topic:

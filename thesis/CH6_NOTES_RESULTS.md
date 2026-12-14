@@ -14,6 +14,10 @@ The methodology behind the numbers is in `CH5_NOTES_EVALUATION.md`; limitations 
 
 Started 2026-09-23.
 
+**Which model made these numbers `[DISCLOSE]` (2026-12-14).** All of them come from `qwen3-coder:30b`, except where a section
+names another model (6.5, 6.5i, the image reader of 6.5q). That model may not be used in the final system (CH4 §4.9). So this
+chapter's numbers are the history of the development. The final results must come from the new model.
+
 ---
 
 ## Throughline (a suggestion for framing, the user decides)
@@ -690,7 +694,7 @@ run-to-run variation is of the same size (the unchanged pipeline listed exactly 
 
 ---
 
-## 6.5f Web search for a local model — what it returns `[MEASURED]` 2026-10-06 (probe), run pending
+## 6.5f Web search for a local model — what it returns, and no better rules `[MEASURED]` 2026-10-06 (probe), 2026-10-18 (run)
 
 **Probe** (`probe_web_search.py`, plan fixed before any query; tuning set; Ollama's web search, 5 results per query;
 the free account stopped it at ~50 searches — 32 title queries and 18 CVE queries answered):
@@ -730,7 +734,7 @@ field coverage is disclosed. (log 2026-10-15)
 
 ---
 
-## 6.5h The first guess anchors the log source — two ways to loosen it (Changes 50, 51; not merged) `[MEASURED]` 2026-10-16, tuning set
+## 6.5h The first guess anchors the log source — two ways to loosen it (Changes 50, 51: both below the bar; 51 merged for its design) `[MEASURED]` 2026-10-16, tuning set
 
 **Finding that motivated it** (post-hoc, committed tool): the attack-vector stage's log-source guess, from 13 labels of
 the pipeline's own, is copied by the analysis stage's top pick in ~90% of cases (44 of 49 in today's pipeline); the
@@ -767,7 +771,7 @@ on long reports). Disclosed: one run; prompts not adapted to the new model. (log
 
 ---
 
-## 6.5j Fewer indicators — the ones a rule can use (Change 53, not merged) `[MEASURED]` 2026-10-17, tuning set
+## 6.5j Fewer indicators — the ones a rule can use (Change 53: missed its gate narrowly, merged by the user's decision) `[MEASURED]` 2026-10-17, tuning set
 
 **Why:** the analysis listed every indicator, explicit and "implicitly referenced" (median 23.5 per report), and rules
 used 28% of them — hashes 6%, IPs 4%; the experts' rules for these reports match a hash in none and an IP in one. Long
@@ -1079,6 +1083,53 @@ on rules: whether the recording is development or test is the user's to fix firs
 - `[DISCLOSE]` The Sysmon log was not cleared before the attack and had dropped its oldest events (it begins at
   23:34 while the other logs begin at 18:41); the server's start and the attack are inside what is left.
 - **Report:** Rapid7's analysis post; not in the corpus, so the only reference is Hayabusa's pack.
+
+## 6.5u Both attacks again, with a network log: the rules written before, run unchanged `[DEMO]` 2026-12-12
+The user's two new recordings (the free Metasploit, on the same VM), each with the Windows logs, a network recording
+read by Zeek, and the application's own log (log 2026-12-12 evening, four entries; plans fixed before the runs). Every
+rule was written before the recordings. Run by Zircolite, checked with Hayabusa: the same events wherever both can read
+the rule (31 and 9 Windows rules; one rule writes a key twice and Hayabusa's converter refuses it).
+
+| rules | ActiveMQ (906,547 events, 4 rounds) | TeamCity (921,090 events, 1 round) |
+|---|---|---|
+| the user's | rule_2 catches 4 of 4 rounds, no other match; rule_1 nothing | both settings writes (matched at the entry), no other match |
+| the experts' "Shell Process Spawned by Java.EXE" | 4 of 4, no other match | the attack's shell, and 3 routine shells |
+| SigmaAssistant, Windows rules | 0 of 9 generations; the port rules match at the entry | caught in 2 of 3 runs, by a rule on any `cmd.exe` (15 of 16 matches are not the attack); 2 of 3 runs match at the entry, by the settings file |
+| SigmaAssistant, web rules on Zeek's log | 1 rule: 0 matches (it holds the report's example address) | **4 rules: each finds its request, 0 of TeamCity's own 1,034** |
+| SigmaHQ's 45 web rules on Zeek's log | 1 fires, on `certutil` | the same one |
+
+- **The log source was the limit for TeamCity's web rules.** They could not run before. With a web log all four work,
+  and every one of the three runs finds the attack.
+  - `[DISCLOSE]` They need the translation table (without it 0 of 4, with no warning). The table also covers a mistake: the
+    rules hold the address in `cs-uri-query`, the field for the part after the question mark. Zeek has one field for both.
+    On a log that keeps them apart they would find nothing. SigmaHQ's rules do the same in 48 of the 65 that use it.
+- **A rule on the server's behaviour survives a change of payload** (6.5s: `jjs.exe`; here `certutil.exe`). See CH7 74.
+- **SigmaAssistant's rules for the talk** come from six runs through the web app (log 2026-11-24): each attack three times, web
+  search off, 5 model calls per run, none failed, 78 to 99 seconds per run. ActiveMQ 3, 3 and 3 rules; TeamCity 3, 4 and 3.
+  `[DISCLOSE]` In all three TeamCity runs the PoC step's answer was not valid JSON, so its notes were lost without a word.
+- **A correlation tuned on one recording did not carry over:** "settings write, then a Java shell, within 10 s" was
+  exact in November. Here it fires on a routine shell 2.4 s after the write, and the attack's shell comes at 11.2 s.
+- `[DISCLOSE]` Development. The two recordings share 745,434 events of the earlier part of the day, the attack tool ran on
+  the same VM, and the rounds are repeats. False alarms are measured on the servers' own work only, never on people
+  using them.
+
+## 6.5v Two steps in one alert: Sigma correlation rules, tested by hand `[DEMO]` 2026-12-02 to 2026-12-13
+Asked by Dr. Simon. The method is in CH5 ("Correlation rules, tested by hand"); plans in the log before each run.
+
+| the two steps | recording | window | result |
+|---|---|---|---|
+| TeamCity writes its settings file, then Java starts a shell (both Sysmon) | 15 November | 10 s, in order | 1 alert, exactly the attack; the shell rule alone fires 58 times |
+| the same | 15 November | 5 min, any order | 9 alerts; the first is completed by TeamCity's own routine shells alone, so any change of that file would fire it |
+| the same | 12 December | 10 s, in order | a false alarm: it joins a routine shell (2.4 s); the attack's shell comes at 11.2 s |
+| the request for an admin key, then the request that runs a program (both Zeek) | 12 December, TeamCity | 1 min and 5 min | 1 alert, exactly the attack; 0 at 10 s (they are 12.3 s apart) |
+| Java downloads an XML file (Zeek), then Java starts a program (Sysmon) | 12 December, ActiveMQ | 10 s | 1 alert, exactly the attack (0.2 s apart) |
+
+- **What it teaches:** a window fails when one of the two steps is common. With two rare steps, 1 and 5 minutes give the same alert.
+- **A rule can join Zeek and Sysmon** with existing software, if both logs have the same clock.
+- `[DISCLOSE]` **No gain is shown.** In each pair, at least one of the single rules already found the attack with no other match.
+  The pairs were chosen after reading the recordings, one attack of each kind.
+- The shell rule's count depends on the engine: 58 in Zircolite (Sysmon only), 116 in Hayabusa (Sysmon and the Security log).
+- Controls: no correlation fires on another recording (log 2026-12-02, 2026-12-11, 2026-12-13).
 
 ## 6.6 Smaller observations worth a sentence each
 - `[MEASURED]` **One report keeps defeating the analysis step** (`9a2d8b3e`, Check Point on CVE-2025-33053 / Stealth

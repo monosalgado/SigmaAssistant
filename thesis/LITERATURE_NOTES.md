@@ -124,6 +124,42 @@ Not yet searched: every entry below is a lead, not a verified citation. Verify a
   valid alternatives — the same issue reference-based text metrics have. *Find a methodological source* for the
   general point; our evidence for Sigma is our own (S5v, the replay's V2: 15 of 44).
 
+## Added 2026-12-11 — rule generation and correlation (abstract level only; VERIFY before citing)
+
+Found while researching correlation rules for the professor (meeting of 2026-12-02). Each entry was read at
+abstract or search-summary level only.
+- **Sigma-Hunter**, Davaslioglu and Kompella. arXiv 2610.09007 (October 2026). A 7B model fine-tuned on validated
+  Sigma rules, reported above the best general model (8.17 vs 7.88). Its abstract says syntactic validity is a weak
+  proxy for rule quality, which supports our "S1r is necessary, not sufficient".
+- **RulePilot**. arXiv 2511.12224. An LLM agent that writes Splunk SPL rules from natural language. It argues that
+  Sigma-style YAML work stops short of SIEM-specific logic such as aggregation.
+- **IntelEX / ThreatPilot**. arXiv 2412.10872. Sigma rules from extracted TTPs. It feeds execution errors back to
+  the model and uses an LLM judge to reject rules likely to raise many false positives. It reports F1 up to 0.929 in
+  a Splunk test on atomic attack logs.
+- **RuleGenie**. arXiv 2505.06701. LLMs deduplicate and optimise an existing SIEM rule set. It names
+  "multi-source data correlation logic" as part of what SIEM rules hold.
+- **Rule-ATT&CK Mapper (RAM)**. arXiv 2502.02337. LLMs map existing SIEM rules to ATT&CK techniques.
+- **Gap.** A search on 2026-12-11 found no paper that evaluates LLM-written correlation rules: ordered or
+  time-windowed detections across attack steps. The closest work writes single rules (SIGMERGE, LLMCloudHunter,
+  IntelEX) or tunes rule sets (RuleGenie). This is a gap to state carefully: a search found none, not "none
+  exist".
+- **The standard itself.** The Sigma correlation rules specification is v2.1.0 (2025-08-02). sigmahq.io calls the
+  feature "still fairly new". `temporal_ordered` is implemented only by the SQLite backend among the backends it
+  lists.
+
+## Added 2026-12-14 — standards, tools and models to cite (read on their own pages; VERIFY the version before citing)
+
+- **Sigma's field names:** the taxonomy appendix of the Sigma specification
+  (sigmahq.io/sigma-specification/specification/sigma-appendix-taxonomy.html). It lists the web server names (`c-ip`, `cs-method`,
+  `cs-uri-query`) that SigmaAssistant's web rules use. It gives no Zeek names.
+- **Sigma correlation rules:** specification v2.1.0 (github.com/SigmaHQ/sigma-specification).
+- **Tools in the chain:** Zeek 9.0.2 (docs.zeek.org, `http.log`), sigma-cli 4.1.2 and pySigma (SigmaHQ), Zircolite 4.6.0
+  (github.com/wagga40/Zircolite), Hayabusa 4.3.1 (Yamato Security), Wireshark.
+- **Candidate models (makers' own cards):** gpt-oss-120b, OpenAI, arXiv 2508.10925 (knowledge until June 2024); Gemma 4, Google
+  DeepMind, arXiv 2607.02770 (January 2025). Not chosen: Muse Glimmer 30B (Meta), Granite 4.2 30B (IBM), Nemotron 3.5 Super
+  (NVIDIA; its card lists training text written by Qwen and DeepSeek).
+- **The model used until now:** Qwen3-Coder-30B (Alibaba). It must be cited too, because every development result comes from it.
+
 ## The leakage trap for any Sigma dataset
 
 SigmaHQ rules are not paired with their source CTI. Reverse-generating a "report" from a

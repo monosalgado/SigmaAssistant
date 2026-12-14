@@ -401,6 +401,10 @@ limitation in the log belongs here too.
       `cmd.exe`), because one attack tool delivers the same payload. A rule that catches that chain on one
       recording catches it on the other for the same reason; the recordings are not independent tests of it. A
       real attacker's payload differs.
+    - `[DISCLOSE]` On the TeamCity recording the chain is also the VM's. TeamCity runs on its own Java 17, which has
+      no `jjs` (removed in Java 15). The `jjs.exe` that ran is the Java 8 installed on the same VM for ActiveMQ. No
+      report, SigmaHQ rule or SigmaAssistant step names `jjs`; it is known from the recordings only (2026-11-28, log
+      "Where `jjs.exe` comes from").
     - What is specific to each attack happens inside the application (TeamCity: its settings file written twice,
       the connections it accepts). Those are the entry process's own events, which the fixed definition does not
       count.
@@ -410,12 +414,81 @@ limitation in the log belongs here too.
       VM before it drops its oldest events. An export made late loses the attack; the baseline (25 minutes) is
       shorter than the TeamCity recording (75).
 
+73. **Sysmon cannot see what an attack sends, and some of the rule writer's evidence sits in logs we do not record**
+    `[DISCLOSE]` `[DEMO]` (2026-12-02, the professor's concern; log "After the professor's meeting"; note
+    `thesis/LOG_SOURCES_AND_CORRELATIONS_2026-12-02.md`).
+    - Sysmon records programs, files and connections, never a message's content. Other sources can see more of
+      ActiveMQ's attack:
+      - the malicious message itself is seen only by a tool that is told which words to look for: an IDS signature, or Zeek
+        with a six-line signature (corrected 2026-12-13: 1 match on the ActiveMQ network recording, 0 on TeamCity's). Zeek's
+        usual logs do not hold it, and Sigma rules do not read packets;
+      - the broker's own log holds one warning line (Rapid7);
+      - Zeek or a proxy would show the broker's XML download.
+    - None of these sources is in our recordings, and Hayabusa reads Windows event logs only.
+    - SigmaAssistant picked that broker-log line from its report (runs 2 and 3). It then wrote it as a Sysmon
+      file-write rule naming `activemq.exe`, with text that is not in the line.
+    - With the right log source the idea fits, but the rules as written would still miss. The user's reading ("not
+      bad rules, ... not the proper log source") holds for the evidence chosen, not for the rules.
+    - **On a recording with a network log (2026-12-12, log "R14.6"):** the attack's message is readable in the raw
+      network recording, and Zeek's logs still do not show it. Zeek shows the step after it: the server's XML
+      download, with the file's type. SigmaAssistant's one ActiveMQ web rule ran for the first time and found nothing:
+      it looks for the address in the report's example.
+    - **On TeamCity the missing log was the whole problem** (2026-12-12, log "R14.6"): SigmaAssistant's four web rules
+      could never run before. On Zeek's log each finds its request, with no match on TeamCity's own 1,034. So the user's
+      reading holds for 4 of 5 web rules, on two attacks.
+    - SigmaAssistant writes for a log without knowing whether the analyst has it, and nothing tells the analyst that a
+      rule cannot run on their logs.
+    - Zeek reads a web request only when it is not encrypted. Both lab servers use plain HTTP.
+    - **No baseline with people using the servers** will be recorded (the user, 2026-12-12). False alarms in ordinary use
+      are unmeasured for every rule about these two servers.
+74. **A rule about the attacker's program catches one payload; a rule about the server's behaviour caught all three**
+    `[DISCLOSE]` `[DEMO]` (2026-12-12, log "R14.6"; the comparison over the three recordings is ad hoc).
+    - The ActiveMQ recordings have two different program chains after the server: `jjs.exe` in November, `certutil.exe`
+      and a downloaded program in December.
+    - SigmaHQ's four `certutil` and dropped-file rules match December only, and its `jjs.exe` rule matches 15 November
+      only. Its rule on Java starting a shell matches all three, and so does the user's rule_2, which watches the same
+      behaviour.
+    - SigmaAssistant's process rules name `activemq.exe`, an exploit tool's file, or a Java class in the command line.
+      None matches any of the three.
+    - The recording of 23 October holds process events only, so a file or image-load rule could not match there.
+    - Three recordings of one vulnerability, with one family of tools: an example, not a rate.
+75. **The model behind every result cannot be in the final system** `[DISCLOSE]` (2026-12-14; CH4 §4.9, CH6 top).
+    - All measured changes were chosen, and all prompts tuned, with `qwen3-coder:30b`. Dr. Simon asks for a model made in the USA.
+    - A change that helped one model may not help another. In October a newer Qwen, with the same prompts, lost on log source
+      (−0.217) and detection fields (−0.150) (CH6 §6.5i). So no effect measured so far may be claimed for the new model.
+    - What carries over: the method, the tools, the data sets, the defects found in the code, and the changes that are code and not
+      prompt (Change 55: a rule that review breaks is put back).
+    - `[DISCLOSE]` "Made in the USA" is about the maker. A model's training text can still come from elsewhere: the card of NVIDIA's
+      Nemotron 3.5 lists text written by Qwen and DeepSeek. It was left out for that reason (log 2026-12-14).
+76. **Six test attacks show whether it works, not how often** `[DISCLOSE]` (2026-12-14; CH5 "Twelve attacks").
+    - Exact 95% intervals: 6 of 6 means 54% to 100%; 3 of 6 means 12% to 88%.
+    - One lab, one Windows machine, one family of attack tools, attacks the lab could run: not a sample of real attacks.
+77. **A model may already know the attack, or its public rule** `[DISCLOSE]` (2026-12-14).
+    - ActiveMQ and TeamCity are from 2023, before the knowledge of every candidate model ends (June 2024, January 2025).
+    - For a test attack published later, the model can only have the report. For an older one, the result may mix reading with
+      memory; the attack's date is written beside its result.
+
 ## Future work (collected, not prioritised)
 
-- Detonation-validated evaluation (R1/R2) with the lab's Metasploit Pro → Sysmon → EVTX →
-  Zircolite chain — contribution 1, if agreed.
+- Detonation-validated evaluation (R1/R2): started as R14, 2 of 12 attacks recorded (Sysmon, the Security log and the network).
+  The Metasploit Pro licence ended in November; the December recordings used the free version.
 - RAFT-style tuning of *how the model uses retrieval*; KTO with pySigma pass/fail as the
   free binary signal. No fine-tuning of facts (Ovadia et al.: RAG beats it).
 - Web search for local models: built (Change 45) with a rule-page filter and saved answers for the evaluation; still
   open — prompt-injection hardening of fetched pages (R14), a query written by the model instead of the titles.
 - Quantisation × structured-output correctness — an open gap in the literature.
+- Sigma correlation rules. Hayabusa 4.3.1 runs them (2026-11-29). A test on the TeamCity recording (2026-12-02
+  `[DEMO]`) linked the user's rule with SigmaHQ's Java-shell rule, in six spans and orders. Each fired once, at the
+  attack, and nowhere else; the experts' rule alone fired 116 times. **On the recording of 2026-12-12 the 10 s rule fires
+  on one of TeamCity's routine shells and misses the attack's (11.2 s after the write)**: a window tuned on one recording
+  did not carry over, and a pair with a common event is weak. Still open:
+  - a recording with an admin's legitimate settings change;
+  - scoring by time, since a correlation alert has no record number;
+  - the checker and `convert_rules` cannot read correlation files (DEFECT 20);
+  - the converter's Security-log copy drops a base rule silently.
+  - Zircolite, 2026-12-11 `[DEMO]`: every alert lists the events it joined, so scoring by event works there. The
+    10 s rules join exactly the attack. With 5 min and any order, TeamCity's routine shells alone complete the rule.
+    Tools window differently (fixed buckets vs look-back), so the same rule's result depends on the tool.
+  - 2026-12-13 `[DEMO]`: two pairs of rare steps work, one of them across Zeek and Sysmon (CH6 §6.5v). Open: that pair has no
+    `group-by`, which Sigma's specification asks for; both logs would need one shared value, such as the computer's name.
+- SigmaAssistant is told which logs the analyst has, and says which of its rules cannot run on them (CH7 73).

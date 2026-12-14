@@ -505,6 +505,12 @@ rules, because the thesis must defend the tool (user chose it over our matcher).
 - [ ] **R14 Real-attack test** (user, 2026-11-12): at least 10 more attacks run by the user on the lab VM; the rules
       the pipeline writes from each attack's public report run on its recording. Protocol fixed in the log
       2026-11-12 before any new attack is generated for; ActiveMQ is recording 1 (a design case).
+  - **2026-12-14 (Dr. Simon, via the user): at least 12 attacks in all, 6 to tune and 6 to test.** ActiveMQ and TeamCity
+    have been seen, so they are tuning. Of the 10 new ones, 4 are tuning and 6 are the test. This replaces the
+    protocol's alternating split (its part 1). The user finds the 10 attacks.
+    - Proposed, the user decides: the 6 test attacks are drawn at random from the 10 names before SigmaAssistant reads
+      any of their reports; test attacks published after January 2025, if possible (R15: both candidate models'
+      knowledge ends before).
   - [ ] R14.1 The user's list of attacks (report, entry process, development or test), in the log before the first
         generation.
   - [x] **R14.2 DONE 2026-11-12:** `eval/attack_on_recording.py` (20 tests); on the ActiveMQ recording it reproduces
@@ -534,9 +540,42 @@ rules, because the thesis must defend the tool (user chose it over our matcher).
     - [ ] **Open (user):** the baseline (25 min) is shorter than the TeamCity recording (75 min) and has no
           TeamCity; the Sysmon log drops its oldest events (export right after the attack, or a larger log).
     - [ ] **Open:** the Security and PowerShell logs of a recording are not read by the tool.
+  - [ ] **R14.6 From the professor's meeting (2026-12-02):** the user recreates the attacks with the free Metasploit.
+        Each new recording adds:
+        - a network capture;
+        - the broker's own log (`data\activemq.log`);
+        - in one baseline, an admin changing a TeamCity internal setting on purpose. This is the false-alarm case for
+          the settings-file rule and for a correlation.
+
+        Decided 2026-12-12 (user): existing software only: Wireshark -> Zeek -> sigma-cli -> Zircolite.
+
+        - [x] **ActiveMQ, 2026-12-12 `[DEMO]`:** read, plan fixed, rules run. The user's rule_2 and the experts' rule
+              catch 4 of 4 rounds; SigmaAssistant's 0 of 9 generations (its port rules match at the entry).
+        - [x] **TeamCity, 2026-12-12 `[DEMO]`:** SigmaAssistant's 4 web rules run for the first time: each finds its request,
+              0 of TeamCity's own 1,034. The user's rule finds both settings writes and nothing else. The 10 s correlation
+              fires on a routine shell.
+        - [x] The baseline with both servers in use: **dropped by the user, 2026-12-12.** A stated limit instead.
+        - [x] The talk's slides updated (61 slides; new part on Zeek and the results).
+        - [ ] Proposed: one correlation that uses Zeek's log (ActiveMQ: the XML download, then the shell; TeamCity: the
+              token, then the command), not the routine shell.
+        - [ ] Proposed, a Change of its own: SigmaAssistant is told which logs the analyst has.
+        Correlations were tested `[DEMO]` on 2026-12-02 (note `thesis/LOG_SOURCES_AND_CORRELATIONS_2026-12-02.md`).
+        Scoring by time comes first if any is counted.
 - **Report sets from 2026-11-12 (user: "around 80"):** gates use 86 in-scope cases, tuning 42 + confirmation set 2
   44 (numbers only on the 44); the held-out 45 stay out of the gates; confirmation set 3 (43) and the 46 in no set
   stay never run. Run-to-run variation: log 2026-11-12 "The same code twice".
+- [ ] **R15 A model made in the USA** (Dr. Simon, via the user, 2026-12-14: no model from a country of concern such as
+      China, so no Qwen). Facts and sources: log 2026-12-14 "After the talk". Comes before any more tuning, because the
+      prompts are tuned to the model.
+  - [ ] R15.1 The candidates. Proposed: `gpt-oss:120b` (OpenAI) against `gemma4:26b` (Google). The user decides.
+  - [ ] R15.2 The lab's OK to add them to the shared Spark (the user asks).
+  - [ ] R15.3 A probe, no scores: JSON answers through Ollama, thinking level, speed, our longest prompt. `gpt-oss:20b` is
+        on the Spark already (list of 2026-11-09), so its answer format can be tried before any download.
+  - [ ] R15.4 Code, tests first: tokens counted with the chosen model's own tokenizer (a download: the user's OK); no Qwen
+        left as a default in `llm_client.py` and `preflight.py`.
+  - [ ] R15.5 The comparison: plan fixed in the log first; same code, the 42 tuning reports and the two recorded attacks.
+  - [ ] R15.6 The choice; then the prompts tuned for that model, on the tuning reports and the 6 tuning attacks.
+  - [ ] R15.7 Frozen. Then, once: the 6 test attacks and the never-run cases.
 
 ---
 
@@ -792,6 +831,22 @@ so removing one is reversible; untracked and ignored files have no such safety n
 - [x] **H6** Decide in Phase 3: `backend/pipeline/schemas.py` is imported by
       nothing, but the report's data contract may reuse it. **Done: removed** — it had
       drifted (8 declared fields vs 15 real, no attack-vector model).
+- [x] **H8** (2026-12-14, the user: "I think we have so much that I don't use that can be deleted") This folder and the
+      folders beside it. Every zip was compared with its unzipped folder, file by file (SHA-256).
+      - **To the Trash after the user's yes, about 3 GB:**
+        - the unzipped copies of the two December recordings (2.1 GB; 37 of 37 files are in the zips);
+        - the November recordings of TeamCity and of the quiet VM (513 MB), once they are zipped (32 MB) and checked;
+        - the unzipped `vm-demo` and `hayabusa-vm-package` (191 MB, 5,125 files, the same as their zips);
+        - the result pages of the talk's demo on the Mac (189 MB; the demo script makes them again);
+        - Hayabusa's download zip (46 MB, unpacked beside it); `Old-Projects` (19 MB; the same code is in the user's
+          CyberProjects repository, its database is empty); `eval/results/preflight/` (1.3 MB); empty folders, caches.
+      - **Sorted, nothing deleted:** `EVTX Examples/` becomes `attacks/01-activemq/` and `attacks/02-teamcity/` (each with
+        `recordings`, `my-rules`, `results`), `baseline/`, `talk-2026-12-14/`, `lab-notes/` and `archive/` (the demos of
+        October and November). The private lab files now in `thesis/` move to `lab-notes/`, which git never sees. Old and
+        new names go in the folder's README and in the log.
+      - **Stays as it is:** the result files the thesis cites, the branches, the run logs, and the four tool folders
+        (Zircolite, Hayabusa, sigma-cli, the converter): their Python environments hold fixed paths.
+      - **Done 2026-12-14** (the user: "Yes, clean up"): log "The clean-up". This folder went from 4.8 to 1.9 GB.
 
 ## Parking lot — good ideas, deliberately not scheduled
 
@@ -897,3 +952,5 @@ so removing one is reversible; untracked and ignored files have no such safety n
 | 2026-11-12 | The model question stopped ("yes, stop it"): stay on qwen3-coder:30b; qwen3-coder-next looped without a repeat penalty and broke YAML with one. The lab allows 2 loaded models (reported); image reading (Change 56) inside the pipeline next | user |
 | 2026-11-14 | Change 56 (image reading) kept unmerged ("Keep it unmerged"): the reader is accurate, but the images rarely hold the expert's missing values (6 of 113), and the A/B on the 45 image cases found no gain (0 vs 0; gates passed, S3u at its edge) at a cost of time and tokens | user |
 | 2026-11-15 | Change 64 (the rule writer keeps a path's folders; example as a skeleton) kept unmerged ("Keep it unmerged"): the share of used paths kept moved +0.056 (CI [−0.083, +0.201], 34 pairs), inside the no-change spread; every gate passed; on three recordings no gain (React2Shell 3 of 3 vs 2 of 3, the others 0 and 0), and the one generation that kept its paths missed Grixba | user |
+| 2026-12-14 | At least 12 real attacks: SigmaAssistant is tuned on 6 and tested on the other 6. The user finds the 10 new ones (R14) | Dr. Simon (via user) |
+| 2026-12-14 | No Qwen and no model from a country of concern such as China; a model made in the USA instead (R15). Replaces "one model, qwen3-coder" (2026-09-23) and "stay on qwen3-coder:30b" (2026-11-12) | Dr. Simon (via user) |
