@@ -1,0 +1,31 @@
+# Translation ("pipeline" in Sigma's tools): field names used by web-server and proxy rules, and by SigmaHQ's
+# Zeek web rules, to the names in Zeek's own web log (http.log). Ad hoc, 2026-12-12: checked on a made-up capture
+# only (ENGINEERING_LOG, same date). Zeek's names: docs.zeek.org, HTTP::Info.
+name: Zeek http.log field names
+priority: 20
+transformations:
+  - id: web_names_to_zeek_http
+    type: field_name_mapping
+    mapping:
+      cs-uri-query: uri
+      cs-uri-stem: uri
+      c-uri: uri
+      c-uri-query: uri
+      c-uri-stem: uri
+      cs-method: method
+      cs-user-agent: user_agent
+      c-useragent: user_agent
+      cs-host: host
+      cs-referer: referrer
+      cs-referrer: referrer
+      sc-status: status_code
+      c-ip: id.orig_h
+    rule_conditions:
+      - type: logsource
+        category: webserver
+      - type: logsource
+        category: proxy
+      - type: logsource
+        product: zeek
+        service: http
+    rule_cond_op: or

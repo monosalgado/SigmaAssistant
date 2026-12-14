@@ -1,0 +1,16 @@
+# Zircolite setting for Zeek logs: keep Zeek's own field names (Zircolite otherwise drops '_' and '.', so a rule on
+# `user_agent` would silently find nothing). Use with: zircolite -c eval/zircolite_zeek.yaml --json-input --timefield ts
+# Checked 2026-12-12 on a made-up capture (ENGINEERING_LOG, same date).
+mappings:
+  "user_agent": "user_agent"
+  "status_code": "status_code"
+  "status_msg": "status_msg"
+  "id.orig_h": "id.orig_h"
+  "id.orig_p": "id.orig_p"
+  "id.resp_h": "id.resp_h"
+  "id.resp_p": "id.resp_p"
+  "trans_depth": "trans_depth"
+  "request_body_len": "request_body_len"
+  "response_body_len": "response_body_len"
+  "resp_mime_types": "resp_mime_types"
+  "orig_mime_types": "orig_mime_types"
