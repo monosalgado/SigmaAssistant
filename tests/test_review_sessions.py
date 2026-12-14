@@ -19,7 +19,7 @@ from backend.review_sessions import (
     AWAITING, GENERATED, GENERATING,
     AnalysisNotAwaiting, AnalysisNotFound,
     abandon_generation, checkpoint_message, finish_generation, public_messages,
-    reset_interrupted, start_generation,
+    reset_interrupted, session_list, start_generation,
 )
 
 CHECKPOINT = {
@@ -245,3 +245,44 @@ def test_a_first_pass_with_no_rules_keeps_the_analysis_to_generate_again():
     messages, out = _first_pass([{"event": "checkpoint", "data": CHECKPOINT}, {"event": "result", "data": dict(FAILED)}])
     assert messages[1]["status"] == AWAITING and not [m for m in messages if "version" in m]
     assert out[-1][1]["retry_analysis_id"] == "a1"
+
+
+# --- The session list in the sidebar (2026-12-13) ---------------------------------------------------------------------
+# It showed the first 30 characters of what was asked. For a link those are the site's, so six runs on two reports of
+# one site all read "https://www.rapid7.com/blog/po..." and could not be told apart.
+
+def _asked(text):
+    return [{"role": "assistant", "content": "greeting"}, {"role": "user", "content": text},
+            {"role": "user", "content": "a later question about CVE-2000-0001"}]
+
+
+def _names(*texts):
+    return [row["preview"] for row in session_list({f"s{i}": _asked(t) for i, t in enumerate(texts)})]
+
+
+def test_a_session_is_named_by_the_cve_in_what_was_asked_first():
+    assert _names("https://www.rapid7.com/blog/post/ra-cve-2023-46604-analysis/",
+                  "help me with https://example.org/modules/some_rce_cve_2023_42793.md") == ["CVE-2023-46604",
+                                                                                             "CVE-2023-42793"]
+
+
+def test_a_name_that_comes_back_is_numbered_from_the_first_run():
+    report, other = "https://example.org/cve-2023-46604-analysis", "https://example.org/cve-2023-42793-analysis"
+    assert _names(report, other, report, report) == ["CVE-2023-46604 (1)", "CVE-2023-42793", "CVE-2023-46604 (2)",
+                                                     "CVE-2023-46604 (3)"]
+
+
+def test_a_link_without_a_cve_is_named_by_its_page():
+    assert _names("https://research.example.org/sharepoint-under-siege/",
+                  "https://www.example.org/lists/oss-security/2019/10/14/1") == ["sharepoint-under-siege", "oss-security"]
+
+
+def test_a_text_keeps_its_first_words_and_a_site_without_a_page_its_address():
+    assert _names("Attackers are dumping lsass.exe using procdump", "https://example.org/") == [
+        "Attackers are dumping lsass.ex...", "https://example.org/..."]
+
+
+def test_the_list_keeps_the_order_the_ids_and_the_number_of_messages():
+    rows = session_list({"a": _asked("x" * 40), "b": [{"role": "assistant", "content": "greeting"}], "c": []})
+    assert [(r["id"], r["amount"], r["preview"]) for r in rows] == [("a", 3, "x" * 30 + "..."), ("b", 1, "Empty Chat"),
+                                                                     ("c", 0, "Empty Chat")]

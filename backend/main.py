@@ -22,7 +22,7 @@ from backend.translation import LLMTranslator
 from sigma.collection import SigmaCollection
 from sigma.backends.insight_idr import InsightIDRBackend
 
-SESSIONS_FILE = "data/sessions.json"
+SESSIONS_FILE = os.getenv("SIGMA_SESSIONS_FILE") or "data/sessions.json"  # another file for a demo
 
 # Upload constraints
 UPLOAD_DIR = "uploads"
@@ -156,18 +156,8 @@ def script():
 
 @app.get("/sessions")
 def get_sessions():
-    """List all sessions with a preview."""
-    result = []
-    for sid, msgs in sessions.items():
-        preview = "Empty Chat"
-        if msgs:
-            # Find first user message
-            for m in msgs:
-                if m['role'] == 'user':
-                    preview = m['content'][:30] + "..."
-                    break
-        result.append({"id": sid, "amount": len(msgs), "preview": preview})
-    return result
+    """List all sessions, each with its name."""
+    return review_sessions.session_list(sessions)
 
 @app.post("/sessions")
 def create_session():
@@ -177,7 +167,7 @@ def create_session():
     # Send initial greeting
     sessions[session_id].append({
         "role": "assistant", 
-        "content": "Paste the URL of a threat report, or describe an attack. The pipeline reads the source and identifies the attack vector, the log source where it would be visible and the ATT&CK techniques, then stops so you can confirm or correct what it understood before it writes the Sigma rules."
+        "content": "Paste the URL of a threat report, or describe an attack. The pipeline reads the source, identifies the attack vector, the log source where it would be visible and the ATT&CK techniques, and writes the Sigma rules. Then check what it understood in the Analysis panel: correct it there, and only the rules are written again."
     })
     save_sessions()
     return {"id": session_id}

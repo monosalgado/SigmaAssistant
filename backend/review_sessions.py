@@ -16,6 +16,10 @@ message list; `backend/main.py` saves the sessions.
 
 from __future__ import annotations
 
+import re
+from collections import Counter
+from urllib.parse import urlsplit
+
 from backend.pipeline.analyst_review import review_from_record
 
 AWAITING, GENERATING, GENERATED = "awaiting_review", "generating", "generated"
@@ -195,3 +199,30 @@ def corrections_summary(record: dict) -> str:
 def public_messages(messages: list) -> list:
     """The messages for the browser: without the saved analysis, which only the server needs."""
     return [{k: v for k, v in msg.items() if k != "state"} for msg in messages]
+
+
+def session_name(text: str) -> str:
+    """A session's name in the sidebar, from what was asked first: the CVE it names; else, for a link, the page's own
+    name (the first characters of a link are the site's, the same for every report there); else its first words."""
+    cve = re.search(r"cve[-_](\d{4})[-_](\d{4,})", text, re.I)
+    if cve:
+        return f"CVE-{cve[1]}-{cve[2]}"
+    if re.match(r"https?://\S+$", text.strip()):
+        parts = [part for part in urlsplit(text.strip()).path.split("/") if re.search("[a-z]", part, re.I)]
+        if parts:
+            return parts[-1]
+    return text[:30] + "..."
+
+
+def session_list(sessions: dict) -> list:
+    """The sidebar's rows, oldest first. A name that comes back is numbered in that order: (1) is the first run."""
+    names = {sid: next((session_name(m["content"]) for m in messages if m["role"] == "user"), "Empty Chat")
+             for sid, messages in sessions.items()}
+    total, seen = Counter(names.values()), Counter()
+    rows = []
+    for sid, messages in sessions.items():
+        name = names[sid]
+        seen[name] += 1
+        numbered = total[name] > 1 and name != "Empty Chat"
+        rows.append({"id": sid, "amount": len(messages), "preview": f"{name} ({seen[name]})" if numbered else name})
+    return rows
